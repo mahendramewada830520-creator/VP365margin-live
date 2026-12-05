@@ -34,14 +34,14 @@
     .blur-lock { filter: blur(11px); pointer-events: none; user-select: none; }
 
     .wm-layer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 25;
+      position: fixed; inset: 0; pointer-events: none; z-index: 5;
       opacity: 0.035; display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px;
       transform: rotate(-16deg); font-size: 13px; font-weight: 700; color: var(--navy);
     }
 
     header {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(176, 188, 242, 0.92); backdrop-filter: blur(12px);
+      background: rgba(176, 188, 242, 0.94); backdrop-filter: blur(12px);
       border-bottom: 1px solid rgba(24, 34, 56, 0.12);
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -50,6 +50,7 @@
     .menu-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--navy);
       border-radius: 10px; padding: 8px 12px; font-size: 16px; cursor: pointer; line-height: 1;
+      touch-action: manipulation;
     }
     .premium-brand {
       font-size: 20px; font-weight: 800; letter-spacing: 0.8px; color: var(--navy); line-height: 1.1;
@@ -63,12 +64,12 @@
     }
     .timer-chip {
       font-size: 11px; font-weight: 700; color: var(--navy);
-      background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(24, 34, 56, 0.14);
+      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(24, 34, 56, 0.14);
       padding: 5px 9px; border-radius: 999px; white-space: nowrap;
     }
 
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60;
       display: flex; justify-content: flex-start;
     }
     .drawer {
@@ -84,6 +85,7 @@
       width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
       color: var(--muted); padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
       cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      touch-action: manipulation;
     }
     .nav-item:hover { background: var(--surface-2); color: var(--text); }
     .nav-item.active {
@@ -93,9 +95,11 @@
     input, select, button {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none;
+      touch-action: manipulation;
     }
     input:focus, select:focus { border-color: var(--periwinkle); background: var(--surface); }
-    button { cursor: pointer; font-weight: 700; transition: 0.15s ease; }
+    button { cursor: pointer; font-weight: 700; transition: 0.15s ease; user-select: none; }
+    button:active { transform: scale(0.98); }
     button:hover { border-color: #aeb8d0; }
     .btn-navy { background: var(--navy); color: #ffffff; border-color: var(--navy); }
     .btn-navy:hover { opacity: 0.92; }
@@ -108,7 +112,7 @@
       background: var(--surface-2); color: var(--navy); border: 1px solid var(--border);
     }
 
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 16px 36px; }
+    .wrap { position: relative; z-index: 10; max-width: 1080px; margin: 0 auto; padding: 16px 16px 28px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 16px; padding: 16px; margin-bottom: 14px;
@@ -161,8 +165,19 @@
     .tag-rejected { background: rgba(185, 28, 28, 0.14); color: var(--err); }
 
     .auth-card { max-width: 430px; margin: 28px auto; }
+
+    footer {
+      position: relative; z-index: 20;
+      text-align: center; padding: 12px 16px 24px;
+      font-size: 12px; color: var(--muted);
+    }
+    .admin-year-btn {
+      background: transparent; border: none; padding: 2px 4px;
+      color: var(--navy); font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
     .toast {
-      position: fixed; bottom: 16px; right: 16px; z-index: 70;
+      position: fixed; bottom: 16px; right: 16px; z-index: 80;
       background: var(--navy); border: 1px solid var(--periwinkle); color: #ffffff;
       padding: 10px 14px; border-radius: 10px; font-size: 13px; max-width: 330px;
     }
@@ -182,20 +197,20 @@
         <button type="button" id="closeMenuBtn">✕</button>
       </div>
 
-      <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
-      <button type="button" class="nav-item" data-view="payment-history">Payment History</button>
-      <button type="button" class="nav-item" data-view="referral">Referral System</button>
-      <button type="button" class="nav-item" data-view="security">Security & Bank</button>
-      <button type="button" class="nav-item" data-view="admin">Admin Panel</button>
-      <button type="button" class="nav-item" id="menuMaskBtn">Hide / Show Balance</button>
-      <button type="button" class="nav-item err" id="menuLogoutBtn">Logout</button>
+      <button type="button" class="nav-item active" data-action="go" data-view="dashboard">Dashboard</button>
+      <button type="button" class="nav-item" data-action="go" data-view="payment-history">Payment History</button>
+      <button type="button" class="nav-item" data-action="go" data-view="referral">Referral System</button>
+      <button type="button" class="nav-item" data-action="go" data-view="security">Security & Bank</button>
+      <button type="button" class="nav-item" data-action="go" data-view="admin">Admin Panel</button>
+      <button type="button" class="nav-item" data-action="mask">Hide / Show Balance</button>
+      <button type="button" class="nav-item err" data-action="logout">Logout</button>
     </aside>
   </div>
 
   <!-- HEADER: PREMIUM BRAND + CUSTOMER NAME & ID -->
   <header>
     <div class="brand-left">
-      <button type="button" class="menu-btn" id="openMenuBtn" title="Menu">☰</button>
+      <button type="button" class="menu-btn" data-action="open-menu" title="Menu">☰</button>
       <div>
         <div class="premium-brand">VP365 <span>margin</span></div>
         <div class="customer-sub" id="headerCustomerMeta">Aarav Sharma • ID: VP-1001</div>
@@ -204,7 +219,7 @@
     <div class="timer-chip" id="autoLogoutLabel">10:00</div>
   </header>
 
-  <div class="wrap">
+  <div class="wrap" id="appRoot">
     <!-- LOGIN + PHISHING + OTP -->
     <div id="loginBox" class="card auth-card hidden">
       <div class="card-hd">
@@ -228,10 +243,10 @@
       <label class="muted mt-2" style="display:block;">6-Digit OTP (Demo: 654321)</label>
       <div class="row mt-2">
         <input id="uOtp" type="text" value="654321" maxlength="6" style="flex:1;" />
-        <button type="button" class="btn-peri" id="sendOtpBtn">Send OTP</button>
+        <button type="button" class="btn-peri" data-action="send-otp">Send OTP</button>
       </div>
 
-      <button type="button" class="btn-navy mt-3" style="width:100%;" id="loginSubmitBtn">Verify & Enter Portal</button>
+      <button type="button" class="btn-navy mt-3" style="width:100%;" data-action="login">Verify & Enter Portal</button>
     </div>
 
     <!-- MAIN PORTAL -->
@@ -249,11 +264,10 @@
 
           <div>
             <div class="row">
-              <button type="button" class="btn-navy" id="openAddFundBtn">Add Fund</button>
-              <button type="button" class="btn-err" id="openWithdrawBtn">Withdrawal Fund</button>
-              <button type="button" class="btn-peri" data-go="admin">Admin Controls</button>
+              <button type="button" class="btn-navy" data-action="panel-add">Add Fund</button>
+              <button type="button" class="btn-err" data-action="panel-withdraw">Withdrawal Fund</button>
             </div>
-            <button type="button" class="btn-mini-history" data-go="payment-history">Payment History</button>
+            <button type="button" class="btn-mini-history" data-action="go" data-view="payment-history">Payment History</button>
           </div>
         </div>
 
@@ -273,25 +287,25 @@
         </div>
       </div>
 
-      <!-- VIEW 1: DASHBOARD (ACTION DRAWER PANELS ONLY WHEN ADD/WITHDRAW CLICKED) -->
+      <!-- VIEW 1: DASHBOARD PANELS (OPEN WHEN ADD/WITHDRAW CLICKED) -->
       <div id="view-dashboard">
         <div id="panel-add-fund" class="card hidden">
           <div class="card-hd">
             <span class="card-title">Add Fund</span>
             <div class="row">
               <span class="tag tag-approved">Razorpay Protected</span>
-              <button type="button" class="close-panel-btn" data-panel="panel-add-fund">✕</button>
+              <button type="button" data-action="close-panels">✕</button>
             </div>
           </div>
 
           <label class="muted">Amount (₹)</label>
           <input id="addAmt" type="number" value="10000" style="width:100%;margin-top:4px;" />
 
-          <button type="button" class="btn-navy mt-3" style="width:100%;" id="razorpayBtn">
+          <button type="button" class="btn-navy mt-3" style="width:100%;" data-action="razorpay">
             Pay via Razorpay Secure
           </button>
 
-          <button type="button" class="btn-peri mt-2" style="width:100%;" id="toggleBankBtn">
+          <button type="button" class="btn-peri mt-2" style="width:100%;" data-action="toggle-bank">
             Show Bank Details
           </button>
 
@@ -307,7 +321,7 @@
             <span class="card-title">Withdraw Fund</span>
             <div class="row">
               <span class="muted">T-PIN Required</span>
-              <button type="button" class="close-panel-btn" data-panel="panel-withdraw-fund">✕</button>
+              <button type="button" data-action="close-panels">✕</button>
             </div>
           </div>
 
@@ -317,7 +331,7 @@
           <label class="muted mt-2" style="display:block;">4-Digit T-PIN (Demo: 1234)</label>
           <input id="wdPin" type="password" value="1234" maxlength="4" style="width:100%;margin-top:4px;" />
 
-          <button type="button" class="btn-err mt-3" style="width:100%;" id="withdrawBtn">
+          <button type="button" class="btn-err mt-3" style="width:100%;" data-action="withdraw">
             Submit Withdrawal Request
           </button>
         </div>
@@ -328,7 +342,7 @@
         <div class="card">
           <div class="card-hd">
             <span class="card-title">Customer Payment History</span>
-            <button type="button" data-go="dashboard">Back to Dashboard</button>
+            <button type="button" data-action="go" data-view="dashboard">Back to Dashboard</button>
           </div>
           <div class="sensitive-zone">
             <table>
@@ -348,20 +362,20 @@
         </div>
       </div>
 
-      <!-- VIEW 3: REFERRAL TAB (ACCESSED VIA MENU) -->
+      <!-- VIEW 3: REFERRAL TAB -->
       <div id="view-referral" class="hidden">
         <div class="card">
           <div class="card-hd">
             <span class="card-title">Referral System (<span id="refRateTab" class="peri-txt">5%</span>)</span>
             <div class="row">
-              <button type="button" class="btn-peri" id="copyRefBtn">Copy Link</button>
-              <button type="button" data-go="dashboard">Back</button>
+              <button type="button" class="btn-peri" data-action="copy-ref">Copy Link</button>
+              <button type="button" data-action="go" data-view="dashboard">Back</button>
             </div>
           </div>
 
           <div class="row">
             <input id="refLinkInput" type="text" readonly value="https://vp365margin.com/?ref=VP1001" style="flex:1;" />
-            <button type="button" class="btn-ok" id="testRefBtn">Test Referral Credit</button>
+            <button type="button" class="btn-ok" data-action="test-ref">Test Referral Credit</button>
           </div>
 
           <div class="grid-2 mt-3">
@@ -407,7 +421,7 @@
           <div class="card">
             <div class="card-title">Bank Payout Update (24h Lock)</div>
             <input id="newBankInp" type="text" value="HDFC Bank •••• 7841" style="width:100%;margin-top:8px;" />
-            <button type="button" class="btn-navy mt-3" id="saveBankBtn">Update Bank & Enable Lock</button>
+            <button type="button" class="btn-navy mt-3" data-action="save-bank">Update Bank & Enable Lock</button>
           </div>
 
           <div class="card">
@@ -422,13 +436,13 @@
         <div class="card">
           <div class="card-hd">
             <span class="card-title">Admin Control Center</span>
-            <button type="button" data-go="dashboard">Back to Dashboard</button>
+            <button type="button" data-action="go" data-view="dashboard">Back to Dashboard</button>
           </div>
 
           <div class="row">
             <label class="muted">Referral Commission (%):</label>
             <input id="adminRefPct" type="number" min="0" max="100" step="0.5" value="5" style="width:95px;" />
-            <button type="button" class="btn-navy" id="saveRefPctBtn">Save Referral %</button>
+            <button type="button" class="btn-navy" data-action="save-ref-pct">Save Referral %</button>
           </div>
 
           <div class="mt-3">
@@ -450,21 +464,6 @@
     </div>
   </div>
 
-  <div class="toast hidden" id="toastBox"></div>
-
-  <script>
-    (function () {
-      const app = {
-        customerName: "Aarav Sharma",
-        customerId: "VP-1001",
-        masked: false,
-        bankLocked: false,
-        idleSec: 600,
-        referralPct: 5,
-        invest: 250000,
-        interest: 14250,
-        refBonus: 7500,
-        history: [
-          { id: "PAY-501", date: "2026-12-02", type: "ADD_FUND", note: "Razorpay UPI", amount: 250000, status: "APPROVED" },
-          { id: "PAY-502", date: "2026-12-03", type: "INTEREST_CREDIT", note: "Margin accrual", amount: 14250, status: "APPROVED" },
-          { id: "PAY-503", date: "2026-12-04", type: "REFERRAL_BONUS", 
+  <!-- FOOTER WITH @2027 ADMIN TRIGGER -->
+  <footer>
+    VP365 margin • <button type="button
