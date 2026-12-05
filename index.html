@@ -112,3 +112,352 @@
     }
     .card-title { font-size: 15px; font-weight: 800; color: var(--navy); }
     .muted { color: var(--muted); font-size: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+
+    .metric {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 13px; padding: 14px;
+    }
+    .metric-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .metric-val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--navy); }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .err { color: var(--err); }
+    .peri-txt { color: var(--periwinkle); }
+
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+
+    .bank-box {
+      margin-top: 10px; background: var(--surface-2); border: 1px dashed rgba(91, 108, 214, 0.5);
+      border-radius: 11px; padding: 11px; font-size: 12px; line-height: 1.65;
+    }
+
+    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+    .media-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+    }
+    .media-card img, .media-card video {
+      width: 100%; height: 165px; object-fit: cover; border-radius: 9px; background: #e2e8f0;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag-pending { background: rgba(180, 83, 9, 0.14); color: var(--warn); }
+    .tag-approved { background: rgba(21, 128, 61, 0.14); color: var(--ok); }
+    .tag-rejected { background: rgba(185, 28, 28, 0.14); color: var(--err); }
+
+    .auth-card { max-width: 430px; margin: 28px auto; }
+
+    footer {
+      text-align: center; padding: 14px 16px 26px;
+      font-size: 12px; color: var(--muted); line-height: 1.6;
+    }
+    .admin-year-btn {
+      background: transparent; border: none; padding: 0 3px;
+      color: var(--navy); font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: underline;
+    }
+
+    .toast {
+      position: fixed; bottom: 16px; right: 16px; z-index: 80;
+      background: var(--navy); border: 1px solid var(--periwinkle); color: #ffffff;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; max-width: 330px;
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop hidden" id="menuBackdrop" onclick="if(event.target===this) toggleMenu(false)">
+    <aside class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:15px;font-weight:800;color:var(--navy);">VP365 <span>margin</span></div>
+          <div class="muted">Navigation Menu</div>
+        </div>
+        <button type="button" onclick="toggleMenu(false)">✕</button>
+      </div>
+
+      <button type="button" class="nav-item active" data-view="dashboard" onclick="goView('dashboard')">Dashboard</button>
+      <button type="button" class="nav-item" data-view="payment-history" onclick="goView('payment-history')">Payment History</button>
+      <button type="button" class="nav-item" data-view="referral" onclick="goView('referral')">Referral System</button>
+      <button type="button" class="nav-item" data-view="security" onclick="goView('security')">Security & Bank</button>
+      <button type="button" class="nav-item" data-view="admin" onclick="goView('admin')">Admin Panel</button>
+      <button type="button" class="nav-item" onclick="toggleMenu(false); toggleMask();">Hide / Show Balance</button>
+      <button type="button" class="nav-item err" onclick="doLogout()">Logout</button>
+    </aside>
+  </div>
+
+  <header>
+    <div class="brand-left">
+      <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
+      <div>
+        <div class="premium-brand">VP365 <span>margin</span></div>
+        <div class="customer-sub" id="headerCustomerMeta">Aarav Sharma • ID: VP-1001</div>
+      </div>
+    </div>
+    <div class="timer-chip" id="autoLogoutLabel">10:00</div>
+  </header>
+
+  <div class="wrap">
+    <div id="loginBox" class="card auth-card hidden">
+      <div class="card-hd">
+        <span class="card-title">Secure Login</span>
+        <span class="muted">2-Step + Anti-Phishing</span>
+      </div>
+      <label class="muted">Customer Name</label>
+      <input id="uName" type="text" value="Aarav Sharma" style="width:100%;margin-top:4px;" oninput="syncCustomerHeader()" />
+
+      <label class="muted mt-2" style="display:block;">Customer ID</label>
+      <input id="uId" type="text" value="VP-1001" style="width:100%;margin-top:4px;" oninput="syncCustomerHeader()" />
+
+      <label class="muted mt-2" style="display:block;">Password</label>
+      <input id="uPass" type="password" value="••••••••" style="width:100%;margin-top:4px;" />
+
+      <div class="mt-2" style="background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:10px;">
+        <div class="muted">Personal Anti-Phishing Phrase</div>
+        <div id="phishingText" class="peri-txt mt-2" style="font-size:13px;font-weight:700;">Phrase: VP365-VP-1001-TRUST</div>
+      </div>
+
+      <label class="muted mt-2" style="display:block;">6-Digit OTP (Demo: 654321)</label>
+      <div class="row mt-2">
+        <input id="uOtp" type="text" value="654321" maxlength="6" style="flex:1;" />
+        <button type="button" class="btn-peri" onclick="showToast('Demo OTP 654321 sent.')">Send OTP</button>
+      </div>
+
+      <button type="button" class="btn-navy mt-3" style="width:100%;" onclick="doLogin()">Verify & Enter Portal</button>
+    </div>
+
+    <div id="portalBox">
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:var(--navy);" id="cardCustomerName">Aarav Sharma <span class="muted" style="font-weight:500;">(ID: VP-1001)</span></div>
+            <div class="muted mt-2">
+              Referral Rate: <strong class="peri-txt" id="refRateDisplay">5%</strong> •
+              Bank: <span id="bankSummary">HDFC Bank •••• 7841</span> •
+              <span id="lockBadge" class="tag tag-approved">Withdrawal Ready</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="row">
+              <button type="button" class="btn-navy" onclick="openActionPanel('add')">Add Fund</button>
+              <button type="button" class="btn-err" onclick="openActionPanel('withdraw')">Withdrawal Fund</button>
+            </div>
+            <button type="button" class="btn-mini-history" onclick="goView('payment-history')">Payment History</button>
+          </div>
+        </div>
+
+        <div class="grid-3 sensitive-zone">
+          <div class="metric">
+            <div class="metric-lbl">Investment Margin</div>
+            <div class="metric-val" id="mInvest">₹2,50,000.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Interest Margin</div>
+            <div class="metric-val ok" id="mInterest">₹14,250.00</div>
+          </div>
+          <div class="metric">
+            <div class="metric-lbl">Referral Bonus</div>
+            <div class="metric-val peri-txt" id="mRefBonus">₹7,500.00</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-dashboard">
+        <div id="panel-add-fund" class="card hidden">
+          <div class="card-hd">
+            <span class="card-title">Add Fund</span>
+            <div class="row">
+              <span class="tag tag-approved">Razorpay Protected</span>
+              <button type="button" onclick="closePanels()">✕</button>
+            </div>
+          </div>
+
+          <label class="muted">Amount (₹)</label>
+          <input id="addAmt" type="number" value="10000" style="width:100%;margin-top:4px;" />
+
+          <button type="button" class="btn-navy mt-3" style="width:100%;" onclick="startRazorpayAddFund()">
+            Pay via Razorpay Secure
+          </button>
+
+          <button type="button" class="btn-peri mt-2" style="width:100%;" onclick="toggleBankDetails()">
+            Show Bank Details
+          </button>
+
+          <div id="bankDetailsBox" class="bank-box hidden">
+            <div><strong>Account Holder:</strong> VP365 Margin Account</div>
+            <div><strong>Bank & A/C:</strong> HDFC Bank •••• 7841</div>
+            <div><strong>IFSC:</strong> HDFC0001234 • <strong>UPI:</strong> vp365margin@okhdfcbank</div>
+          </div>
+        </div>
+
+        <div id="panel-withdraw-fund" class="card hidden">
+          <div class="card-hd">
+            <span class="card-title">Withdraw Fund</span>
+            <div class="row">
+              <span class="muted">T-PIN Required</span>
+              <button type="button" onclick="closePanels()">✕</button>
+            </div>
+          </div>
+
+          <label class="muted">Withdrawal Amount (₹)</label>
+          <input id="wdAmt" type="number" value="5000" style="width:100%;margin-top:4px;" />
+
+          <label class="muted mt-2" style="display:block;">4-Digit T-PIN (Demo: 1234)</label>
+          <input id="wdPin" type="password" value="1234" maxlength="4" style="width:100%;margin-top:4px;" />
+
+          <button type="button" class="btn-err mt-3" style="width:100%;" onclick="requestWithdraw()">
+            Submit Withdrawal Request
+          </button>
+        </div>
+      </div>
+
+      <div id="view-payment-history" class="hidden">
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Customer Payment History</span>
+            <button type="button" onclick="goView('dashboard')">Back to Dashboard</button>
+          </div>
+          <div class="sensitive-zone">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Method / Note</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-referral" class="hidden">
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Referral System (<span id="refRateTab" class="peri-txt">5%</span>)</span>
+            <div class="row">
+              <button type="button" class="btn-peri" onclick="copyRefLink()">Copy Link</button>
+              <button type="button" onclick="goView('dashboard')">Back</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <input id="refLinkInput" type="text" readonly value="https://vp365margin.com/?ref=VP1001" style="flex:1;" />
+            <button type="button" class="btn-ok" onclick="triggerReferralCredit()">Test Referral Credit</button>
+          </div>
+
+          <div class="grid-2 mt-3">
+            <div>
+              <label class="muted">Referral Image URL</label>
+              <input id="refImgInput" type="text" value="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=60" style="width:100%;margin-top:4px;" oninput="renderRefMedia()" />
+            </div>
+            <div>
+              <label class="muted">Referral Video URL (.mp4)</label>
+              <input id="refVidInput" type="text" value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" style="width:100%;margin-top:4px;" oninput="renderRefMedia()" />
+            </div>
+          </div>
+
+          <div class="media-grid">
+            <div class="media-card">
+              <div class="muted" style="margin-bottom:6px;">Referral Banner Preview</div>
+              <img id="refImgPreview" alt="Referral Banner" />
+            </div>
+            <div class="media-card">
+              <div class="muted" style="margin-bottom:6px;">Referral Video Preview</div>
+              <video id="refVidPreview" controls playsinline></video>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <table>
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Date</th>
+                  <th>Reward</th>
+                </tr>
+              </thead>
+              <tbody id="refTableRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-security" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Bank Payout Update (24h Lock)</div>
+            <input id="newBankInp" type="text" value="HDFC Bank •••• 7841" style="width:100%;margin-top:8px;" />
+            <button type="button" class="btn-navy mt-3" onclick="saveBank()">Update Bank & Enable Lock</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Strict Security Audit Log</div>
+            <div id="auditList" class="muted mt-2" style="line-height:1.75;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-admin" class="hidden">
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">Admin Control Center</span>
+            <button type="button" onclick="goView('dashboard')">Back to Dashboard</button>
+          </div>
+
+          <div class="row">
+            <label class="muted">Referral Commission (%):</label>
+            <input id="adminRefPct" type="number" min="0" max="100" step="0.5" value="5" style="width:95px;" />
+            <button type="button" class="btn-navy" onclick="updateReferralRate()">Save Referral %</button>
+          </div>
+
+          <div class="mt-3">
+            <table>
+              <thead>
+                <tr>
+                  <th>Req ID</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Admin Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>Your funds & account data are protected under strict security controls & verified payment channels.</div>
+    <div>VP365 margin • <button type="button" class="admin-year-btn" onclick="goView('admin')">@2027</button></div>
+  </footer>
+
+  <div class="toast hidden" id="toastBox"></div>
+
+  <script>
+    var app = {
+      customerName: "Aarav Sharma",
+      customerId: "VP-1001",
+      masked: false,
+      bankLocked: false,
+      idleSec: 600,
+      referralPct: 5,
+      invest: 250000,
+      interest: 14250,
+      refBonus: 7500,
+      history: [
+        { id: "PAY-501", date: "2026-12-02", type: "ADD_FUND", note: "Razorpay UPI", amount: 250000, status: "APPROVED" },
+        { id: "PAY-502", date: "2026-12-03", type: "INTEREST_CREDIT", note: "Margin accrual", amount: 142
