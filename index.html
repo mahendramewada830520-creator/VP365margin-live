@@ -460,4 +460,355 @@
       refBonus: 7500,
       history: [
         { id: "PAY-501", date: "2026-12-02", type: "ADD_FUND", note: "Razorpay UPI", amount: 250000, status: "APPROVED" },
-        { id: "PAY-502", date: "2026-12-03", type: "INTEREST_CREDIT", note: "Margin accrual", amount: 142
+        { id: "PAY-502", date: "2026-12-03", type: "INTEREST_CREDIT", note: "Margin accrual", amount: 14250, status: "APPROVED" },
+        { id: "PAY-503", date: "2026-12-04", type: "REFERRAL_BONUS", note: "Partner bonus", amount: 7500, status: "APPROVED" },
+        { id: "PAY-504", date: "2026-12-05", type: "WITHDRAW_FUND", note: "Bank payout req", amount: 8000, status: "PENDING" }
+      ],
+      referrals: [
+        { member: "Rohan Verma (VP-1042)", date: "2026-12-02", reward: "₹4,500" },
+        { member: "Neha Gupta (VP-1059)", date: "2026-12-04", reward: "₹3,000" }
+      ],
+      audits: [
+        "Single-device session active",
+        "Tab-switch blur & session guard armed",
+        "Auto-logout inactivity guard active (10m)"
+      ]
+    };
+
+    function inr(n) {
+      return "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._vpToast);
+      window._vpToast = setTimeout(function () { el.classList.add("hidden"); }, 2700);
+    }
+
+    function addAudit(entry) {
+      app.audits.unshift(new Date().toLocaleTimeString("en-IN") + " — " + entry);
+      renderAudits();
+    }
+
+    function syncCustomerHeader() {
+      var nameEl = document.getElementById("uName");
+      var idEl = document.getElementById("uId");
+      app.customerName = (nameEl && nameEl.value.trim()) || app.customerName;
+      app.customerId = ((idEl && idEl.value.trim()) || app.customerId).toUpperCase();
+      document.getElementById("headerCustomerMeta").textContent = app.customerName + " • ID: " + app.customerId;
+      document.getElementById("cardCustomerName").innerHTML = app.customerName + ' <span class="muted" style="font-weight:500;">(ID: ' + app.customerId + ')</span>';
+      document.getElementById("phishingText").textContent = "Phrase: VP365-" + app.customerId + "-TRUST";
+      document.getElementById("refLinkInput").value = "https://vp365margin.com/?ref=" + app.customerId.replace(/[^A-Z0-9]/gi, "");
+    }
+
+    function toggleMenu(open) {
+      document.getElementById("menuBackdrop").classList.toggle("hidden", !open);
+    }
+
+    function goView(view) {
+      toggleMenu(false);
+      document.getElementById("portalBox").classList.remove("hidden");
+      document.getElementById("loginBox").classList.add("hidden");
+      var views = ["dashboard", "payment-history", "referral", "security", "admin"];
+      for (var i = 0; i < views.length; i++) {
+        var v = views[i];
+        var sec = document.getElementById("view-" + v);
+        if (sec) sec.classList.toggle("hidden", v !== view);
+      }
+      var navs = document.querySelectorAll(".nav-item[data-view]");
+      for (var j = 0; j < navs.length; j++) {
+        navs[j].classList.toggle("active", navs[j].getAttribute("data-view") === view);
+      }
+      if (view === "admin") showToast("Admin Control Center opened.");
+    }
+
+    function openActionPanel(type) {
+      goView("dashboard");
+      var addP = document.getElementById("panel-add-fund");
+      var wdP = document.getElementById("panel-withdraw-fund");
+      if (type === "add") {
+        var showAdd = addP.classList.contains("hidden");
+        addP.classList.toggle("hidden", !showAdd);
+        wdP.classList.add("hidden");
+      } else {
+        var showWd = wdP.classList.contains("hidden");
+        wdP.classList.toggle("hidden", !showWd);
+        addP.classList.add("hidden");
+      }
+    }
+
+    function closePanels() {
+      document.getElementById("panel-add-fund").classList.add("hidden");
+      document.getElementById("panel-withdraw-fund").classList.add("hidden");
+    }
+
+    function doLogin() {
+      if (document.getElementById("uOtp").value.trim().length !== 6) {
+        showToast("Enter 6-digit OTP.");
+        return;
+      }
+      syncCustomerHeader();
+      app.idleSec = 600;
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("portalBox").classList.remove("hidden");
+      addAudit("Verified 2-step login completed");
+      showToast("Welcome to VP365 margin.");
+    }
+
+    function doLogout() {
+      toggleMenu(false);
+      document.getElementById("portalBox").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+      addAudit("Session logged out");
+    }
+
+    function toggleMask() {
+      app.masked = !app.masked;
+      renderBalances();
+      showToast(app.masked ? "Balances hidden." : "Balances visible.");
+    }
+
+    function renderBalances() {
+      var m = app.masked;
+      document.getElementById("mInvest").textContent = m ? "₹ ••••••" : inr(app.invest);
+      document.getElementById("mInterest").textContent = m ? "₹ ••••••" : inr(app.interest);
+      document.getElementById("mRefBonus").textContent = m ? "₹ ••••••" : inr(app.refBonus);
+      var cells = document.querySelectorAll("td[data-money='1']");
+      for (var i = 0; i < cells.length; i++) {
+        cells[i].textContent = m ? "••••••" : cells[i].getAttribute("data-val");
+      }
+    }
+
+    function toggleBankDetails() {
+      document.getElementById("bankDetailsBox").classList.toggle("hidden");
+    }
+
+    function startRazorpayAddFund() {
+      var amt = Number(document.getElementById("addAmt").value);
+      if (!amt || amt <= 0) {
+        showToast("Enter a valid amount.");
+        return;
+      }
+      if (typeof window.Razorpay === "function") {
+        try {
+          var rzp = new window.Razorpay({
+            key: "rzp_test_placeholder_key",
+            amount: amt * 100,
+            currency: "INR",
+            name: "VP365 margin",
+            description: "Add Fund Request",
+            theme: { color: "#182238" },
+            handler: function () { pushRequest("ADD_FUND", "Razorpay Checkout", amt); },
+            modal: { ondismiss: function () { pushRequest("ADD_FUND", "Razorpay Order Logged", amt); } }
+          });
+          rzp.on("payment.failed", function () { pushRequest("ADD_FUND", "Razorpay Retry Logged", amt); });
+          rzp.open();
+          return;
+        } catch (e) {}
+      }
+      pushRequest("ADD_FUND", "Razorpay Secure", amt);
+    }
+
+    function requestWithdraw() {
+      var amt = Number(document.getElementById("wdAmt").value);
+      var pin = document.getElementById("wdPin").value.trim();
+      if (!amt || amt <= 0) {
+        showToast("Enter valid withdrawal amount.");
+        return;
+      }
+      if (pin !== "1234") {
+        addAudit("Failed T-PIN attempt on withdrawal");
+        showToast("Invalid T-PIN (Demo: 1234).");
+        return;
+      }
+      if (app.bankLocked) {
+        showToast("24-hour bank change cooling lock active.");
+        return;
+      }
+      pushRequest("WITHDRAW_FUND", "T-PIN Verified Payout", amt);
+    }
+
+    function pushRequest(type, note, amount) {
+      var id = "PAY-" + Math.floor(1000 + Math.random() * 9000);
+      app.history.unshift({
+        id: id,
+        date: new Date().toISOString().slice(0, 10),
+        type: type,
+        note: note,
+        amount: amount,
+        status: "PENDING"
+      });
+      addAudit("Created " + type + " (" + id + ") for " + inr(amount));
+      renderHistory();
+      renderAdmin();
+      showToast(id + " sent to Admin for approval.");
+    }
+
+    function adminAct(id, status) {
+      var row = null;
+      for (var i = 0; i < app.history.length; i++) {
+        if (app.history[i].id === id) { row = app.history[i]; break; }
+      }
+      if (!row || row.status !== "PENDING") return;
+      row.status = status;
+      if (status === "APPROVED") {
+        if (row.type === "ADD_FUND") app.invest += row.amount;
+        if (row.type === "WITHDRAW_FUND") app.invest = Math.max(0, app.invest - row.amount);
+      }
+      addAudit("Admin marked " + id + " as " + status);
+      renderBalances();
+      renderHistory();
+      renderAdmin();
+      showToast(id + " " + status + ".");
+    }
+
+    function updateReferralRate() {
+      var pct = Number(document.getElementById("adminRefPct").value);
+      if (isNaN(pct) || pct < 0 || pct > 100) {
+        showToast("Enter 0 to 100 %.");
+        return;
+      }
+      app.referralPct = pct;
+      document.getElementById("refRateDisplay").textContent = pct + "%";
+      document.getElementById("refRateTab").textContent = pct + "%";
+      addAudit("Referral rate updated to " + pct + "%");
+      showToast("Referral rate set to " + pct + "%.");
+    }
+
+    function triggerReferralCredit() {
+      var bonus = Math.max(250, Math.round(1000 * (app.referralPct / 5)));
+      app.refBonus += bonus;
+      app.referrals.unshift({
+        member: "Member VP-" + Math.floor(1100 + Math.random() * 800),
+        date: new Date().toISOString().slice(0, 10),
+        reward: inr(bonus)
+      });
+      app.history.unshift({
+        id: "PAY-" + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toISOString().slice(0, 10),
+        type: "REFERRAL_BONUS",
+        note: "Referral (" + app.referralPct + "%)",
+        amount: bonus,
+        status: "APPROVED"
+      });
+      renderBalances();
+      renderReferrals();
+      renderHistory();
+      showToast("Referral credit " + inr(bonus) + " added.");
+    }
+
+    function copyRefLink() {
+      var txt = document.getElementById("refLinkInput").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function () {});
+      }
+      showToast("Referral link copied.");
+    }
+
+    function renderRefMedia() {
+      document.getElementById("refImgPreview").src = document.getElementById("refImgInput").value.trim();
+      var vid = document.getElementById("refVidPreview");
+      var vUrl = document.getElementById("refVidInput").value.trim();
+      if (vid.getAttribute("src") !== vUrl) {
+        vid.src = vUrl;
+        vid.load();
+      }
+    }
+
+    function saveBank() {
+      var b = document.getElementById("newBankInp").value.trim();
+      if (!b) return;
+      document.getElementById("bankSummary").textContent = b;
+      app.bankLocked = true;
+      var badge = document.getElementById("lockBadge");
+      badge.textContent = "24h Bank Lock";
+      badge.className = "tag tag-pending";
+      addAudit("Bank details updated; 24h withdrawal lock enabled");
+      showToast("Bank updated. 24h lock active.");
+    }
+
+    function renderHistory() {
+      var html = "";
+      for (var i = 0; i < app.history.length; i++) {
+        var r = app.history[i];
+        var cls = r.status === "APPROVED" ? "tag-approved" : (r.status === "REJECTED" ? "tag-rejected" : "tag-pending");
+        html += '<tr>' +
+          '<td><strong>' + r.id + '</strong></td>' +
+          '<td>' + r.date + '</td>' +
+          '<td>' + r.type + '</td>' +
+          '<td>' + r.note + '</td>' +
+          '<td data-money="1" data-val="' + inr(r.amount) + '">' + inr(r.amount) + '</td>' +
+          '<td><span class="tag ' + cls + '">' + r.status + '</span></td>' +
+        '</tr>';
+      }
+      document.getElementById("historyRows").innerHTML = html;
+      renderBalances();
+    }
+
+    function renderReferrals() {
+      var html = "";
+      for (var i = 0; i < app.referrals.length; i++) {
+        var r = app.referrals[i];
+        html += '<tr><td>' + r.member + '</td><td>' + r.date + '</td><td class="ok">' + r.reward + '</td></tr>';
+      }
+      document.getElementById("refTableRows").innerHTML = html;
+    }
+
+    function renderAdmin() {
+      var html = "";
+      for (var i = 0; i < app.history.length; i++) {
+        var r = app.history[i];
+        var cls = r.status === "APPROVED" ? "tag-approved" : (r.status === "REJECTED" ? "tag-rejected" : "tag-pending");
+        var act = r.status === "PENDING"
+          ? '<button type="button" class="btn-ok" onclick="adminAct(\'' + r.id + '\',\'APPROVED\')">Approve</button>' +
+            '<button type="button" class="btn-err" onclick="adminAct(\'' + r.id + '\',\'REJECTED\')">Reject</button>'
+          : '<span class="muted">Done</span>';
+        html += '<tr>' +
+          '<td><strong>' + r.id + '</strong></td>' +
+          '<td>' + r.type + '</td>' +
+          '<td>' + inr(r.amount) + '</td>' +
+          '<td><span class="tag ' + cls + '">' + r.status + '</span></td>' +
+          '<td class="row">' + act + '</td>' +
+        '</tr>';
+      }
+      document.getElementById("adminRows").innerHTML = html;
+    }
+
+    function renderAudits() {
+      var html = "";
+      for (var i = 0; i < Math.min(8, app.audits.length); i++) {
+        html += '<div>• ' + app.audits[i] + '</div>';
+      }
+      document.getElementById("auditList").innerHTML = html;
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      var zones = document.querySelectorAll(".sensitive-zone");
+      for (var i = 0; i < zones.length; i++) {
+        zones[i].classList.toggle("blur-lock", document.hidden);
+      }
+    });
+
+    setInterval(function () {
+      if (document.getElementById("portalBox").classList.contains("hidden")) return;
+      app.idleSec = Math.max(0, app.idleSec - 1);
+      var m = String(Math.floor(app.idleSec / 60)).padStart(2, "0");
+      var s = String(app.idleSec % 60).padStart(2, "0");
+      document.getElementById("autoLogoutLabel").textContent = m + ":" + s;
+      if (app.idleSec === 0) {
+        showToast("Session timed out due to inactivity.");
+        doLogout();
+      }
+    }, 1000);
+
+    syncCustomerHeader();
+    renderRefMedia();
+    renderHistory();
+    renderReferrals();
+    renderAdmin();
+    renderAudits();
+  </script>
+</body>
+</html>
