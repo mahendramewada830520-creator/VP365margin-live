@@ -4,811 +4,313 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VP365 margin</title>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
-    :root {
-      --ajio-top-1: #9aa7eb;
-      --ajio-top-2: #c6cff7;
-      --bg: #eef1f8;
-      --surface: #ffffff;
-      --surface-2: #f5f7fc;
-      --border: #dce2f0;
-      --text: #151b2b;
-      --muted: #5e687e;
-      --navy: #182238;
-      --periwinkle: #5b6cd6;
-      --periwinkle-soft: rgba(91, 108, 214, 0.12);
-      --ok: #15803d;
-      --warn: #b45309;
-      --err: #b91c1c;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    @keyframes subtleLuxuryBlend {
+      0% { background-color: #dfe6f2; }
+      33% { background-color: #e3e4f4; }
+      66% { background-color: #ddeaf2; }
+      100% { background-color: #dfe6f2; }
     }
+    body { min-height: 100vh; color: #111827; background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite; padding-bottom: 30px; }
+    .ctrl { display: none; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.9); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+    .ham { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.72); border: 1px solid #fff; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+    .ham span { width: 15px; height: 2px; background: #111827; display: block; }
+    .logo { width: 34px; height: 34px; border-radius: 10px; background: #121622; color: #f7df9c; border: 1.5px solid #e5c168; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+    .btitle { font-size: 14px; font-weight: 800; }
+    .btitle span { font-size: 9px; letter-spacing: 1px; color: #4b5563; margin-left: 4px; }
+    .bsub { font-size: 10px; color: #374151; font-weight: 600; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body {
-      background: linear-gradient(180deg, var(--ajio-top-1) 0%, var(--ajio-top-2) 185px, var(--bg) 185px, var(--bg) 100%);
-      color: var(--text);
-      min-height: 100vh;
-    }
+    .drawer-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.35); z-index: 40; display: none; }
+    #menuToggle:checked ~ .drawer-bg { display: block; }
+    .drawer { width: 245px; height: 100%; background: rgba(242,245,252,0.96); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 
-    .hidden { display: none !important; }
-    .blur-lock { filter: blur(11px); pointer-events: none; user-select: none; }
+    .btn { display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.92); background: rgba(255,255,255,0.68); color: #111827; text-decoration: none; }
+    .b-add { background: #121622; color: #f7df9c; border-color: #e5c168; }
+    .b-wd { background: rgba(235,208,214,0.88); color: #6b1d2f; border-color: #d9aeb8; }
+    .b-hist { background: rgba(255,255,255,0.8); color: #111827; border-color: #fff; }
+    .b-wa { background: #15803d; color: #fff; }
+    .b-tg { background: #0369a1; color: #fff; }
+    .b-ig { background: #9d174d; color: #fff; }
 
-    header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(176, 188, 242, 0.94); backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(24, 34, 56, 0.12);
-      padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .brand-left { display: flex; align-items: center; gap: 12px; }
-    .menu-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--navy);
-      border-radius: 10px; padding: 8px 12px; font-size: 16px; cursor: pointer; line-height: 1;
-    }
-    .premium-brand {
-      font-size: 20px; font-weight: 800; letter-spacing: 0.8px; color: var(--navy); line-height: 1.1;
-    }
-    .premium-brand span {
-      font-weight: 500; letter-spacing: 2px; font-size: 13px; text-transform: uppercase;
-      color: #2b3857; margin-left: 3px;
-    }
-    .customer-sub {
-      font-size: 12px; font-weight: 600; color: #26314c; margin-top: 2px;
-    }
-    .timer-chip {
-      font-size: 11px; font-weight: 700; color: var(--navy);
-      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(24, 34, 56, 0.14);
-      padding: 5px 9px; border-radius: 999px; white-space: nowrap;
-    }
+    .modal-bg { position: fixed; inset: 0; z-index: 35; background: rgba(17,24,39,0.35); display: none; padding: 70px 12px 20px; overflow-y: auto; }
+    #tabAdd:checked ~ .modal-bg, #tabWd:checked ~ .modal-bg, #tabHist:checked ~ .modal-bg, #tabRef:checked ~ .modal-bg, #tabSec:checked ~ .modal-bg, #tabInfo:checked ~ .modal-bg { display: block; }
+    .modal-box { max-width: 540px; margin: 0 auto; background: rgba(242,245,252,0.97); border: 1.5px solid #fff; border-radius: 20px; padding: 15px; }
+    .mpanel { display: none; }
+    #tabAdd:checked ~ .modal-bg .p-add, #tabWd:checked ~ .modal-bg .p-wd, #tabHist:checked ~ .modal-bg .p-hist, #tabRef:checked ~ .modal-bg .p-ref, #tabSec:checked ~ .modal-bg .p-sec, #tabInfo:checked ~ .modal-bg .p-info { display: block; }
 
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 60;
-      display: flex; justify-content: flex-start;
-    }
-    .drawer {
-      width: 275px; max-width: 85vw; height: 100%;
-      background: var(--surface); border-right: 1px solid var(--border);
-      padding: 18px 14px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .drawer-head {
-      padding-bottom: 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .nav-item {
-      width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
-      color: var(--muted); padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-    }
-    .nav-item:hover { background: var(--surface-2); color: var(--text); }
-    .nav-item.active {
-      background: var(--periwinkle-soft); border-color: rgba(91, 108, 214, 0.35); color: var(--navy);
-    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .card { background: rgba(255,255,255,0.34); border: 1.5px solid rgba(255,255,255,0.85); border-radius: 22px; padding: 15px; }
+    .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .title { font-size: 16px; font-weight: 800; }
+    .sub { font-size: 12px; color: #374151; font-weight: 600; margin-top: 4px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    input, select, button {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px 12px; font-size: 13px; outline: none;
-    }
-    input:focus, select:focus { border-color: var(--periwinkle); background: var(--surface); }
-    button { cursor: pointer; font-weight: 700; }
-    .btn-navy { background: var(--navy); color: #ffffff; border-color: var(--navy); }
-    .btn-peri { background: var(--periwinkle-soft); color: var(--periwinkle); border-color: rgba(91, 108, 214, 0.32); }
-    .btn-ok { background: rgba(21, 128, 61, 0.12); color: var(--ok); border-color: rgba(21, 128, 61, 0.28); }
-    .btn-err { background: rgba(185, 28, 28, 0.12); color: var(--err); border-color: rgba(185, 28, 28, 0.28); }
+    .mbox { background: rgba(255,255,255,0.44); border: 1px solid rgba(255,255,255,0.88); border-radius: 15px; padding: 13px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; }
+    .val { font-size: 19px; font-weight: 800; margin-top: 4px; }
+    .ok { color: #047857; }
+    .peri { color: #3730a3; }
 
-    .btn-mini-history {
-      margin-top: 8px; padding: 5px 11px; font-size: 11px; border-radius: 8px;
-      background: var(--surface-2); color: var(--navy); border: 1px solid var(--border);
-    }
+    .mask, .s-lbl { display: none; }
+    .h-lbl { display: inline; }
+    #h1:checked ~ .wrap .v1-s, #hAll:checked ~ .wrap .v1-s { display: none; }
+    #h1:checked ~ .wrap .v1-m, #hAll:checked ~ .wrap .v1-m { display: block; }
+    #h1:checked ~ .wrap .e1-h, #hAll:checked ~ .wrap .e1-h { display: none; }
+    #h1:checked ~ .wrap .e1-s, #hAll:checked ~ .wrap .e1-s { display: inline; }
 
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 16px 24px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(24, 34, 56, 0.05);
-    }
-    .card-hd {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .card-title { font-size: 15px; font-weight: 800; color: var(--navy); }
-    .muted { color: var(--muted); font-size: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+    #h2:checked ~ .wrap .v2-s, #hAll:checked ~ .wrap .v2-s { display: none; }
+    #h2:checked ~ .wrap .v2-m, #hAll:checked ~ .wrap .v2-m { display: block; }
+    #h2:checked ~ .wrap .e2-h, #hAll:checked ~ .wrap .e2-h { display: none; }
+    #h2:checked ~ .wrap .e2-s, #hAll:checked ~ .wrap .e2-s { display: inline; }
 
-    .metric {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 13px; padding: 14px;
-    }
-    .metric-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .metric-val { font-size: 20px; font-weight: 800; margin-top: 6px; color: var(--navy); }
-    .ok { color: var(--ok); }
-    .warn { color: var(--warn); }
-    .err { color: var(--err); }
-    .peri-txt { color: var(--periwinkle); }
+    #h3:checked ~ .wrap .v3-s, #hAll:checked ~ .wrap .v3-s { display: none; }
+    #h3:checked ~ .wrap .v3-m, #hAll:checked ~ .wrap .v3-m { display: block; }
+    #h3:checked ~ .wrap .e3-h, #hAll:checked ~ .wrap .e3-h { display: none; }
+    #h3:checked ~ .wrap .e3-s, #hAll:checked ~ .wrap .e3-s { display: inline; }
 
-    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .mt-2 { margin-top: 8px; }
-    .mt-3 { margin-top: 12px; }
+    .st { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.44); border: 1px solid rgba(255,255,255,0.88); font-size: 12px; font-weight: 700; }
+    input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 11px; border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92); color: #111827; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(17,24,39,0.12); }
+    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
+    .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
 
-    .bank-box {
-      margin-top: 10px; background: var(--surface-2); border: 1px dashed rgba(91, 108, 214, 0.5);
-      border-radius: 11px; padding: 11px; font-size: 12px; line-height: 1.65;
-    }
+    .chat-launch-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
+    .chat-bubble-btn { width: 56px; height: 56px; border-radius: 18px; background: rgba(255,255,255,0.65); border: 1.5px solid #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .bubble-shape { position: relative; width: 28px; height: 20px; border-radius: 7px; background: #121622; border: 1px solid #e5c168; display: flex; align-items: center; justify-content: center; gap: 3px; }
+    .bubble-shape::after { content: ""; position: absolute; bottom: -5px; right: 5px; border-width: 5px 5px 0 0; border-style: solid; border-color: #121622 transparent transparent transparent; }
+    .dot { width: 4px; height: 4px; border-radius: 50%; background: #f7df9c; }
 
-    .media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
-    .media-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
-    }
-    .media-card img, .media-card video {
-      width: 100%; height: 165px; object-fit: cover; border-radius: 9px; background: #e2e8f0;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
-
-    .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .tag-pending { background: rgba(180, 83, 9, 0.14); color: var(--warn); }
-    .tag-approved { background: rgba(21, 128, 61, 0.14); color: var(--ok); }
-    .tag-rejected { background: rgba(185, 28, 28, 0.14); color: var(--err); }
-
-    .auth-card { max-width: 430px; margin: 28px auto; }
-
-    footer {
-      text-align: center; padding: 14px 16px 26px;
-      font-size: 12px; color: var(--muted); line-height: 1.6;
-    }
-    .admin-year-btn {
-      background: transparent; border: none; padding: 0 3px;
-      color: var(--navy); font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: underline;
-    }
-
-    .toast {
-      position: fixed; bottom: 16px; right: 16px; z-index: 80;
-      background: var(--navy); border: 1px solid var(--periwinkle); color: #ffffff;
-      padding: 10px 14px; border-radius: 10px; font-size: 13px; max-width: 330px;
-    }
+    .fs-chat { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite; }
+    #chatOpen:checked ~ .fs-chat { display: flex; }
+    .fs-top { background: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.9); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .fs-av { width: 36px; height: 36px; border-radius: 50%; background: #121622; border: 1.5px solid #e5c168; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #f7df9c; margin-right: 8px; }
+    .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
+    .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .m-admin { align-self: flex-start; max-width: 84%; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.62); border: 1px solid rgba(255,255,255,0.92); color: #111827; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
+    .m-user { align-self: flex-end; max-width: 84%; padding: 10px 13px; border-radius: 14px; background: rgba(18,22,34,0.9); border: 1px solid #e5c168; color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.45; word-break: break-word; }
+    .lang-row { display: flex; gap: 8px; margin-top: 8px; }
+    .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
+    .lang-btn-alt { background: rgba(255,255,255,0.9); color: #111827; }
+    .m-img, .m-vid { display: block; max-width: 180px; max-height: 140px; border-radius: 8px; margin-top: 6px; }
+    .fs-foot { background: rgba(255,255,255,0.56); border-top: 1px solid rgba(255,255,255,0.9); padding: 9px 10px; display: flex; gap: 6px; align-items: center; }
+    .fs-in { flex: 1; min-width: 0; margin-top: 0; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.82); color: #111827; border: 1px solid #fff; }
+    .fs-att { background: rgba(255,255,255,0.78); color: #111827; border: 1px solid #fff; padding: 8px 10px; }
+    .fs-snd { background: #121622; color: #f7df9c; border: 1px solid #e5c168; padding: 9px 15px; font-size: 14px; font-weight: 800; }
   </style>
 </head>
 <body>
-  <div class="drawer-backdrop hidden" id="menuBackdrop" onclick="if(event.target===this) toggleMenu(false)">
-    <aside class="drawer">
-      <div class="drawer-head">
-        <div>
-          <div style="font-size:15px;font-weight:800;color:var(--navy);">VP365 <span>margin</span></div>
-          <div class="muted">Navigation Menu</div>
-        </div>
-        <button type="button" onclick="toggleMenu(false)">✕</button>
-      </div>
+  <input type="checkbox" id="menuToggle" class="ctrl" />
+  <input type="radio" name="tab" id="tabNone" class="ctrl" checked />
+  <input type="radio" name="tab" id="tabAdd" class="ctrl" />
+  <input type="radio" name="tab" id="tabWd" class="ctrl" />
+  <input type="radio" name="tab" id="tabHist" class="ctrl" />
+  <input type="radio" name="tab" id="tabRef" class="ctrl" />
+  <input type="radio" name="tab" id="tabSec" class="ctrl" />
+  <input type="radio" name="tab" id="tabInfo" class="ctrl" />
+  <input type="checkbox" id="h1" class="ctrl" />
+  <input type="checkbox" id="h2" class="ctrl" />
+  <input type="checkbox" id="h3" class="ctrl" />
+  <input type="checkbox" id="hAll" class="ctrl" />
+  <input type="checkbox" id="chatOpen" class="ctrl" />
 
-      <button type="button" class="nav-item active" data-view="dashboard" onclick="goView('dashboard')">Dashboard</button>
-      <button type="button" class="nav-item" data-view="payment-history" onclick="goView('payment-history')">Payment History</button>
-      <button type="button" class="nav-item" data-view="referral" onclick="goView('referral')">Referral System</button>
-      <button type="button" class="nav-item" data-view="security" onclick="goView('security')">Security & Bank</button>
-      <button type="button" class="nav-item" data-view="admin" onclick="goView('admin')">Admin Panel</button>
-      <button type="button" class="nav-item" onclick="toggleMenu(false); toggleMask();">Hide / Show Balance</button>
-      <button type="button" class="nav-item err" onclick="doLogout()">Logout</button>
+  <div class="drawer-bg">
+    <aside class="drawer">
+      <div class="hd"><span class="title">VP365 margin</span><label for="menuToggle" class="btn">X</label></div>
+      <label for="tabNone" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Dashboard</label>
+      <label for="tabHist" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Payment History</label>
+      <label for="tabRef" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Referral System</label>
+      <label for="tabSec" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Security &amp; Bank</label>
+      <label for="hAll" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Hide / Show All</label>
+      <label for="tabInfo" id="openTermsBtn" class="btn" onclick="document.getElementById('menuToggle').checked=false;">1. Terms &amp; Conditions</label>
+      <label for="tabInfo" id="openPrivBtn" class="btn" onclick="document.getElementById('menuToggle').checked=false;">2. Privacy &amp; Policy</label>
+      <label for="tabInfo" id="openSafeBtn" class="btn" onclick="document.getElementById('menuToggle').checked=false;">3. Safety &amp; Security</label>
     </aside>
   </div>
 
   <header>
-    <div class="brand-left">
-      <button type="button" class="menu-btn" onclick="toggleMenu(true)">☰</button>
-      <div>
-        <div class="premium-brand">VP365 <span>margin</span></div>
-        <div class="customer-sub" id="headerCustomerMeta">Aarav Sharma • ID: VP-1001</div>
-      </div>
+    <label for="menuToggle" class="ham"><span></span><span></span><span></span></label>
+    <div class="logo">VP</div>
+    <div>
+      <div class="btitle">VP365<span>margin</span></div>
+      <div class="bsub">Aarav Sharma | ID: VP-1001</div>
     </div>
-    <div class="timer-chip" id="autoLogoutLabel">10:00</div>
   </header>
 
-  <div class="wrap">
-    <div id="loginBox" class="card auth-card hidden">
-      <div class="card-hd">
-        <span class="card-title">Secure Login</span>
-        <span class="muted">2-Step + Anti-Phishing</span>
-      </div>
-      <label class="muted">Customer Name</label>
-      <input id="uName" type="text" value="Aarav Sharma" style="width:100%;margin-top:4px;" oninput="syncCustomerHeader()" />
-
-      <label class="muted mt-2" style="display:block;">Customer ID</label>
-      <input id="uId" type="text" value="VP-1001" style="width:100%;margin-top:4px;" oninput="syncCustomerHeader()" />
-
-      <label class="muted mt-2" style="display:block;">Password</label>
-      <input id="uPass" type="password" value="••••••••" style="width:100%;margin-top:4px;" />
-
-      <div class="mt-2" style="background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:10px;">
-        <div class="muted">Personal Anti-Phishing Phrase</div>
-        <div id="phishingText" class="peri-txt mt-2" style="font-size:13px;font-weight:700;">Phrase: VP365-VP-1001-TRUST</div>
+  <div class="modal-bg">
+    <div class="modal-box">
+      <div class="mpanel p-add">
+        <div class="hd"><span class="title">Add Fund (Razorpay)</span><label for="tabNone" class="btn">X</label></div>
+        <div class="lbl">Amount (Rs.)</div><input type="number" value="10000" />
+        <div class="lbl" style="margin-top:8px;">Payment Method</div>
+        <select><option>UPI (GPay / PhonePe / Paytm)</option><option>Debit / Credit Card</option><option>NetBanking</option></select>
+        <div class="sub">Secured via <strong>Razorpay</strong> encrypted checkout.</div>
+        <label for="tabNone" class="btn b-add" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</label>
       </div>
 
-      <label class="muted mt-2" style="display:block;">6-Digit OTP (Demo: 654321)</label>
-      <div class="row mt-2">
-        <input id="uOtp" type="text" value="654321" maxlength="6" style="flex:1;" />
-        <button type="button" class="btn-peri" onclick="showToast('Demo OTP 654321 sent.')">Send OTP</button>
+      <div class="mpanel p-wd">
+        <div class="hd"><span class="title">Withdraw Fund</span><label for="tabNone" class="btn">X</label></div>
+        <div class="lbl">Amount (Rs.)</div><input type="number" value="5000" />
+        <div class="lbl" style="margin-top:8px;">T-PIN (Demo: 1234)</div><input type="password" value="1234" maxlength="4" />
+        <label for="tabNone" class="btn b-wd" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</label>
       </div>
 
-      <button type="button" class="btn-navy mt-3" style="width:100%;" onclick="doLogin()">Verify & Enter Portal</button>
-    </div>
+      <div class="mpanel p-hist">
+        <div class="hd"><span class="title">Payment History</span><label for="tabNone" class="btn">X</label></div>
+        <table><thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody><tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td>APPROVED</td></tr><tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td>PENDING</td></tr></tbody></table>
+      </div>
 
-    <div id="portalBox">
-      <div class="card">
-        <div class="card-hd">
-          <div>
-            <div style="font-size:16px;font-weight:800;color:var(--navy);" id="cardCustomerName">Aarav Sharma <span class="muted" style="font-weight:500;">(ID: VP-1001)</span></div>
-            <div class="muted mt-2">
-              Referral Rate: <strong class="peri-txt" id="refRateDisplay">5%</strong> •
-              Bank: <span id="bankSummary">HDFC Bank •••• 7841</span> •
-              <span id="lockBadge" class="tag tag-approved">Withdrawal Ready</span>
-            </div>
-          </div>
-
-          <div>
-            <div class="row">
-              <button type="button" class="btn-navy" onclick="openActionPanel('add')">Add Fund</button>
-              <button type="button" class="btn-err" onclick="openActionPanel('withdraw')">Withdrawal Fund</button>
-            </div>
-            <button type="button" class="btn-mini-history" onclick="goView('payment-history')">Payment History</button>
-          </div>
+      <div class="mpanel p-ref">
+        <div class="hd"><span class="title">Referral System (5%)</span><label for="tabNone" class="btn">X</label></div>
+        <div class="lbl">Your Referral Link</div>
+        <input type="text" id="refLinkInput" readonly value="https://vp365margin.com/?ref=VP1001" />
+        <div class="row" style="margin-top:8px;">
+          <button type="button" id="copyRefBtn" class="btn b-add">Copy Link</button>
+          <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
+          <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
+          <button type="button" id="igShareBtn" class="btn b-ig">Instagram</button>
         </div>
-
-        <div class="grid-3 sensitive-zone">
-          <div class="metric">
-            <div class="metric-lbl">Investment Margin</div>
-            <div class="metric-val" id="mInvest">₹2,50,000.00</div>
-          </div>
-          <div class="metric">
-            <div class="metric-lbl">Interest Margin</div>
-            <div class="metric-val ok" id="mInterest">₹14,250.00</div>
-          </div>
-          <div class="metric">
-            <div class="metric-lbl">Referral Bonus</div>
-            <div class="metric-val peri-txt" id="mRefBonus">₹7,500.00</div>
-          </div>
-        </div>
+        <div id="refMsg" class="sub" style="color:#047857;font-weight:700;">Referral Bonus Earned: Rs. 7,500.00 (2 Active, 1 Pending)</div>
+        <table>
+          <thead><tr><th>ID</th><th>Referred User</th><th>Bonus</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>VP-1002</strong></td><td>Ananya Singh</td><td>Rs. 3,500.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
+            <tr><td><strong>VP-1003</strong></td><td>Vikram Joshi</td><td>Rs. 3,000.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
+            <tr><td><strong>VP-1004</strong></td><td>Kabir Mehta</td><td>Rs. 1,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
+          </tbody>
+        </table>
       </div>
 
-      <div id="view-dashboard">
-        <div id="panel-add-fund" class="card hidden">
-          <div class="card-hd">
-            <span class="card-title">Add Fund</span>
-            <div class="row">
-              <span class="tag tag-approved">Razorpay Protected</span>
-              <button type="button" onclick="closePanels()">✕</button>
-            </div>
-          </div>
-
-          <label class="muted">Amount (₹)</label>
-          <input id="addAmt" type="number" value="10000" style="width:100%;margin-top:4px;" />
-
-          <button type="button" class="btn-navy mt-3" style="width:100%;" onclick="startRazorpayAddFund()">
-            Pay via Razorpay Secure
-          </button>
-
-          <button type="button" class="btn-peri mt-2" style="width:100%;" onclick="toggleBankDetails()">
-            Show Bank Details
-          </button>
-
-          <div id="bankDetailsBox" class="bank-box hidden">
-            <div><strong>Account Holder:</strong> VP365 Margin Account</div>
-            <div><strong>Bank & A/C:</strong> HDFC Bank •••• 7841</div>
-            <div><strong>IFSC:</strong> HDFC0001234 • <strong>UPI:</strong> vp365margin@okhdfcbank</div>
-          </div>
-        </div>
-
-        <div id="panel-withdraw-fund" class="card hidden">
-          <div class="card-hd">
-            <span class="card-title">Withdraw Fund</span>
-            <div class="row">
-              <span class="muted">T-PIN Required</span>
-              <button type="button" onclick="closePanels()">✕</button>
-            </div>
-          </div>
-
-          <label class="muted">Withdrawal Amount (₹)</label>
-          <input id="wdAmt" type="number" value="5000" style="width:100%;margin-top:4px;" />
-
-          <label class="muted mt-2" style="display:block;">4-Digit T-PIN (Demo: 1234)</label>
-          <input id="wdPin" type="password" value="1234" maxlength="4" style="width:100%;margin-top:4px;" />
-
-          <button type="button" class="btn-err mt-3" style="width:100%;" onclick="requestWithdraw()">
-            Submit Withdrawal Request
-          </button>
-        </div>
+      <div class="mpanel p-sec">
+        <div class="hd"><span class="title">Security &amp; Bank (24h Lock)</span><label for="tabNone" class="btn">X</label></div>
+        <input type="text" value="HDFC Bank **** 7841" />
+        <label for="tabNone" class="btn b-add" style="margin-top:10px;">Save Bank &amp; Lock 24h</label>
       </div>
 
-      <div id="view-payment-history" class="hidden">
-        <div class="card">
-          <div class="card-hd">
-            <span class="card-title">Customer Payment History</span>
-            <button type="button" onclick="goView('dashboard')">Back to Dashboard</button>
-          </div>
-          <div class="sensitive-zone">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>Method / Note</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="historyRows"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-referral" class="hidden">
-        <div class="card">
-          <div class="card-hd">
-            <span class="card-title">Referral System (<span id="refRateTab" class="peri-txt">5%</span>)</span>
-            <div class="row">
-              <button type="button" class="btn-peri" onclick="copyRefLink()">Copy Link</button>
-              <button type="button" onclick="goView('dashboard')">Back</button>
-            </div>
-          </div>
-
-          <div class="row">
-            <input id="refLinkInput" type="text" readonly value="https://vp365margin.com/?ref=VP1001" style="flex:1;" />
-            <button type="button" class="btn-ok" onclick="triggerReferralCredit()">Test Referral Credit</button>
-          </div>
-
-          <div class="grid-2 mt-3">
-            <div>
-              <label class="muted">Referral Image URL</label>
-              <input id="refImgInput" type="text" value="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=60" style="width:100%;margin-top:4px;" oninput="renderRefMedia()" />
-            </div>
-            <div>
-              <label class="muted">Referral Video URL (.mp4)</label>
-              <input id="refVidInput" type="text" value="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" style="width:100%;margin-top:4px;" oninput="renderRefMedia()" />
-            </div>
-          </div>
-
-          <div class="media-grid">
-            <div class="media-card">
-              <div class="muted" style="margin-bottom:6px;">Referral Banner Preview</div>
-              <img id="refImgPreview" alt="Referral Banner" />
-            </div>
-            <div class="media-card">
-              <div class="muted" style="margin-bottom:6px;">Referral Video Preview</div>
-              <video id="refVidPreview" controls playsinline></video>
-            </div>
-          </div>
-
-          <div class="mt-3">
-            <table>
-              <thead>
-                <tr>
-                  <th>Member</th>
-                  <th>Date</th>
-                  <th>Reward</th>
-                </tr>
-              </thead>
-              <tbody id="refTableRows"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-security" class="hidden">
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-title">Bank Payout Update (24h Lock)</div>
-            <input id="newBankInp" type="text" value="HDFC Bank •••• 7841" style="width:100%;margin-top:8px;" />
-            <button type="button" class="btn-navy mt-3" onclick="saveBank()">Update Bank & Enable Lock</button>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Strict Security Audit Log</div>
-            <div id="auditList" class="muted mt-2" style="line-height:1.75;"></div>
-          </div>
-        </div>
-      </div>
-
-      <div id="view-admin" class="hidden">
-        <div class="card">
-          <div class="card-hd">
-            <span class="card-title">Admin Control Center</span>
-            <button type="button" onclick="goView('dashboard')">Back to Dashboard</button>
-          </div>
-
-          <div class="row">
-            <label class="muted">Referral Commission (%):</label>
-            <input id="adminRefPct" type="number" min="0" max="100" step="0.5" value="5" style="width:95px;" />
-            <button type="button" class="btn-navy" onclick="updateReferralRate()">Save Referral %</button>
-          </div>
-
-          <div class="mt-3">
-            <table>
-              <thead>
-                <tr>
-                  <th>Req ID</th>
-                  <th>Type</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Admin Action</th>
-                </tr>
-              </thead>
-              <tbody id="adminRows"></tbody>
-            </table>
-          </div>
+      <div class="mpanel p-info">
+        <div class="hd"><span class="title" id="infoTitle">1. Terms &amp; Conditions</span><label for="tabNone" class="btn">X</label></div>
+        <div class="sub" id="infoBody" style="line-height:1.5;color:#1f2937;">
+          Investment Margin, Interest Margin, and Referral Bonus (5%) apply to verified account VP-1001. Fund deposits are processed via Razorpay subject to settlement rules, withdrawals require T-PIN &amp; linked bank verification, and bank edits trigger a 24-hour security lock.
         </div>
       </div>
     </div>
   </div>
 
-  <footer>
-    <div>Your funds & account data are protected under strict security controls & verified payment channels.</div>
-    <div>VP365 margin • <button type="button" class="admin-year-btn" onclick="goView('admin')">@2027</button></div>
-  </footer>
+  <div class="wrap">
+    <div class="card">
+      <div class="hd">
+        <div>
+          <div class="title">Aarav Sharma (VP-1001)</div>
+          <div class="sub">Referral: <strong class="peri">5%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
+        </div>
+        <div class="row">
+          <label for="tabAdd" class="btn b-add">Add Fund</label>
+          <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
+          <label for="tabHist" class="btn b-hist">Payment History</label>
+          <label for="tabRef" class="btn b-hist">Referral (5%)</label>
+        </div>
+      </div>
 
-  <div class="toast hidden" id="toastBox"></div>
+      <div class="mbox">
+        <div>
+          <div class="lbl">Investment Margin</div>
+          <div class="val v1-s">Rs. 2,50,000.00</div>
+          <div class="val mask v1-m">Rs. ******</div>
+        </div>
+        <label for="h1" class="btn"><span class="h-lbl e1-h">Hide</span><span class="s-lbl e1-s">Show</span></label>
+      </div>
+
+      <div class="mbox">
+        <div>
+          <div class="lbl">Interest Margin</div>
+          <div class="val ok v2-s">Rs. 14,250.00</div>
+          <div class="val ok mask v2-m">Rs. ******</div>
+        </div>
+        <label for="h2" class="btn"><span class="h-lbl e2-h">Hide</span><span class="s-lbl e2-s">Show</span></label>
+      </div>
+
+      <div class="mbox">
+        <div>
+          <div class="lbl">Referral Bonus</div>
+          <div class="val peri v3-s">Rs. 7,500.00</div>
+          <div class="val peri mask v3-m">Rs. ******</div>
+        </div>
+        <label for="h3" class="btn"><span class="h-lbl e3-h">Hide</span><span class="s-lbl e3-s">Show</span></label>
+      </div>
+
+      <div class="st">Status: VP365 Margin session active • Razorpay Protected</div>
+
+      <div class="chat-launch-wrap">
+        <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat">
+          <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="fs-chat">
+    <div class="fs-top">
+      <div style="display:flex;align-items:center;">
+        <span class="fs-av">SS</span>
+        <div>
+          <div style="font-size:14px;font-weight:800;">Sakshi Sharma</div>
+          <div class="fs-on">● Online</div>
+        </div>
+      </div>
+      <label for="chatOpen" class="btn">X</label>
+    </div>
+
+    <div class="fs-body" id="cBox">
+      <div class="m-admin">
+        <strong>Sakshi Sharma</strong><br />
+        Hello Aarav! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?
+      </div>
+    </div>
+
+    <input type="file" id="cFile" accept=".pdf,image/*,video/*" style="display:none;" />
+
+    <div class="fs-foot">
+      <label for="cFile" class="btn fs-att" title="PDF, Image, Video">📎</label>
+      <input type="text" id="cTxt" class="fs-in" placeholder="Ask me anything" />
+      <button type="button" id="cSendBtn" class="btn fs-snd" onclick="window.__vpSendChat && window.__vpSendChat()">↑</button>
+    </div>
+  </div>
 
   <script>
-    var app = {
-      customerName: "Aarav Sharma",
-      customerId: "VP-1001",
-      masked: false,
-      bankLocked: false,
-      idleSec: 600,
-      referralPct: 5,
-      invest: 250000,
-      interest: 14250,
-      refBonus: 7500,
-      history: [
-        { id: "PAY-501", date: "2026-12-02", type: "ADD_FUND", note: "Razorpay UPI", amount: 250000, status: "APPROVED" },
-        { id: "PAY-502", date: "2026-12-03", type: "INTEREST_CREDIT", note: "Margin accrual", amount: 14250, status: "APPROVED" },
-        { id: "PAY-503", date: "2026-12-04", type: "REFERRAL_BONUS", note: "Partner bonus", amount: 7500, status: "APPROVED" },
-        { id: "PAY-504", date: "2026-12-05", type: "WITHDRAW_FUND", note: "Bank payout req", amount: 8000, status: "PENDING" }
-      ],
-      referrals: [
-        { member: "Rohan Verma (VP-1042)", date: "2026-12-02", reward: "₹4,500" },
-        { member: "Neha Gupta (VP-1059)", date: "2026-12-04", reward: "₹3,000" }
-      ],
-      audits: [
-        "Single-device session active",
-        "Tab-switch blur & session guard armed",
-        "Auto-logout inactivity guard active (10m)"
-      ]
-    };
+    (function () {
+      var box = document.getElementById("cBox");
+      var inp = document.getElementById("cTxt");
+      var btn = document.getElementById("cSendBtn");
+      var fileInp = document.getElementById("cFile");
+      var stage = "await_first_msg";
+      var selectedLang = "English";
 
-    function inr(n) {
-      return "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function showToast(msg) {
-      var el = document.getElementById("toastBox");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(window._vpToast);
-      window._vpToast = setTimeout(function () { el.classList.add("hidden"); }, 2700);
-    }
-
-    function addAudit(entry) {
-      app.audits.unshift(new Date().toLocaleTimeString("en-IN") + " — " + entry);
-      renderAudits();
-    }
-
-    function syncCustomerHeader() {
-      var nameEl = document.getElementById("uName");
-      var idEl = document.getElementById("uId");
-      app.customerName = (nameEl && nameEl.value.trim()) || app.customerName;
-      app.customerId = ((idEl && idEl.value.trim()) || app.customerId).toUpperCase();
-      document.getElementById("headerCustomerMeta").textContent = app.customerName + " • ID: " + app.customerId;
-      document.getElementById("cardCustomerName").innerHTML = app.customerName + ' <span class="muted" style="font-weight:500;">(ID: ' + app.customerId + ')</span>';
-      document.getElementById("phishingText").textContent = "Phrase: VP365-" + app.customerId + "-TRUST";
-      document.getElementById("refLinkInput").value = "https://vp365margin.com/?ref=" + app.customerId.replace(/[^A-Z0-9]/gi, "");
-    }
-
-    function toggleMenu(open) {
-      document.getElementById("menuBackdrop").classList.toggle("hidden", !open);
-    }
-
-    function goView(view) {
-      toggleMenu(false);
-      document.getElementById("portalBox").classList.remove("hidden");
-      document.getElementById("loginBox").classList.add("hidden");
-      var views = ["dashboard", "payment-history", "referral", "security", "admin"];
-      for (var i = 0; i < views.length; i++) {
-        var v = views[i];
-        var sec = document.getElementById("view-" + v);
-        if (sec) sec.classList.toggle("hidden", v !== view);
+      function appendAdmin(html) {
+        if (!box) return;
+        var el = document.createElement("div");
+        el.className = "m-admin";
+        el.innerHTML = html;
+        box.appendChild(el);
+        box.scrollTop = box.scrollHeight;
       }
-      var navs = document.querySelectorAll(".nav-item[data-view]");
-      for (var j = 0; j < navs.length; j++) {
-        navs[j].classList.toggle("active", navs[j].getAttribute("data-view") === view);
+
+      function appendUser(text, node) {
+        if (!box) return;
+        var el = document.createElement("div");
+        el.className = "m-user";
+        el.textContent = text;
+        if (node) el.appendChild(node);
+        box.appendChild(el);
+        box.scrollTop = box.scrollHeight;
       }
-      if (view === "admin") showToast("Admin Control Center opened.");
-    }
 
-    function openActionPanel(type) {
-      goView("dashboard");
-      var addP = document.getElementById("panel-add-fund");
-      var wdP = document.getElementById("panel-withdraw-fund");
-      if (type === "add") {
-        var showAdd = addP.classList.contains("hidden");
-        addP.classList.toggle("hidden", !showAdd);
-        wdP.classList.add("hidden");
-      } else {
-        var showWd = wdP.classList.contains("hidden");
-        wdP.classList.toggle("hidden", !showWd);
-        addP.classList.add("hidden");
-      }
-    }
-
-    function closePanels() {
-      document.getElementById("panel-add-fund").classList.add("hidden");
-      document.getElementById("panel-withdraw-fund").classList.add("hidden");
-    }
-
-    function doLogin() {
-      if (document.getElementById("uOtp").value.trim().length !== 6) {
-        showToast("Enter 6-digit OTP.");
-        return;
-      }
-      syncCustomerHeader();
-      app.idleSec = 600;
-      document.getElementById("loginBox").classList.add("hidden");
-      document.getElementById("portalBox").classList.remove("hidden");
-      addAudit("Verified 2-step login completed");
-      showToast("Welcome to VP365 margin.");
-    }
-
-    function doLogout() {
-      toggleMenu(false);
-      document.getElementById("portalBox").classList.add("hidden");
-      document.getElementById("loginBox").classList.remove("hidden");
-      addAudit("Session logged out");
-    }
-
-    function toggleMask() {
-      app.masked = !app.masked;
-      renderBalances();
-      showToast(app.masked ? "Balances hidden." : "Balances visible.");
-    }
-
-    function renderBalances() {
-      var m = app.masked;
-      document.getElementById("mInvest").textContent = m ? "₹ ••••••" : inr(app.invest);
-      document.getElementById("mInterest").textContent = m ? "₹ ••••••" : inr(app.interest);
-      document.getElementById("mRefBonus").textContent = m ? "₹ ••••••" : inr(app.refBonus);
-      var cells = document.querySelectorAll("td[data-money='1']");
-      for (var i = 0; i < cells.length; i++) {
-        cells[i].textContent = m ? "••••••" : cells[i].getAttribute("data-val");
-      }
-    }
-
-    function toggleBankDetails() {
-      document.getElementById("bankDetailsBox").classList.toggle("hidden");
-    }
-
-    function startRazorpayAddFund() {
-      var amt = Number(document.getElementById("addAmt").value);
-      if (!amt || amt <= 0) {
-        showToast("Enter a valid amount.");
-        return;
-      }
-      if (typeof window.Razorpay === "function") {
-        try {
-          var rzp = new window.Razorpay({
-            key: "rzp_test_placeholder_key",
-            amount: amt * 100,
-            currency: "INR",
-            name: "VP365 margin",
-            description: "Add Fund Request",
-            theme: { color: "#182238" },
-            handler: function () { pushRequest("ADD_FUND", "Razorpay Checkout", amt); },
-            modal: { ondismiss: function () { pushRequest("ADD_FUND", "Razorpay Order Logged", amt); } }
-          });
-          rzp.on("payment.failed", function () { pushRequest("ADD_FUND", "Razorpay Retry Logged", amt); });
-          rzp.open();
-          return;
-        } catch (e) {}
-      }
-      pushRequest("ADD_FUND", "Razorpay Secure", amt);
-    }
-
-    function requestWithdraw() {
-      var amt = Number(document.getElementById("wdAmt").value);
-      var pin = document.getElementById("wdPin").value.trim();
-      if (!amt || amt <= 0) {
-        showToast("Enter valid withdrawal amount.");
-        return;
-      }
-      if (pin !== "1234") {
-        addAudit("Failed T-PIN attempt on withdrawal");
-        showToast("Invalid T-PIN (Demo: 1234).");
-        return;
-      }
-      if (app.bankLocked) {
-        showToast("24-hour bank change cooling lock active.");
-        return;
-      }
-      pushRequest("WITHDRAW_FUND", "T-PIN Verified Payout", amt);
-    }
-
-    function pushRequest(type, note, amount) {
-      var id = "PAY-" + Math.floor(1000 + Math.random() * 9000);
-      app.history.unshift({
-        id: id,
-        date: new Date().toISOString().slice(0, 10),
-        type: type,
-        note: note,
-        amount: amount,
-        status: "PENDING"
-      });
-      addAudit("Created " + type + " (" + id + ") for " + inr(amount));
-      renderHistory();
-      renderAdmin();
-      showToast(id + " sent to Admin for approval.");
-    }
-
-    function adminAct(id, status) {
-      var row = null;
-      for (var i = 0; i < app.history.length; i++) {
-        if (app.history[i].id === id) { row = app.history[i]; break; }
-      }
-      if (!row || row.status !== "PENDING") return;
-      row.status = status;
-      if (status === "APPROVED") {
-        if (row.type === "ADD_FUND") app.invest += row.amount;
-        if (row.type === "WITHDRAW_FUND") app.invest = Math.max(0, app.invest - row.amount);
-      }
-      addAudit("Admin marked " + id + " as " + status);
-      renderBalances();
-      renderHistory();
-      renderAdmin();
-      showToast(id + " " + status + ".");
-    }
-
-    function updateReferralRate() {
-      var pct = Number(document.getElementById("adminRefPct").value);
-      if (isNaN(pct) || pct < 0 || pct > 100) {
-        showToast("Enter 0 to 100 %.");
-        return;
-      }
-      app.referralPct = pct;
-      document.getElementById("refRateDisplay").textContent = pct + "%";
-      document.getElementById("refRateTab").textContent = pct + "%";
-      addAudit("Referral rate updated to " + pct + "%");
-      showToast("Referral rate set to " + pct + "%.");
-    }
-
-    function triggerReferralCredit() {
-      var bonus = Math.max(250, Math.round(1000 * (app.referralPct / 5)));
-      app.refBonus += bonus;
-      app.referrals.unshift({
-        member: "Member VP-" + Math.floor(1100 + Math.random() * 800),
-        date: new Date().toISOString().slice(0, 10),
-        reward: inr(bonus)
-      });
-      app.history.unshift({
-        id: "PAY-" + Math.floor(1000 + Math.random() * 9000),
-        date: new Date().toISOString().slice(0, 10),
-        type: "REFERRAL_BONUS",
-        note: "Referral (" + app.referralPct + "%)",
-        amount: bonus,
-        status: "APPROVED"
-      });
-      renderBalances();
-      renderReferrals();
-      renderHistory();
-      showToast("Referral credit " + inr(bonus) + " added.");
-    }
-
-    function copyRefLink() {
-      var txt = document.getElementById("refLinkInput").value;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).catch(function () {});
-      }
-      showToast("Referral link copied.");
-    }
-
-    function renderRefMedia() {
-      document.getElementById("refImgPreview").src = document.getElementById("refImgInput").value.trim();
-      var vid = document.getElementById("refVidPreview");
-      var vUrl = document.getElementById("refVidInput").value.trim();
-      if (vid.getAttribute("src") !== vUrl) {
-        vid.src = vUrl;
-        vid.load();
-      }
-    }
-
-    function saveBank() {
-      var b = document.getElementById("newBankInp").value.trim();
-      if (!b) return;
-      document.getElementById("bankSummary").textContent = b;
-      app.bankLocked = true;
-      var badge = document.getElementById("lockBadge");
-      badge.textContent = "24h Bank Lock";
-      badge.className = "tag tag-pending";
-      addAudit("Bank details updated; 24h withdrawal lock enabled");
-      showToast("Bank updated. 24h lock active.");
-    }
-
-    function renderHistory() {
-      var html = "";
-      for (var i = 0; i < app.history.length; i++) {
-        var r = app.history[i];
-        var cls = r.status === "APPROVED" ? "tag-approved" : (r.status === "REJECTED" ? "tag-rejected" : "tag-pending");
-        html += '<tr>' +
-          '<td><strong>' + r.id + '</strong></td>' +
-          '<td>' + r.date + '</td>' +
-          '<td>' + r.type + '</td>' +
-          '<td>' + r.note + '</td>' +
-          '<td data-money="1" data-val="' + inr(r.amount) + '">' + inr(r.amount) + '</td>' +
-          '<td><span class="tag ' + cls + '">' + r.status + '</span></td>' +
-        '</tr>';
-      }
-      document.getElementById("historyRows").innerHTML = html;
-      renderBalances();
-    }
-
-    function renderReferrals() {
-      var html = "";
-      for (var i = 0; i < app.referrals.length; i++) {
-        var r = app.referrals[i];
-        html += '<tr><td>' + r.member + '</td><td>' + r.date + '</td><td class="ok">' + r.reward + '</td></tr>';
-      }
-      document.getElementById("refTableRows").innerHTML = html;
-    }
-
-    function renderAdmin() {
-      var html = "";
-      for (var i = 0; i < app.history.length; i++) {
-        var r = app.history[i];
-        var cls = r.status === "APPROVED" ? "tag-approved" : (r.status === "REJECTED" ? "tag-rejected" : "tag-pending");
-        var act = r.status === "PENDING"
-          ? '<button type="button" class="btn-ok" onclick="adminAct(\'' + r.id + '\',\'APPROVED\')">Approve</button>' +
-            '<button type="button" class="btn-err" onclick="adminAct(\'' + r.id + '\',\'REJECTED\')">Reject</button>'
-          : '<span class="muted">Done</span>';
-        html += '<tr>' +
-          '<td><strong>' + r.id + '</strong></td>' +
-          '<td>' + r.type + '</td>' +
-          '<td>' + inr(r.amount) + '</td>' +
-          '<td><span class="tag ' + cls + '">' + r.status + '</span></td>' +
-          '<td class="row">' + act + '</td>' +
-        '</tr>';
-      }
-      document.getElementById("adminRows").innerHTML = html;
-    }
-
-    function renderAudits() {
-      var html = "";
-      for (var i = 0; i < Math.min(8, app.audits.length); i++) {
-        html += '<div>• ' + app.audits[i] + '</div>';
-      }
-      document.getElementById("auditList").innerHTML = html;
-    }
-
-    document.addEventListener("visibilitychange", function () {
-      var zones = document.querySelectorAll(".sensitive-zone");
-      for (var i = 0; i < zones.length; i++) {
-        zones[i].classList.toggle("blur-lock", document.hidden);
-      }
-    });
-
-    setInterval(function () {
-      if (document.getElementById("portalBox").classList.contains("hidden")) return;
-      app.idleSec = Math.max(0, app.idleSec - 1);
-      var m = String(Math.floor(app.idleSec / 60)).padStart(2, "0");
-      var s = String(app.idleSec % 60).padStart(2, "0");
-      document.getElementById("autoLogoutLabel").textContent = m + ":" + s;
-      if (app.idleSec === 0) {
-        showToast("Session timed out due to inactivity.");
-        doLogout();
-      }
-    }, 1000);
-
-    syncCustomerHeader();
-    renderRefMedia();
-    renderHistory();
-    renderReferrals();
-    renderAdmin();
-    renderAudits();
-  </script>
-</body>
-</html>
+      function chooseLanguage(lang) {
+        if (stage !== "await_lang") return;
+        selectedLang = lang;
+        stage = "transferred";
+        appendUser(lang);
+        if (lang === "Hindi") {
+ 
