@@ -6,7 +6,7 @@
   <title>VP365 margin</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; touch-action: manipulation; }
+    html, body { width: 100%; overflow-x: clip; touch-action: manipulation; }
 
     @keyframes subtleLuxuryBlend {
       0%   { background-color: #dfe6f2; }
@@ -23,7 +23,9 @@
       padding-bottom: 30px;
     }
 
-    /* Auth Screen (Sign In / Sign Up) */
+    .ctrl { display: none; }
+
+    /* Auth Screen (Pure CSS Toggle) */
     .auth-screen {
       min-height: 100vh;
       display: flex;
@@ -31,10 +33,12 @@
       justify-content: center;
       padding: 16px;
     }
+    #authLoggedIn:checked ~ .auth-screen { display: none; }
+
     .auth-card {
       width: 100%;
       max-width: 410px;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
       border: 1.5px solid #ffffff;
       border-radius: 22px;
       padding: 20px 18px;
@@ -49,36 +53,32 @@
       display: flex;
       gap: 8px;
       margin-bottom: 14px;
-      background: rgba(226, 232, 240, 0.7);
+      background: rgba(226, 232, 240, 0.75);
       padding: 4px;
       border-radius: 12px;
     }
     .auth-tab {
       flex: 1;
       text-align: center;
-      padding: 8px;
+      padding: 9px;
       border-radius: 9px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
-      border: none;
-      background: transparent;
       color: #374151;
+      display: block;
     }
-    .auth-tab.active {
-      background: #121622;
-      color: #f7df9c;
-    }
-    .auth-msg {
-      font-size: 12px;
-      color: #b91c1c;
-      font-weight: 700;
-      margin-top: 8px;
-      min-height: 16px;
-    }
+    #authModeIn:checked ~ .auth-screen .lbl-in { background: #121622; color: #f7df9c; }
+    #authModeUp:checked ~ .auth-screen .lbl-up { background: #121622; color: #f7df9c; }
+
+    .form-in { display: block; }
+    .form-up { display: none; }
+    #authModeUp:checked ~ .auth-screen .form-in { display: none; }
+    #authModeUp:checked ~ .auth-screen .form-up { display: block; }
 
     /* App Wrapper */
     .app-shell { display: none; }
+    #authLoggedIn:checked ~ .app-shell { display: block; }
 
     header {
       position: sticky; top: 0; z-index: 25;
@@ -93,7 +93,7 @@
       display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       cursor: pointer; flex-shrink: 0;
     }
-    .ham span { width: 16px; height: 2px; background: #111827; display: block; pointer-events: none; }
+    .ham span { width: 16px; height: 2px; background: #111827; display: block; }
     .logo {
       width: 38px; height: 38px; border-radius: 10px;
       background: #121622; color: #f7df9c; border: 1.5px solid #e5c168;
@@ -138,6 +138,24 @@
     .ok { color: #047857; }
     .peri { color: #3730a3; }
 
+    .mask-val, .lbl-show { display: none; }
+    .lbl-hide { display: inline; }
+
+    #h1:checked ~ .app-shell .v1-real, #hAll:checked ~ .app-shell .v1-real { display: none; }
+    #h1:checked ~ .app-shell .v1-mask, #hAll:checked ~ .app-shell .v1-mask { display: block; }
+    #h1:checked ~ .app-shell .e1-hide, #hAll:checked ~ .app-shell .e1-hide { display: none; }
+    #h1:checked ~ .app-shell .e1-show, #hAll:checked ~ .app-shell .e1-show { display: inline; }
+
+    #h2:checked ~ .app-shell .v2-real, #hAll:checked ~ .app-shell .v2-real { display: none; }
+    #h2:checked ~ .app-shell .v2-mask, #hAll:checked ~ .app-shell .v2-mask { display: block; }
+    #h2:checked ~ .app-shell .e2-hide, #hAll:checked ~ .app-shell .e2-hide { display: none; }
+    #h2:checked ~ .app-shell .e2-show, #hAll:checked ~ .app-shell .e2-show { display: inline; }
+
+    #h3:checked ~ .app-shell .v3-real, #hAll:checked ~ .app-shell .v3-real { display: none; }
+    #h3:checked ~ .app-shell .v3-mask, #hAll:checked ~ .app-shell .v3-mask { display: block; }
+    #h3:checked ~ .app-shell .e3-hide, #hAll:checked ~ .app-shell .e3-hide { display: none; }
+    #h3:checked ~ .app-shell .e3-show, #hAll:checked ~ .app-shell .e3-show { display: inline; }
+
     .st {
       margin-top: 12px; padding: 10px 12px; border-radius: 12px;
       background: rgba(255, 255, 255, 0.88); border: 1px solid #ffffff;
@@ -158,6 +176,7 @@
     .drawer-bg {
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); z-index: 45; display: none;
     }
+    #menuToggle:checked ~ .app-shell .drawer-bg { display: block; }
     .drawer {
       width: 255px; max-width: 84vw; height: 100%; background: #f2f5fc;
       padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
@@ -168,11 +187,22 @@
       position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.5);
       display: none; padding: 60px 12px 24px; overflow-y: auto;
     }
+    #tabAdd:checked ~ .app-shell .modal-bg,
+    #tabWd:checked ~ .app-shell .modal-bg,
+    #tabHist:checked ~ .app-shell .modal-bg,
+    #tabRef:checked ~ .app-shell .modal-bg,
+    #tabSec:checked ~ .app-shell .modal-bg { display: block; }
+
     .modal-box {
       max-width: 540px; margin: 0 auto; background: #f2f5fc;
       border: 1.5px solid #ffffff; border-radius: 20px; padding: 15px;
     }
     .mpanel { display: none; }
+    #tabAdd:checked ~ .app-shell .p-add,
+    #tabWd:checked ~ .app-shell .p-wd,
+    #tabHist:checked ~ .app-shell .p-hist,
+    #tabRef:checked ~ .app-shell .p-ref,
+    #tabSec:checked ~ .app-shell .p-sec { display: block; }
 
     /* Chat Bubble */
     .chat-launch-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
@@ -185,7 +215,6 @@
       position: relative; width: 28px; height: 20px; border-radius: 7px;
       background: #121622; border: 1px solid #e5c168;
       display: flex; align-items: center; justify-content: center; gap: 3px;
-      pointer-events: none;
     }
     .bubble-shape::after {
       content: ""; position: absolute; bottom: -5px; right: 5px;
@@ -199,6 +228,7 @@
       position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column;
       background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite;
     }
+    #chatOpen:checked ~ .app-shell .fs-chat { display: flex; }
     .fs-top {
       background: #eef2fa; border-bottom: 1px solid #ffffff;
       padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
@@ -245,9 +275,12 @@
   </style>
 </head>
 <body>
+  <input type="radio" name="authMode" id="authModeIn" class="ctrl" checked />
+  <input type="radio" name="authMode" id="authModeUp" class="ctrl" />
+  <input type="checkbox" id="authLoggedIn" class="ctrl" />
 
   <!-- 1. SIGN IN / SIGN UP SCREEN -->
-  <div class="auth-screen" id="authScreen">
+  <div class="auth-screen">
     <div class="auth-card">
       <div class="auth-head">
         <div class="logo">VP</div>
@@ -258,44 +291,53 @@
       </div>
 
       <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabSignInBtn">Sign In</button>
-        <button type="button" class="auth-tab" id="tabSignUpBtn">Sign Up</button>
+        <label for="authModeIn" class="auth-tab lbl-in">Sign In</label>
+        <label for="authModeUp" class="auth-tab lbl-up">Sign Up</label>
       </div>
 
-      <!-- Sign In Form -->
-      <div id="signInForm">
+      <div class="form-in">
         <span class="lbl lbl-first">User ID / Mobile / Email</span>
-        <input type="text" id="loginUser" value="VP-1001" placeholder="Enter User ID or Mobile" />
+        <input type="text" value="VP-1001" placeholder="Enter User ID or Mobile" />
         <span class="lbl">Password</span>
-        <input type="password" id="loginPass" value="123456" placeholder="Enter Password" />
-        <div class="auth-msg" id="loginMsg"></div>
-        <button type="button" class="btn b-add" id="doSignInBtn" style="width:100%;text-align:center;margin-top:6px;">Sign In to Dashboard</button>
+        <input type="password" value="123456" placeholder="Enter Password" />
+        <label for="authLoggedIn" class="btn b-add" style="width:100%;text-align:center;margin-top:14px;">Sign In to Dashboard</label>
       </div>
 
-      <!-- Sign Up Form -->
-      <div id="signUpForm" style="display:none;">
+      <div class="form-up">
         <span class="lbl lbl-first">Full Name</span>
-        <input type="text" id="regName" placeholder="Enter Full Name" />
+        <input type="text" placeholder="Enter Full Name" />
         <span class="lbl">Mobile Number</span>
-        <input type="tel" id="regMobile" placeholder="Enter 10-digit Mobile" />
+        <input type="tel" placeholder="Enter 10-digit Mobile" />
         <span class="lbl">Referral Code (Optional)</span>
-        <input type="text" id="regRef" placeholder="e.g. VP1001" />
+        <input type="text" placeholder="e.g. VP1001" />
         <span class="lbl">Create Password</span>
-        <input type="password" id="regPass" placeholder="Create Password" />
-        <div class="auth-msg" id="regMsg"></div>
-        <button type="button" class="btn b-add" id="doSignUpBtn" style="width:100%;text-align:center;margin-top:6px;">Create Account &amp; Continue</button>
+        <input type="password" placeholder="Create Password" />
+        <label for="authLoggedIn" class="btn b-add" style="width:100%;text-align:center;margin-top:14px;">Sign Up &amp; Continue</label>
       </div>
     </div>
   </div>
 
   <!-- 2. DASHBOARD & CHAT APP -->
-  <div class="app-shell" id="appShell">
+  <div class="app-shell">
+    <input type="checkbox" id="menuToggle" class="ctrl" />
+    <input type="radio" name="tab" id="tabNone" class="ctrl" checked />
+    <input type="radio" name="tab" id="tabAdd" class="ctrl" />
+    <input type="radio" name="tab" id="tabWd" class="ctrl" />
+    <input type="radio" name="tab" id="tabHist" class="ctrl" />
+    <input type="radio" name="tab" id="tabRef" class="ctrl" />
+    <input type="radio" name="tab" id="tabSec" class="ctrl" />
+    <input type="checkbox" id="h1" class="ctrl" />
+    <input type="checkbox" id="h2" class="ctrl" />
+    <input type="checkbox" id="h3" class="ctrl" />
+    <input type="checkbox" id="hAll" class="ctrl" />
+    <input type="checkbox" id="chatOpen" class="ctrl" />
+
     <header>
-      <button type="button" class="ham" id="openMenuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+      <label for="menuToggle" class="ham" aria-label="Menu"><span></span><span></span><span></span></label>
       <div class="logo">VP</div>
       <div>
         <div class="btitle">VP365<span>margin</span></div>
-        <div class="bsub" id="hdrUserSub">Aarav Sharma | ID: VP-1001</div>
+        <div class="bsub">Aarav Sharma | ID: VP-1001</div>
       </div>
     </header>
 
@@ -303,141 +345,92 @@
       <div class="card">
         <div class="hd">
           <div>
-            <div class="title" id="cardUserTitle">Aarav Sharma (VP-1001)</div>
+            <div class="title">Aarav Sharma (VP-1001)</div>
             <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
           </div>
           <div class="row">
-            <button type="button" class="btn b-add" data-modal="p-add">Add Fund</button>
-            <button type="button" class="btn b-wd" data-modal="p-wd">Withdrawal Fund</button>
-            <button type="button" class="btn b-hist" data-modal="p-hist">Payment History</button>
-            <button type="button" class="btn b-hist" data-modal="p-ref">Refer &amp; Earn (6%)</button>
+            <label for="tabAdd" class="btn b-add">Add Fund</label>
+            <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
+            <label for="tabHist" class="btn b-hist">Payment History</label>
+            <label for="tabRef" class="btn b-hist">Refer &amp; Earn (6%)</label>
           </div>
         </div>
 
         <div class="mbox">
           <div>
             <span class="lbl lbl-first">Investment Amount</span>
-            <div class="val" id="val1">Rs. 2,50,000.00</div>
+            <div class="val v1-real">Rs. 2,50,000.00</div>
+            <div class="val mask-val v1-mask">Rs. ******</div>
           </div>
-          <button type="button" class="btn" id="btn1" data-bal="1">Hide</button>
+          <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
         </div>
 
         <div class="mbox">
           <div>
             <span class="lbl lbl-first">Interest Amount</span>
-            <div class="val ok" id="val2">Rs. 14,250.00</div>
+            <div class="val ok v2-real">Rs. 14,250.00</div>
+            <div class="val ok mask-val v2-mask">Rs. ******</div>
           </div>
-          <button type="button" class="btn" id="btn2" data-bal="2">Hide</button>
+          <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
         </div>
 
         <div class="mbox">
           <div>
             <span class="lbl lbl-first">Instant Bonus</span>
-            <div class="val peri" id="val3">Rs. 7,500.00</div>
+            <div class="val peri v3-real">Rs. 7,500.00</div>
+            <div class="val peri mask-val v3-mask">Rs. ******</div>
           </div>
-          <button type="button" class="btn" id="btn3" data-bal="3">Hide</button>
+          <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
         </div>
 
         <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
 
         <div class="chat-launch-wrap">
-          <button type="button" class="chat-bubble-btn" id="openChatBtn" aria-label="Chat">
+          <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat">
             <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-          </button>
+          </label>
         </div>
       </div>
     </div>
 
     <!-- Side Drawer -->
-    <div class="drawer-bg" id="drawerBg">
+    <div class="drawer-bg">
       <aside class="drawer">
-        <div class="hd"><span class="title">VP365 margin</span><button type="button" class="btn" id="closeMenuBtn">X</button></div>
-        <button type="button" class="btn" id="navDashBtn">Dashboard</button>
-        <button type="button" class="btn" data-modal="p-hist">Payment History</button>
-        <button type="button" class="btn" data-modal="p-ref">Refer &amp; Earn (6%)</button>
-        <button type="button" class="btn" data-modal="p-sec">Security &amp; Bank</button>
-        <button type="button" class="btn" id="toggleAllBtn">Hide / Show All</button>
-        <button type="button" class="btn b-wd" id="logoutBtn" style="margin-top:8px;">Logout</button>
+        <div class="hd"><span class="title">VP365 margin</span><label for="menuToggle" class="btn">X</label></div>
+        <label for="tabNone" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Dashboard</label>
+        <label for="tabHist" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Payment History</label>
+        <label for="tabRef" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Refer &amp; Earn (6%)</label>
+        <label for="tabSec" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Security &amp; Bank</label>
+        <label for="hAll" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Hide / Show All</label>
+        <label for="authLoggedIn" class="btn b-wd" style="margin-top:8px;" onclick="document.getElementById('menuToggle').checked=false;">Logout</label>
       </aside>
     </div>
 
     <!-- Modal Container -->
-    <div class="modal-bg" id="modalBg">
+    <div class="modal-bg">
       <div class="modal-box">
 
-        <div class="mpanel" id="p-add">
-          <div class="hd"><span class="title">Add Fund (Razorpay)</span><button type="button" class="btn close-modal-btn">X</button></div>
+        <div class="mpanel p-add">
+          <div class="hd"><span class="title">Add Fund (Razorpay)</span><label for="tabNone" class="btn">X</label></div>
           <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="10000" />
           <span class="lbl">Payment Method</span>
           <select><option>UPI (GPay / PhonePe / Paytm)</option><option>Debit / Credit Card</option><option>NetBanking</option></select>
           <div class="sub">Secured via <strong>Razorpay</strong> encrypted checkout.</div>
-          <button type="button" class="btn b-add close-modal-btn" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</button>
+          <label for="tabNone" class="btn b-add" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</label>
         </div>
 
-        <div class="mpanel" id="p-wd">
-          <div class="hd"><span class="title">Withdraw Fund</span><button type="button" class="btn close-modal-btn">X</button></div>
+        <div class="mpanel p-wd">
+          <div class="hd"><span class="title">Withdraw Fund</span><label for="tabNone" class="btn">X</label></div>
           <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="5000" />
           <span class="lbl">OTP Verification</span><input type="password" value="123456" maxlength="6" />
-          <button type="button" class="btn b-wd close-modal-btn" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</button>
+          <label for="tabNone" class="btn b-wd" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</label>
         </div>
 
-        <div class="mpanel" id="p-hist">
-          <div class="hd"><span class="title">Payment History</span><button type="button" class="btn close-modal-btn">X</button></div>
+        <div class="mpanel p-hist">
+          <div class="hd"><span class="title">Payment History</span><label for="tabNone" class="btn">X</label></div>
           <table><thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
           <tbody><tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td>APPROVED</td></tr><tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td>PENDING</td></tr></tbody></table>
         </div>
 
-        <div class="mpanel" id="p-ref">
-          <div class="hd"><span class="title">Refer &amp; Earn (6%)</span><button type="button" class="btn close-modal-btn">X</button></div>
-          <span class="lbl lbl-first">Your Referral Link</span>
-          <input type="text" id="refLinkInput" readonly value="https://vp365margin.com/?ref=VP1001" />
-          <div class="row" style="margin-top:8px;">
-            <button type="button" class="btn b-add" id="copyRefBtn">Copy Link</button>
-            <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
-            <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
-            <button type="button" class="btn b-ig" id="igShareBtn">Instagram</button>
-          </div>
-          <div id="refMsg" class="sub" style="color:#047857;font-weight:700;">Instant Bonus Earned: Rs. 7,500.00 (6% per eligible referral | 2 Active, 1 Pending)</div>
-          <table>
-            <thead><tr><th>ID</th><th>Referred User</th><th>Instant Bonus</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td><strong>VP-1002</strong></td><td>Ananya Singh</td><td>Rs. 3,500.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
-              <tr><td><strong>VP-1003</strong></td><td>Vikram Joshi</td><td>Rs. 3,000.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
-              <tr><td><strong>VP-1004</strong></td><td>Kabir Mehta</td><td>Rs. 1,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="mpanel" id="p-sec">
-          <div class="hd"><span class="title">Security &amp; Bank (24h Lock)</span><button type="button" class="btn close-modal-btn">X</button></div>
-          <input type="text" value="HDFC Bank **** 7841" />
-          <button type="button" class="btn b-add close-modal-btn" style="margin-top:10px;">Save Bank &amp; Lock 24h</button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- Fullscreen Support Chat -->
-    <div class="fs-chat" id="fsChat">
-      <div class="fs-top">
-        <div style="display:flex;align-items:center;">
-          <span class="fs-av">VP</span>
-          <div>
-            <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
-            <div class="fs-on">Online</div>
-          </div>
-        </div>
-        <button type="button" class="btn" id="closeChatBtn">X</button>
-      </div>
-
-      <div class="fs-body" id="cBox">
-        <div class="m-admin" id="chatWelcomeMsg">
-          <strong>vp365margin support team</strong><br />
-          Hello Aarav! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?
-        </div>
-      </div>
-
-      <input type="file" id="cFile" accept="image/*" style="display:none;" />
-
-      <div class="fs-foot">
-        <butto
+        <div class="mpanel p-ref">
+          <div class="hd"><span class="title">Refer &amp; Earn (6%)</span><label for="tabNone" class="btn">X
