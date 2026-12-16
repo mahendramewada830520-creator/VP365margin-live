@@ -1,356 +1,189 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Dashboard</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; overflow-x: clip; touch-action: manipulation; }
-
-    body { min-height: 100vh; color: #111827; background: #e6ecf7; padding-bottom: 32px; }
-
-    .ctrl { display: none; }
-
-    header {
-      position: sticky; top: 0; z-index: 25;
-      background: #f2f5fc; border-bottom: 1px solid #ffffff;
-      padding: 9px 12px; display: flex; align-items: center; gap: 9px;
-    }
-    .ham {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: #ffffff; border: 1px solid #cbd5e1;
-      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .ham span { width: 16px; height: 2px; background: #111827; display: block; }
-
-    .bull-sm {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: #f6f1e4; border: 1.5px solid #d4af37;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; flex-shrink: 0;
-    }
-    .bull-sm img, .bull-sm svg { width: 100%; height: 100%; object-fit: contain; display: block; }
-
-    .btitle { font-size: 15px; font-weight: 900; color: #111827; }
-    .btitle span { font-size: 9.5px; letter-spacing: 1.4px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
-    .bsub { font-size: 11px; color: #374151; font-weight: 600; }
-
-    .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
-    .card {
-      background: #ffffff; border: 1.5px solid #e2e8f0;
-      border-radius: 22px; padding: 16px; box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
-    }
-    .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .title { font-size: 16px; font-weight: 800; color: #111827; }
-    .sub { font-size: 12px; color: #374151; font-weight: 600; margin-top: 4px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .btn {
-      display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px;
-      padding: 9px 13px; border-radius: 12px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #111827; text-decoration: none;
-      user-select: none;
-    }
-    .b-add { background: #141926; color: #f7df9c; border-color: #d4af37; }
-    .b-wd { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
-    .b-hist { background: #ffffff; color: #111827; border-color: #cbd5e1; }
-    .b-wa { background: #15803d; color: #fff; border-color: #15803d; }
-    .b-tg { background: #0369a1; color: #fff; border-color: #0369a1; }
-    .b-ig { background: #9d174d; color: #fff; border-color: #9d174d; }
-
-    .mbox {
-      background: #f8fafc; border: 1px solid #e5e7eb;
-      border-radius: 16px; padding: 13px 14px; margin-top: 10px; height: 76px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; margin-top: 9px; letter-spacing: 0.3px; }
-    .lbl-first { margin-top: 0; }
-    .val { font-size: 19px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
-    .ok { color: #047857; }
-    .peri { color: #3730a3; }
-
-    .mask-val, .lbl-show { display: none; }
-    .lbl-hide { display: inline; }
-
-    /* Pure CSS Hide / Show for all 3 cards + Hide All */
-    #h1:checked ~ .wrap .v1-real, #hAll:checked ~ .wrap .v1-real { display: none; }
-    #h1:checked ~ .wrap .v1-mask, #hAll:checked ~ .wrap .v1-mask { display: block; }
-    #h1:checked ~ .wrap .e1-hide, #hAll:checked ~ .wrap .e1-hide { display: none; }
-    #h1:checked ~ .wrap .e1-show, #hAll:checked ~ .wrap .e1-show { display: inline; }
-
-    #h2:checked ~ .wrap .v2-real, #hAll:checked ~ .wrap .v2-real { display: none; }
-    #h2:checked ~ .wrap .v2-mask, #hAll:checked ~ .wrap .v2-mask { display: block; }
-    #h2:checked ~ .wrap .e2-hide, #hAll:checked ~ .wrap .e2-hide { display: none; }
-    #h2:checked ~ .wrap .e2-show, #hAll:checked ~ .wrap .e2-show { display: inline; }
-
-    #h3:checked ~ .wrap .v3-real, #hAll:checked ~ .wrap .v3-real { display: none; }
-    #h3:checked ~ .wrap .v3-mask, #hAll:checked ~ .wrap .v3-mask { display: block; }
-    #h3:checked ~ .wrap .e3-hide, #hAll:checked ~ .wrap .e3-hide { display: none; }
-    #h3:checked ~ .wrap .e3-show, #hAll:checked ~ .wrap .e3-show { display: inline; }
-
-    .st {
-      margin-top: 12px; padding: 10px 12px; border-radius: 13px;
-      background: #f8fafc; border: 1px solid #e5e7eb;
-      font-size: 12px; font-weight: 700; color: #111827;
-    }
-
-    input, select {
-      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #111827; font-size: 15px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid #e5e7eb; }
-    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
-    .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
-
-    /* Pure CSS Side Drawer */
-    .drawer-bg { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); z-index: 45; display: none; }
-    #menuToggle:checked ~ .drawer-bg { display: block; }
-    .drawer { width: 260px; max-width: 84vw; height: 100%; background: #f2f5fc; padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-
-    /* Pure CSS Modals */
-    .modal-bg { position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.5); display: none; padding: 60px 12px 24px; overflow-y: auto; }
-    #tabAdd:checked ~ .modal-bg,
-    #tabWd:checked ~ .modal-bg,
-    #tabHist:checked ~ .modal-bg,
-    #tabRef:checked ~ .modal-bg,
-    #tabSec:checked ~ .modal-bg { display: block; }
-
-    .modal-box { max-width: 540px; margin: 0 auto; background: #f2f5fc; border: 1.5px solid #ffffff; border-radius: 22px; padding: 16px; }
-    .mpanel { display: none; }
-    #tabAdd:checked ~ .modal-bg .p-add,
-    #tabWd:checked ~ .modal-bg .p-wd,
-    #tabHist:checked ~ .modal-bg .p-hist,
-    #tabRef:checked ~ .modal-bg .p-ref,
-    #tabSec:checked ~ .modal-bg .p-sec { display: block; }
-
-    /* Pure CSS Chat Bubble & Fullscreen Chat */
-    .chat-launch-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
-    .chat-bubble-btn {
-      width: 58px; height: 58px; border-radius: 18px;
-      background: #ffffff; border: 1.5px solid #d4af37;
-      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .bubble-shape {
-      position: relative; width: 28px; height: 20px; border-radius: 7px;
-      background: #121622; border: 1px solid #e5c168;
-      display: flex; align-items: center; justify-content: center; gap: 3px;
-    }
-    .bubble-shape::after {
-      content: ""; position: absolute; bottom: -5px; right: 5px;
-      border-width: 5px 5px 0 0; border-style: solid;
-      border-color: #121622 transparent transparent transparent;
-    }
-    .dot { width: 4px; height: 4px; border-radius: 50%; background: #f7df9c; }
-
-    .fs-chat { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background: #e6ecf7; }
-    #chatOpen:checked ~ .fs-chat { display: flex; }
-    .fs-top { background: #f2f5fc; border-bottom: 1px solid #ffffff; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-    .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
-    .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .m-admin { align-self: flex-start; max-width: 85%; padding: 11px 13px; border-radius: 14px; background: #ffffff; border: 1px solid #e5e7eb; color: #111827; font-size: 13px; line-height: 1.45; word-break: break-word; }
-    .m-user { align-self: flex-end; max-width: 85%; padding: 10px 13px; border-radius: 14px; background: #121622; border: 1px solid #e5c168; color: #ffffff; font-size: 13px; font-weight: 600; line-height: 1.45; word-break: break-word; }
-    .lang-row { display: flex; gap: 8px; margin-top: 8px; }
-    .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
-    .lang-btn-alt { background: #ffffff; color: #111827; }
-    .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.45); }
-    .fs-foot { background: #f2f5fc; border-top: 1px solid #ffffff; padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .fs-in { flex: 1; min-width: 0; margin-top: 0; padding: 9px 11px; border-radius: 12px; background: #ffffff; color: #111827; border: 1px solid #cbd5e1; font-size: 16px; }
-    .fs-att { background: #ffffff; color: #111827; border: 1px solid #cbd5e1; padding: 8px 11px; font-size: 13px; font-weight: 800; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
-    .fs-snd { background: #121622; color: #f7df9c; border: 1px solid #e5c168; padding: 9px 15px; font-size: 13px; font-weight: 800; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
-  </style>
-</head>
-<body>
-  <input type="checkbox" id="menuToggle" class="ctrl" />
-  <input type="radio" name="tab" id="tabNone" class="ctrl" checked />
-  <input type="radio" name="tab" id="tabAdd" class="ctrl" />
-  <input type="radio" name="tab" id="tabWd" class="ctrl" />
-  <input type="radio" name="tab" id="tabHist" class="ctrl" />
-  <input type="radio" name="tab" id="tabRef" class="ctrl" />
-  <input type="radio" name="tab" id="tabSec" class="ctrl" />
-  <input type="checkbox" id="h1" class="ctrl" />
-  <input type="checkbox" id="h2" class="ctrl" />
-  <input type="checkbox" id="h3" class="ctrl" />
-  <input type="checkbox" id="hAll" class="ctrl" />
-  <input type="checkbox" id="chatOpen" class="ctrl" />
-
-  <header>
-    <label for="menuToggle" class="ham" aria-label="Menu"><span></span><span></span><span></span></label>
-    <div class="bull-sm">
-      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#d4af37" stroke-width="8"/>
-        <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
-        <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">P</text>
-        <path d="M68 50 C59 38 61 28 68 24 C67 34 72 42 82 46 L118 46 C128 42 133 34 132 24 C139 28 141 38 132 50 L124 62 L130 82 L122 112 L116 142 L106 142 L108 114 L92 114 L94 142 L84 142 L78 112 L70 82 L76 62 Z" fill="#d4af37"/>
-      </svg>
-    </div>
-    <div>
-      <div class="btitle">VP365<span>margin</span></div>
-      <div class="bsub" id="hdrSub">Aarav Sharma | ID: VP-1001</div>
-    </div>
-  </header>
-
-  <div class="wrap">
-    <div class="card">
-      <div class="hd">
-        <div>
-          <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
-          <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
-        </div>
-        <div class="row">
-          <label for="tabAdd" class="btn b-add">Add Fund</label>
-          <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
-          <label for="tabHist" class="btn b-hist">Payment History</label>
-          <label for="tabRef" class="btn b-hist">Refer &amp; Earn (6%)</label>
-        </div>
-      </div>
-
-      <div class="mbox">
-        <div>
-          <span class="lbl lbl-first">Investment Amount</span>
-          <div class="val v1-real">Rs. 2,50,000.00</div>
-          <div class="val mask-val v1-mask">Rs. ******</div>
-        </div>
-        <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
-      </div>
-
-      <div class="mbox">
-        <div>
-          <span class="lbl lbl-first">Interest Amount</span>
-          <div class="val ok v2-real">Rs. 14,250.00</div>
-          <div class="val ok mask-val v2-mask">Rs. ******</div>
-        </div>
-        <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
-      </div>
-
-      <div class="mbox">
-        <div>
-          <span class="lbl lbl-first">Instant Bonus</span>
-          <div class="val peri v3-real">Rs. 7,500.00</div>
-          <div class="val peri mask-val v3-mask">Rs. ******</div>
-        </div>
-        <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
-      </div>
-
-      <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
-
-      <div class="chat-launch-wrap">
-        <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat">
-          <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Side Drawer -->
-  <div class="drawer-bg">
-    <aside class="drawer">
-      <div class="hd"><span class="title">VP365 margin</span><label for="menuToggle" class="btn">X</label></div>
-      <label for="tabNone" class="btn drawer-item">Dashboard</label>
-      <label for="tabHist" class="btn drawer-item">Payment History</label>
-      <label for="tabRef" class="btn drawer-item">Refer &amp; Earn (6%)</label>
-      <label for="tabSec" class="btn drawer-item">Security &amp; Bank</label>
-      <label for="hAll" class="btn drawer-item">Hide / Show All</label>
-      <a href="login.html" class="btn b-wd" style="margin-top:8px;text-align:center;">Logout</a>
-    </aside>
-  </div>
-
-  <!-- Modals -->
-  <div class="modal-bg">
-    <div class="modal-box">
-      <div class="mpanel p-add">
-        <div class="hd"><span class="title">Add Fund (Razorpay)</span><label for="tabNone" class="btn">X</label></div>
-        <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="10000" />
-        <span class="lbl">Payment Method</span>
-        <select><option>UPI (GPay / PhonePe / Paytm)</option><option>Debit / Credit Card</option><option>NetBanking</option></select>
-        <div class="sub">Secured via <strong>Razorpay</strong> encrypted checkout.</div>
-        <label for="tabNone" class="btn b-add" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</label>
-      </div>
-
-      <div class="mpanel p-wd">
-        <div class="hd"><span class="title">Withdraw Fund</span><label for="tabNone" class="btn">X</label></div>
-        <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="5000" />
-        <span class="lbl">OTP Verification</span><input type="password" value="123456" maxlength="6" />
-        <label for="tabNone" class="btn b-wd" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</label>
-      </div>
-
-      <div class="mpanel p-hist">
-        <div class="hd"><span class="title">Payment History</span><label for="tabNone" class="btn">X</label></div>
-        <table><thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody><tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td>APPROVED</td></tr><tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td>PENDING</td></tr></tbody></table>
-      </div>
-
-      <div class="mpanel p-ref">
-        <div class="hd"><span class="title">Refer &amp; Earn (6%)</span><label for="tabNone" class="btn">X</label></div>
-        <span class="lbl lbl-first">Your Referral Link</span>
-        <input type="text" id="refLinkInput" readonly value="https://vp365margin.com/?ref=VP1001" />
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="btn b-add" id="btnCopyLink">Copy Link</button>
-          <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
-          <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
-          <button type="button" class="btn b-ig" id="btnCopyIg">Instagram</button>
-        </div>
-        <div id="refMsg" class="sub" style="color:#047857;font-weight:700;">Instant Bonus Earned: Rs. 7,500.00 (6% per eligible referral | 2 Active, 1 Pending)</div>
-        <table>
-          <thead><tr><th>ID</th><th>Referred User</th><th>Instant Bonus</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td><strong>VP-1002</strong></td><td>Ananya Singh</td><td>Rs. 3,500.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
-            <tr><td><strong>VP-1003</strong></td><td>Vikram Joshi</td><td>Rs. 3,000.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
-            <tr><td><strong>VP-1004</strong></td><td>Kabir Mehta</td><td>Rs. 1,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="mpanel p-sec">
-        <div class="hd"><span class="title">Security &amp; Bank (24h Lock)</span><label for="tabNone" class="btn">X</label></div>
-        <input type="text" value="HDFC Bank **** 7841" />
-        <label for="tabNone" class="btn b-add" style="margin-top:10px;">Save Bank &amp; Lock 24h</label>
-      </div>
-    </div>
-  </div>
-
-  <!-- Fullscreen Chat -->
-  <div class="fs-chat">
-    <div class="fs-top">
-      <div style="display:flex;align-items:center;">
-        <div class="bull-sm" style="margin-right:8px;">
-          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#d4af37" stroke-width="8"/>
-            <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
-            <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">P</text>
-            <path d="M68 50 C59 38 61 28 68 24 C67 34 72 42 82 46 L118 46 C128 42 133 34 132 24 C139 28 141 38 132 50 L124 62 L130 82 L122 112 L116 142 L106 142 L108 114 L92 114 L94 142 L84 142 L78 112 L70 82 L76 62 Z" fill="#d4af37"/>
-          </svg>
-        </div>
-        <div>
-          <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
-          <div class="fs-on">Online</div>
-        </div>
-      </div>
-      <label for="chatOpen" class="btn">X</label>
-    </div>
-
-    <div class="fs-body" id="cBox">
-      <div class="m-admin" id="welcomeMsg">
-        <strong>vp365margin support team</strong><br />
-        Hello Aarav! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?
-      </div>
-    </div>
-
-    <input type="file" id="cFile" accept="image/*" style="display:none;" />
-
-    <div class="fs-foot">
-      <button type="button" class="fs-att" id="btnPhoto">Photo</button>
-      <input type="text" id="cTxt" class="fs-in" placeholder="Ask me anything" />
-      <button type="button" class="fs-snd" id="btnSend">Send</button>
-    </div>
-  </div>
-
   <script>
     (function () {
       var firstName = "Aarav";
       try {
         var n = localStorage.getItem("vp_user_name") || "Aarav Sharma";
         var id = localStorage.getItem("vp_user_id") || "VP-1001";
-        firstNa
+        firstName = n.split(" ")[0];
+        var hdrSub = document.getElementById("hdrSub");
+        var cardTitle = document.getElementById("cardTitle");
+        var refInp = document.getElementById("refLinkInput");
+        var welcomeMsg = document.getElementById("welcomeMsg");
+        if (hdrSub) hdrSub.textContent = n + " | ID: " + id;
+        if (cardTitle) cardTitle.textContent = n + " (" + id + ")";
+        if (refInp) refInp.value = "https://vp365margin.com/?ref=" + id.replace("-", "");
+        if (welcomeMsg) {
+          welcomeMsg.innerHTML =
+            "<strong>vp365margin support team</strong><br />Hello " + firstName +
+            "! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?";
+        }
+      } catch (e) {}
+
+      var drawerItems = document.querySelectorAll(".drawer-item");
+      for (var i = 0; i < drawerItems.length; i++) {
+        drawerItems[i].addEventListener("click", function () {
+          var mt = document.getElementById("menuToggle");
+          if (mt) mt.checked = false;
+        });
+      }
+
+      function copyRef(p) {
+        var lEl = document.getElementById("refLinkInput");
+        var msgEl = document.getElementById("refMsg");
+        var l = lEl ? lEl.value : "https://vp365margin.com/?ref=VP1001";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(l).catch(function () {});
+        }
+        if (msgEl) {
+          msgEl.textContent = (p ? p + " link copied: " : "Copied: ") + l;
+        }
+      }
+      var btnCopyLink = document.getElementById("btnCopyLink");
+      var btnCopyIg = document.getElementById("btnCopyIg");
+      if (btnCopyLink) btnCopyLink.addEventListener("click", function () { copyRef(""); });
+      if (btnCopyIg) btnCopyIg.addEventListener("click", function () { copyRef("Instagram"); });
+
+      var stage = "first";
+      var lang = "English";
+
+      function scrollChat() {
+        var b = document.getElementById("cBox");
+        if (b) b.scrollTop = b.scrollHeight;
+      }
+
+      function addAdminText(title, bodyText) {
+        var b = document.getElementById("cBox");
+        if (!b) return null;
+        var d = document.createElement("div");
+        d.className = "m-admin";
+        var strong = document.createElement("strong");
+        strong.textContent = title;
+        d.appendChild(strong);
+        d.appendChild(document.createElement("br"));
+        d.appendChild(document.createTextNode(bodyText));
+        b.appendChild(d);
+        scrollChat();
+        return d;
+      }
+
+      function addUserText(t, img) {
+        var b = document.getElementById("cBox");
+        if (!b) return;
+        var d = document.createElement("div");
+        d.className = "m-user";
+        d.appendChild(document.createTextNode(t));
+        if (img) d.appendChild(img);
+        b.appendChild(d);
+        scrollChat();
+      }
+
+      function chooseLang(l) {
+        if (stage !== "lang") return;
+        lang = l;
+        stage = "done";
+        addUserText(l);
+        if (l === "Hindi") {
+          addAdminText(
+            "vp365margin support team",
+            "Dhanyavaad " + firstName + "! Main aapke concern ke related hamari Supervisor Team ko transfer kar rahi hoon."
+          );
+        } else {
+          addAdminText(
+            "vp365margin support team",
+            "Thank you " + firstName + "! I am transferring you to our Supervisor Team regarding your concern."
+          );
+        }
+      }
+
+      function sendMsg() {
+        var inp = document.getElementById("cTxt");
+        if (!inp) return;
+        var v = (inp.value || "").trim();
+        if (!v) return;
+        addUserText(v);
+        inp.value = "";
+
+        if (stage === "first") {
+          stage = "lang";
+          var d = addAdminText(
+            "vp365margin support team",
+            "Please select your preferred language (Hindi or English):"
+          );
+          if (d) {
+            var row = document.createElement("div");
+            row.className = "lang-row";
+
+            var bHi = document.createElement("button");
+            bHi.type = "button";
+            bHi.className = "lang-btn";
+            bHi.textContent = "Hindi";
+            bHi.addEventListener("click", function () { chooseLang("Hindi"); });
+
+            var bEn = document.createElement("button");
+            bEn.type = "button";
+            bEn.className = "lang-btn lang-btn-alt";
+            bEn.textContent = "English";
+            bEn.addEventListener("click", function () { chooseLang("English"); });
+
+            row.appendChild(bHi);
+            row.appendChild(bEn);
+            d.appendChild(row);
+            scrollChat();
+          }
+          return;
+        }
+
+        if (lang === "Hindi") {
+          addAdminText("vp365margin support team", "Aapka message Supervisor Team ko bhej diya gaya hai.");
+        } else {
+          addAdminText("vp365margin support team", "Your message has been shared with our Supervisor Team.");
+        }
+      }
+
+      var btnSend = document.getElementById("btnSend");
+      var cTxt = document.getElementById("cTxt");
+      if (btnSend) {
+        btnSend.addEventListener("click", sendMsg);
+      }
+      if (cTxt) {
+        cTxt.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.keyCode === 13) {
+            e.preventDefault();
+            sendMsg();
+          }
+        });
+      }
+
+      var cFile = document.getElementById("cFile");
+      var btnPhoto = document.getElementById("btnPhoto");
+      if (btnPhoto && cFile) {
+        btnPhoto.addEventListener("click", function () {
+          cFile.value = "";
+          cFile.click();
+        });
+        cFile.addEventListener("change", function () {
+          var file = cFile.files && cFile.files[0];
+          if (!file) return;
+          if (file.type && file.type.indexOf("image/") !== 0) {
+            addAdminText("vp365margin support team", "Support chat box supports text messages and photos only.");
+            return;
+          }
+          var kb = Math.max(1, Math.round(file.size / 1024));
+          var r = new FileReader();
+          r.onload = function (ev) {
+            var img = document.createElement("img");
+            img.className = "m-img";
+            img.src = ev.target.result;
+            addUserText("Photo: " + file.name + " (" + kb + " KB)", img);
+            if (lang === "Hindi") {
+              addAdminText("vp365margin support team", 'Photo "' + file.name + '" Supervisor Team ko bhej di gayi hai.');
+            } else {
+              addAdminText("vp365margin support team", 'Photo "' + file.name + '" has been forwarded to our Supervisor Team.');
+            }
+          };
+          r.readAsDataURL(file);
+        });
+      }
+    })();
+  </script>
+  
