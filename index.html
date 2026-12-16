@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VP365 margin</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; max-width: 100%; overflow-x: hidden; touch-action: manipulation; }
     @keyframes subtleLuxuryBlend {
       0% { background-color: #dfe6f2; }
       33% { background-color: #e3e4f4; }
@@ -14,47 +15,67 @@
     }
     body { min-height: 100vh; color: #111827; background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite; padding-bottom: 30px; }
     .ctrl { display: none; }
-    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.9); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
-    .ham { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.72); border: 1px solid #fff; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; }
+
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.55); border-bottom: 1px solid rgba(255,255,255,0.92); padding: 10px 12px; display: flex; align-items: center; gap: 8px; }
+    .ham { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.78); border: 1px solid #fff; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; flex-shrink: 0; }
     .ham span { width: 15px; height: 2px; background: #111827; display: block; }
-    .logo { width: 34px; height: 34px; border-radius: 10px; background: #121622; color: #f7df9c; border: 1.5px solid #e5c168; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+    .logo { width: 34px; height: 34px; border-radius: 10px; background: #121622; color: #f7df9c; border: 1.5px solid #e5c168; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0; }
     .btitle { font-size: 14px; font-weight: 800; }
     .btitle span { font-size: 9px; letter-spacing: 1px; color: #4b5563; margin-left: 4px; }
     .bsub { font-size: 10px; color: #374151; font-weight: 600; }
 
     .drawer-bg { position: fixed; inset: 0; background: rgba(17,24,39,0.35); z-index: 40; display: none; }
     #menuToggle:checked ~ .drawer-bg { display: block; }
-    .drawer { width: 255px; max-width: 84vw; height: 100%; background: rgba(242,245,252,0.97); padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .drawer { width: 255px; max-width: 85vw; height: 100%; background: rgba(242,245,252,0.98); padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
 
-    .btn { display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.92); background: rgba(255,255,255,0.68); color: #111827; text-decoration: none; }
+    .btn { display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.92); background: rgba(255,255,255,0.72); color: #111827; text-decoration: none; }
     .b-add { background: #121622; color: #f7df9c; border-color: #e5c168; }
     .b-wd { background: rgba(235,208,214,0.88); color: #6b1d2f; border-color: #d9aeb8; }
-    .b-hist { background: rgba(255,255,255,0.8); color: #111827; border-color: #fff; }
+    .b-hist { background: rgba(255,255,255,0.85); color: #111827; border-color: #fff; }
     .b-wa { background: #15803d; color: #fff; }
     .b-tg { background: #0369a1; color: #fff; }
     .b-ig { background: #9d174d; color: #fff; }
 
-    .modal-bg { position: fixed; inset: 0; z-index: 35; background: rgba(17,24,39,0.35); display: none; padding: 66px 12px 20px; overflow-y: auto; }
-    #tabAdd:checked ~ .modal-bg, #tabWd:checked ~ .modal-bg, #tabHist:checked ~ .modal-bg, #tabRef:checked ~ .modal-bg, #tabSec:checked ~ .modal-bg, #tabInfo:checked ~ .modal-bg { display: block; }
-    .modal-box { max-width: 560px; margin: 0 auto; background: rgba(242,245,252,0.98); border: 1.5px solid #fff; border-radius: 20px; padding: 15px; }
-    .mpanel { display: none; }
-    #tabAdd:checked ~ .modal-bg .p-add, #tabWd:checked ~ .modal-bg .p-wd, #tabHist:checked ~ .modal-bg .p-hist, #tabRef:checked ~ .modal-bg .p-ref, #tabSec:checked ~ .modal-bg .p-sec, #tabInfo:checked ~ .modal-bg .p-info { display: block; }
+    .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(17,24,39,0.42); display: none; padding: 66px 12px 20px; overflow-y: auto; }
+    #tabAdd:checked ~ .modal-bg,
+    #tabWd:checked ~ .modal-bg,
+    #tabHist:checked ~ .modal-bg,
+    #tabRef:checked ~ .modal-bg,
+    #tabSec:checked ~ .modal-bg,
+    #tabTerms:checked ~ .modal-bg,
+    #tabPrivacy:checked ~ .modal-bg,
+    #tabSafety:checked ~ .modal-bg { display: block; }
 
-    .policy-scroll { max-height: 64vh; overflow-y: auto; font-size: 12px; line-height: 1.5; color: #1f2937; padding-right: 4px; }
-    .p-sec-card { background: rgba(255,255,255,0.82); border: 1px solid #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
-    .p-sec-card h4 { font-size: 12.5px; font-weight: 800; color: #111827; margin-bottom: 4px; }
-    .p-sec-card p { margin-bottom: 5px; }
+    .modal-box { max-width: 560px; margin: 0 auto; background: rgba(242,245,252,0.99); border: 1.5px solid #fff; border-radius: 20px; padding: 15px; }
+    .mpanel { display: none; }
+    #tabAdd:checked ~ .modal-bg .p-add,
+    #tabWd:checked ~ .modal-bg .p-wd,
+    #tabHist:checked ~ .modal-bg .p-hist,
+    #tabRef:checked ~ .modal-bg .p-ref,
+    #tabSec:checked ~ .modal-bg .p-sec,
+    #tabTerms:checked ~ .modal-bg .p-terms,
+    #tabPrivacy:checked ~ .modal-bg .p-privacy,
+    #tabSafety:checked ~ .modal-bg .p-safety { display: block; }
+
+    .policy-scroll { max-height: 62vh; overflow-y: auto; font-size: 12px; line-height: 1.5; color: #1f2937; margin-top: 6px; padding-right: 4px; }
+    .p-card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .p-card h4 { font-size: 12.5px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+    .p-card p { margin-bottom: 4px; }
 
     .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
-    .card { background: rgba(255,255,255,0.34); border: 1.5px solid rgba(255,255,255,0.85); border-radius: 22px; padding: 15px; }
+    .card { background: rgba(255,255,255,0.36); border: 1.5px solid rgba(255,255,255,0.88); border-radius: 22px; padding: 15px; }
     .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .title { font-size: 16px; font-weight: 800; }
     .sub { font-size: 12px; color: #374151; font-weight: 600; margin-top: 4px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .mbox { background: rgba(255,255,255,0.44); border: 1px solid rgba(255,255,255,0.88); border-radius: 15px; padding: 13px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mbox {
+      background: rgba(255,255,255,0.48); border: 1px solid rgba(255,255,255,0.92);
+      border-radius: 15px; padding: 13px; margin-top: 10px; min-height: 74px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
     .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; }
-    .val { font-size: 19px; font-weight: 800; margin-top: 4px; }
+    .val { font-size: 19px; font-weight: 800; margin-top: 4px; line-height: 1.25; }
     .ok { color: #047857; }
     .peri { color: #3730a3; }
 
@@ -75,34 +96,34 @@
     #h3:checked ~ .wrap .e3-h, #hAll:checked ~ .wrap .e3-h { display: none; }
     #h3:checked ~ .wrap .e3-s, #hAll:checked ~ .wrap .e3-s { display: inline; }
 
-    .st { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.44); border: 1px solid rgba(255,255,255,0.88); font-size: 12px; font-weight: 700; }
-    input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 11px; border: 1px solid #cbd5e1; background: rgba(255,255,255,0.92); color: #111827; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; }
+    .st { margin-top: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.48); border: 1px solid rgba(255,255,255,0.92); font-size: 12px; font-weight: 700; }
+    input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 11px; border: 1px solid #cbd5e1; background: rgba(255,255,255,0.95); color: #111827; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(17,24,39,0.12); }
     .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
     .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
 
     .chat-launch-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
-    .chat-bubble-btn { width: 56px; height: 56px; border-radius: 18px; background: rgba(255,255,255,0.65); border: 1.5px solid #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .chat-bubble-btn { width: 56px; height: 56px; border-radius: 18px; background: rgba(255,255,255,0.72); border: 1.5px solid #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
     .bubble-shape { position: relative; width: 28px; height: 20px; border-radius: 7px; background: #121622; border: 1px solid #e5c168; display: flex; align-items: center; justify-content: center; gap: 3px; }
     .bubble-shape::after { content: ""; position: absolute; bottom: -5px; right: 5px; border-width: 5px 5px 0 0; border-style: solid; border-color: #121622 transparent transparent transparent; }
     .dot { width: 4px; height: 4px; border-radius: 50%; background: #f7df9c; }
 
     .fs-chat { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite; }
     #chatOpen:checked ~ .fs-chat { display: flex; }
-    .fs-top { background: rgba(255,255,255,0.52); border-bottom: 1px solid rgba(255,255,255,0.9); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .fs-top { background: rgba(255,255,255,0.58); border-bottom: 1px solid rgba(255,255,255,0.92); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .fs-av { width: 36px; height: 36px; border-radius: 50%; background: #121622; border: 1.5px solid #e5c168; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #f7df9c; margin-right: 8px; }
     .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
     .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .m-admin { align-self: flex-start; max-width: 84%; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.65); border: 1px solid rgba(255,255,255,0.92); color: #111827; font-size: 12.5px; line-height: 1.45; word-break: break-word; }
-    .m-user { align-self: flex-end; max-width: 84%; padding: 10px 13px; border-radius: 14px; background: rgba(18,22,34,0.92); border: 1px solid #e5c168; color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.45; word-break: break-word; }
+    .m-admin { align-self: flex-start; max-width: 84%; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.72); border: 1px solid #fff; color: #111827; font-size: 13px; line-height: 1.45; word-break: break-word; }
+    .m-user { align-self: flex-end; max-width: 84%; padding: 10px 13px; border-radius: 14px; background: #121622; border: 1px solid #e5c168; color: #fff; font-size: 13px; font-weight: 600; line-height: 1.45; word-break: break-word; }
     .lang-row { display: flex; gap: 8px; margin-top: 8px; }
     .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
-    .lang-btn-alt { background: rgba(255,255,255,0.92); color: #111827; }
-    .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.4); }
-    .fs-foot { background: rgba(255,255,255,0.6); border-top: 1px solid rgba(255,255,255,0.9); padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; position: relative; z-index: 90; }
-    .fs-in { flex: 1; min-width: 0; margin-top: 0; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.9); color: #111827; border: 1px solid #cbd5e1; }
-    .fs-att { background: rgba(255,255,255,0.88); color: #111827; border: 1px solid #cbd5e1; padding: 8px 11px; font-size: 15px; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
+    .lang-btn-alt { background: #ffffff; color: #111827; }
+    .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.45); }
+    .fs-foot { background: rgba(255,255,255,0.68); border-top: 1px solid #fff; padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .fs-in { flex: 1; min-width: 0; margin-top: 0; padding: 9px 11px; border-radius: 12px; background: #ffffff; color: #111827; border: 1px solid #cbd5e1; font-size: 16px; }
+    .fs-att { background: #ffffff; color: #111827; border: 1px solid #cbd5e1; padding: 8px 11px; font-size: 15px; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
     .fs-snd { background: #121622; color: #f7df9c; border: 1px solid #e5c168; padding: 9px 16px; font-size: 15px; font-weight: 800; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
   </style>
 </head>
@@ -114,7 +135,9 @@
   <input type="radio" name="tab" id="tabHist" class="ctrl" />
   <input type="radio" name="tab" id="tabRef" class="ctrl" />
   <input type="radio" name="tab" id="tabSec" class="ctrl" />
-  <input type="radio" name="tab" id="tabInfo" class="ctrl" />
+  <input type="radio" name="tab" id="tabTerms" class="ctrl" />
+  <input type="radio" name="tab" id="tabPrivacy" class="ctrl" />
+  <input type="radio" name="tab" id="tabSafety" class="ctrl" />
   <input type="checkbox" id="h1" class="ctrl" />
   <input type="checkbox" id="h2" class="ctrl" />
   <input type="checkbox" id="h3" class="ctrl" />
@@ -129,9 +152,9 @@
       <label for="tabRef" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Refer &amp; Earn (6%)</label>
       <label for="tabSec" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Security &amp; Bank</label>
       <label for="hAll" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Hide / Show All</label>
-      <label for="tabInfo" class="btn" onclick="document.getElementById('menuToggle').checked=false;window.__vpOpenPolicy('terms');">1. Terms &amp; Conditions</label>
-      <label for="tabInfo" class="btn" onclick="document.getElementById('menuToggle').checked=false;window.__vpOpenPolicy('privacy');">2. Privacy Policy</label>
-      <label for="tabInfo" class="btn" onclick="document.getElementById('menuToggle').checked=false;window.__vpOpenPolicy('safety');">3. Safety &amp; Security</label>
+      <label for="tabTerms" class="btn" onclick="document.getElementById('menuToggle').checked=false;">1. Terms &amp; Conditions</label>
+      <label for="tabPrivacy" class="btn" onclick="document.getElementById('menuToggle').checked=false;">2. Privacy Policy</label>
+      <label for="tabSafety" class="btn" onclick="document.getElementById('menuToggle').checked=false;">3. Safety &amp; Security</label>
     </aside>
   </div>
 
@@ -174,10 +197,10 @@
         <div class="lbl">Your Referral Link</div>
         <input type="text" id="refLinkInput" readonly value="https://vp365margin.com/?ref=VP1001" />
         <div class="row" style="margin-top:8px;">
-          <button type="button" id="copyRefBtn" class="btn b-add">Copy Link</button>
+          <button type="button" class="btn b-add" onclick="window.vpCopyRef && window.vpCopyRef('')">Copy Link</button>
           <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
           <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
-          <button type="button" id="igShareBtn" class="btn b-ig">Instagram</button>
+          <button type="button" class="btn b-ig" onclick="window.vpCopyRef && window.vpCopyRef('Instagram')">Instagram</button>
         </div>
         <div id="refMsg" class="sub" style="color:#047857;font-weight:700;">Instant Bonus Earned: Rs. 7,500.00 (6% per eligible referral • 2 Active, 1 Pending)</div>
         <table>
@@ -196,106 +219,23 @@
         <label for="tabNone" class="btn b-add" style="margin-top:10px;">Save Bank &amp; Lock 24h</label>
       </div>
 
-      <div class="mpanel p-info">
-        <div class="hd"><span class="title" id="infoTitle">1. Terms &amp; Conditions</span><label for="tabNone" class="btn">X</label></div>
-        <div class="policy-scroll" id="infoBody"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <div class="card">
-      <div class="hd">
-        <div>
-          <div class="title">Aarav Sharma (VP-1001)</div>
-          <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
-        </div>
-        <div class="row">
-          <label for="tabAdd" class="btn b-add">Add Fund</label>
-          <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
-          <label for="tabHist" class="btn b-hist">Payment History</label>
-          <label for="tabRef" class="btn b-hist">Refer &amp; Earn (6%)</label>
+      <div class="mpanel p-terms">
+        <div class="hd"><span class="title">1. Terms &amp; Conditions</span><label for="tabNone" class="btn">X</label></div>
+        <div class="policy-scroll">
+          <div class="p-card"><h4>1.1 Account Eligibility &amp; Verified Identity</h4><p>Each account is tied to a unique member profile and user ID (such as VP-1001) for authorized personal use. Users must provide accurate personal and bank details and keep account credentials confidential.</p></div>
+          <div class="p-card"><h4>1.2 Investment Amount, Interest Amount &amp; Instant Bonus</h4><p><strong>Investment Amount:</strong> Funds added for investment allocation under VP365Margin.com rules.<br/><strong>Interest Amount:</strong> Applicable interest credits calculated per active investment terms.<br/><strong>Instant Bonus (6%):</strong> Earned at <strong>6%</strong> per eligible referral based on business generated, recorded as ACTIVE or PENDING in the ledger.</p></div>
+          <div class="p-card"><h4>1.3 Razorpay Payments, Withdrawals &amp; 24-Hour Bank Lock</h4><p>Deposits via <strong>Razorpay</strong> (UPI, Cards, NetBanking) are subject to gateway authorization and bank clearing (APPROVED / PENDING). Withdrawals require <strong>OTP verification</strong> to the registered bank account. Adding or modifying bank details triggers a <strong>24-hour security lock</strong>.</p></div>
+          <div class="p-card"><h4>4.1–4.4 IP, Prohibited Conduct, Suspension &amp; Liability</h4><p>All site logos, graphics, and software are protected by IP laws. Unauthorized access, scraping, malicious code, or abusive conduct is prohibited. Service is provided "as is" with liability capped at fees paid in the preceding 12 months.</p></div>
+          <div class="p-card"><h4>4.5 Investment Amount Lock-in Period (3 Months)</h4><p>Your invested amount is subject to a <strong>three (3) month lock-in period</strong> starting from the date your account ID status is shown as <strong>ACTIVE</strong>. Withdrawal of the invested amount may be submitted only after completing the full 3-month period.</p></div>
         </div>
       </div>
 
-      <div class="mbox">
-        <div>
-          <div class="lbl">Investment Amount</div>
-          <div class="val v1-s">Rs. 2,50,000.00</div>
-          <div class="val mask v1-m">Rs. ******</div>
-        </div>
-        <label for="h1" class="btn"><span class="h-lbl e1-h">Hide</span><span class="s-lbl e1-s">Show</span></label>
-      </div>
-
-      <div class="mbox">
-        <div>
-          <div class="lbl">Interest Amount</div>
-          <div class="val ok v2-s">Rs. 14,250.00</div>
-          <div class="val ok mask v2-m">Rs. ******</div>
-        </div>
-        <label for="h2" class="btn"><span class="h-lbl e2-h">Hide</span><span class="s-lbl e2-s">Show</span></label>
-      </div>
-
-      <div class="mbox">
-        <div>
-          <div class="lbl">Instant Bonus</div>
-          <div class="val peri v3-s">Rs. 7,500.00</div>
-          <div class="val peri mask v3-m">Rs. ******</div>
-        </div>
-        <label for="h3" class="btn"><span class="h-lbl e3-h">Hide</span><span class="s-lbl e3-s">Show</span></label>
-      </div>
-
-      <div class="st">Status: VP365 Margin session active • Razorpay Protected</div>
-
-      <div class="chat-launch-wrap">
-        <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat">
-          <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-        </label>
-      </div>
-    </div>
-  </div>
-
-  <div class="fs-chat">
-    <div class="fs-top">
-      <div style="display:flex;align-items:center;">
-        <span class="fs-av">VP</span>
-        <div>
-          <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
-          <div class="fs-on">● Online</div>
+      <div class="mpanel p-privacy">
+        <div class="hd"><span class="title">2. Privacy Policy</span><label for="tabNone" class="btn">X</label></div>
+        <div class="policy-scroll">
+          <div class="p-card"><h4>2.1 Information Collected &amp; Purpose</h4><p><strong>Account &amp; Ledger Records:</strong> Account holder name, user ID, balances, referral records, and Payment History logs.<br/><strong>Bank Account Details:</strong> Linked bank details (displayed in masked format such as HDFC Bank **** 7841) used for verified identification and authorized withdrawals.<br/><strong>Support Chat Box:</strong> Supports <strong>text messages and photos only</strong> to review and resolve account concerns. PDF files, videos, and other file types are not supported.</p></div>
+          <div class="p-card"><h4>2.2 Razorpay Payment Data &amp; Non-Sale Commitment</h4><p>Sensitive payment credentials (UPI PINs, card numbers, NetBanking passwords) are processed directly on <strong>Razorpay's</strong> payment infrastructure rather than stored as raw payment secrets on the dashboard. VP365Margin.com does not sell personal contact lists, balances, or bank records to third-party data brokers.</p></div>
         </div>
       </div>
-      <label for="chatOpen" class="btn">X</label>
-    </div>
 
-    <div class="fs-body" id="cBox">
-      <div class="m-admin">
-        <strong>vp365margin support team</strong><br />
-        Hello Aarav! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?
-      </div>
-    </div>
-
-    <input type="file" id="cFile" accept="image/*" style="display:none;" />
-
-    <div class="fs-foot">
-      <button type="button" id="cAttBtn" class="fs-att" title="Attach Photo">📎</button>
-      <input type="text" id="cTxt" class="fs-in" placeholder="Ask me anything" />
-      <button type="button" id="cSendBtn" class="fs-snd">↑</button>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var box = document.getElementById("cBox");
-      var inp = document.getElementById("cTxt");
-      var btn = document.getElementById("cSendBtn");
-      var attBtn = document.getElementById("cAttBtn");
-      var fileInp = document.getElementById("cFile");
-      var stage = "await_first_msg";
-      var selectedLang = "English";
-
-      function appendAdmin(html) {
-        if (!box) return;
-        var el = document.createElement("div");
-        el.className = "m-admin";
-        el.innerHTML = html;
-        box
+      <div c
