@@ -6,7 +6,7 @@
   <title>VP365 margin</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; overflow-x: clip; touch-action: manipulation; }
+    html, body { width: 100%; touch-action: manipulation; }
 
     @keyframes subtleLuxuryBlend {
       0%   { background-color: #dfe6f2; }
@@ -20,27 +20,82 @@
       color: #111827;
       background-color: #dfe6f2;
       animation: subtleLuxuryBlend 10.5s ease-in-out infinite;
-      padding-bottom: 32px;
+      padding-bottom: 30px;
     }
 
-    .ctrl { display: none; }
+    /* Auth Screen (Sign In / Sign Up) */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid #ffffff;
+      border-radius: 22px;
+      padding: 20px 18px;
+    }
+    .auth-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: rgba(226, 232, 240, 0.7);
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #374151;
+    }
+    .auth-tab.active {
+      background: #121622;
+      color: #f7df9c;
+    }
+    .auth-msg {
+      font-size: 12px;
+      color: #b91c1c;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    /* App Wrapper */
+    .app-shell { display: none; }
 
     header {
-      position: sticky; top: 0; z-index: 20;
+      position: sticky; top: 0; z-index: 25;
       background: #eef2fa;
       border-bottom: 1px solid #ffffff;
       padding: 10px 12px;
       display: flex; align-items: center; gap: 9px;
     }
     .ham {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 10px;
       background: #ffffff; border: 1px solid #cbd5e1;
       display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       cursor: pointer; flex-shrink: 0;
     }
-    .ham span { width: 16px; height: 2px; background: #111827; display: block; }
+    .ham span { width: 16px; height: 2px; background: #111827; display: block; pointer-events: none; }
     .logo {
-      width: 36px; height: 36px; border-radius: 10px;
+      width: 38px; height: 38px; border-radius: 10px;
       background: #121622; color: #f7df9c; border: 1.5px solid #e5c168;
       display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
     }
@@ -48,9 +103,9 @@
     .btitle span { font-size: 9.5px; letter-spacing: 1px; color: #4b5563; margin-left: 4px; }
     .bsub { font-size: 11px; color: #374151; font-weight: 600; }
 
-    .wrap { display: block; max-width: 960px; margin: 0 auto; padding: 12px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
     .card {
-      background: rgba(255, 255, 255, 0.58);
+      background: rgba(255, 255, 255, 0.65);
       border: 1.5px solid #ffffff;
       border-radius: 22px; padding: 15px;
     }
@@ -61,7 +116,7 @@
 
     .btn {
       display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px;
-      padding: 8px 12px; border-radius: 11px;
+      padding: 9px 12px; border-radius: 11px;
       border: 1px solid #cbd5e1; background: #ffffff; color: #111827; text-decoration: none;
     }
     .b-add { background: #121622; color: #f7df9c; border-color: #e5c168; }
@@ -72,99 +127,57 @@
     .b-ig { background: #9d174d; color: #fff; border-color: #9d174d; }
 
     .mbox {
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid #ffffff;
       border-radius: 15px; padding: 13px; margin-top: 10px; height: 76px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; }
+    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; margin-top: 8px; }
+    .lbl-first { margin-top: 0; }
     .val { font-size: 19px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
     .ok { color: #047857; }
     .peri { color: #3730a3; }
 
-    .mask-val, .lbl-show { display: none; }
-    .lbl-hide { display: inline; }
-
-    #h1:checked ~ .wrap .v1-real, #hAll:checked ~ .wrap .v1-real { display: none; }
-    #h1:checked ~ .wrap .v1-mask, #hAll:checked ~ .wrap .v1-mask { display: block; }
-    #h1:checked ~ .wrap .e1-hide, #hAll:checked ~ .wrap .e1-hide { display: none; }
-    #h1:checked ~ .wrap .e1-show, #hAll:checked ~ .wrap .e1-show { display: inline; }
-
-    #h2:checked ~ .wrap .v2-real, #hAll:checked ~ .wrap .v2-real { display: none; }
-    #h2:checked ~ .wrap .v2-mask, #hAll:checked ~ .wrap .v2-mask { display: block; }
-    #h2:checked ~ .wrap .e2-hide, #hAll:checked ~ .wrap .e2-hide { display: none; }
-    #h2:checked ~ .wrap .e2-show, #hAll:checked ~ .wrap .e2-show { display: inline; }
-
-    #h3:checked ~ .wrap .v3-real, #hAll:checked ~ .wrap .v3-real { display: none; }
-    #h3:checked ~ .wrap .v3-mask, #hAll:checked ~ .wrap .v3-mask { display: block; }
-    #h3:checked ~ .wrap .e3-hide, #hAll:checked ~ .wrap .e3-hide { display: none; }
-    #h3:checked ~ .wrap .e3-show, #hAll:checked ~ .wrap .e3-show { display: inline; }
-
     .st {
       margin-top: 12px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.82); border: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.88); border: 1px solid #ffffff;
       font-size: 12px; font-weight: 700; color: #111827;
     }
 
     input, select {
-      width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 11px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #111827; font-size: 16px;
+      width: 100%; margin-top: 5px; padding: 10px 11px; border-radius: 11px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #111827; font-size: 15px;
     }
+
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid #e5e7eb; }
     .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
     .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
 
-    /* Drawer via CSS */
+    /* Drawer */
     .drawer-bg {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); z-index: 40; display: none;
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); z-index: 45; display: none;
     }
-    #menuToggle:checked ~ .drawer-bg { display: block; }
     .drawer {
-      width: 260px; max-width: 85vw; height: 100%; background: #f2f5fc;
+      width: 255px; max-width: 84vw; height: 100%; background: #f2f5fc;
       padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     }
 
-    /* Modals via CSS */
+    /* Modals */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 50; background: rgba(17, 24, 39, 0.48);
-      display: none; padding: 58px 12px 24px; overflow-y: auto;
+      position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.5);
+      display: none; padding: 60px 12px 24px; overflow-y: auto;
     }
-    #tabAdd:checked ~ .modal-bg,
-    #tabWd:checked ~ .modal-bg,
-    #tabHist:checked ~ .modal-bg,
-    #tabRef:checked ~ .modal-bg,
-    #tabSec:checked ~ .modal-bg,
-    #tabTerms:checked ~ .modal-bg,
-    #tabPrivacy:checked ~ .modal-bg,
-    #tabSafety:checked ~ .modal-bg { display: block; }
-
     .modal-box {
-      max-width: 560px; margin: 0 auto; background: #f2f5fc;
+      max-width: 540px; margin: 0 auto; background: #f2f5fc;
       border: 1.5px solid #ffffff; border-radius: 20px; padding: 15px;
     }
     .mpanel { display: none; }
-    #tabAdd:checked ~ .modal-bg .p-add,
-    #tabWd:checked ~ .modal-bg .p-wd,
-    #tabHist:checked ~ .modal-bg .p-hist,
-    #tabRef:checked ~ .modal-bg .p-ref,
-    #tabSec:checked ~ .modal-bg .p-sec,
-    #tabTerms:checked ~ .modal-bg .p-terms,
-    #tabPrivacy:checked ~ .modal-bg .p-privacy,
-    #tabSafety:checked ~ .modal-bg .p-safety { display: block; }
-
-    .policy-list { font-size: 12px; line-height: 1.5; color: #1f2937; margin-top: 8px; }
-    .p-card {
-      background: #ffffff; border: 1px solid #e5e7eb;
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
-    }
-    .p-card h4 { font-size: 12.5px; font-weight: 800; color: #111827; margin-bottom: 4px; }
-    .p-card p { margin-bottom: 5px; }
 
     /* Chat Bubble */
     .chat-launch-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
     .chat-bubble-btn {
-      width: 56px; height: 56px; border-radius: 18px;
+      width: 58px; height: 58px; border-radius: 18px;
       background: #ffffff; border: 1.5px solid #cbd5e1;
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
@@ -172,6 +185,7 @@
       position: relative; width: 28px; height: 20px; border-radius: 7px;
       background: #121622; border: 1px solid #e5c168;
       display: flex; align-items: center; justify-content: center; gap: 3px;
+      pointer-events: none;
     }
     .bubble-shape::after {
       content: ""; position: absolute; bottom: -5px; right: 5px;
@@ -180,12 +194,11 @@
     }
     .dot { width: 4px; height: 4px; border-radius: 50%; background: #f7df9c; }
 
-    /* Fullscreen Chat via CSS */
+    /* Fullscreen Chat */
     .fs-chat {
       position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column;
       background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite;
     }
-    #chatOpen:checked ~ .fs-chat { display: flex; }
     .fs-top {
       background: #eef2fa; border-bottom: 1px solid #ffffff;
       padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
@@ -232,159 +245,199 @@
   </style>
 </head>
 <body>
-  <input type="checkbox" id="menuToggle" class="ctrl" />
-  <input type="radio" name="tab" id="tabNone" class="ctrl" checked />
-  <input type="radio" name="tab" id="tabAdd" class="ctrl" />
-  <input type="radio" name="tab" id="tabWd" class="ctrl" />
-  <input type="radio" name="tab" id="tabHist" class="ctrl" />
-  <input type="radio" name="tab" id="tabRef" class="ctrl" />
-  <input type="radio" name="tab" id="tabSec" class="ctrl" />
-  <input type="radio" name="tab" id="tabTerms" class="ctrl" />
-  <input type="radio" name="tab" id="tabPrivacy" class="ctrl" />
-  <input type="radio" name="tab" id="tabSafety" class="ctrl" />
-  <input type="checkbox" id="h1" class="ctrl" />
-  <input type="checkbox" id="h2" class="ctrl" />
-  <input type="checkbox" id="h3" class="ctrl" />
-  <input type="checkbox" id="hAll" class="ctrl" />
-  <input type="checkbox" id="chatOpen" class="ctrl" />
 
-  <header>
-    <label for="menuToggle" class="ham" aria-label="Menu"><span></span><span></span><span></span></label>
-    <div class="logo">VP</div>
-    <div>
-      <div class="btitle">VP365<span>margin</span></div>
-      <div class="bsub">Aarav Sharma | ID: VP-1001</div>
-    </div>
-  </header>
-
-  <div class="wrap">
-    <div class="card">
-      <div class="hd">
+  <!-- 1. SIGN IN / SIGN UP SCREEN -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="logo">VP</div>
         <div>
-          <div class="title">Aarav Sharma (VP-1001)</div>
-          <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
-        </div>
-        <div class="row">
-          <label for="tabAdd" class="btn b-add">Add Fund</label>
-          <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
-          <label for="tabHist" class="btn b-hist">Payment History</label>
-          <label for="tabRef" class="btn b-hist">Refer &amp; Earn (6%)</label>
+          <div class="btitle">VP365<span>margin</span></div>
+          <div class="bsub">Member Portal Access</div>
         </div>
       </div>
 
-      <div class="mbox">
-        <div>
-          <div class="lbl">Investment Amount</div>
-          <div class="val v1-real">Rs. 2,50,000.00</div>
-          <div class="val mask-val v1-mask">Rs. ******</div>
-        </div>
-        <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabSignInBtn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUpBtn">Sign Up</button>
       </div>
 
-      <div class="mbox">
-        <div>
-          <div class="lbl">Interest Amount</div>
-          <div class="val ok v2-real">Rs. 14,250.00</div>
-          <div class="val ok mask-val v2-mask">Rs. ******</div>
-        </div>
-        <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
+      <!-- Sign In Form -->
+      <div id="signInForm">
+        <span class="lbl lbl-first">User ID / Mobile / Email</span>
+        <input type="text" id="loginUser" value="VP-1001" placeholder="Enter User ID or Mobile" />
+        <span class="lbl">Password</span>
+        <input type="password" id="loginPass" value="123456" placeholder="Enter Password" />
+        <div class="auth-msg" id="loginMsg"></div>
+        <button type="button" class="btn b-add" id="doSignInBtn" style="width:100%;text-align:center;margin-top:6px;">Sign In to Dashboard</button>
       </div>
 
-      <div class="mbox">
-        <div>
-          <div class="lbl">Instant Bonus</div>
-          <div class="val peri v3-real">Rs. 7,500.00</div>
-          <div class="val peri mask-val v3-mask">Rs. ******</div>
-        </div>
-        <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
-      </div>
-
-      <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
-
-      <div class="chat-launch-wrap">
-        <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat">
-          <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-        </label>
+      <!-- Sign Up Form -->
+      <div id="signUpForm" style="display:none;">
+        <span class="lbl lbl-first">Full Name</span>
+        <input type="text" id="regName" placeholder="Enter Full Name" />
+        <span class="lbl">Mobile Number</span>
+        <input type="tel" id="regMobile" placeholder="Enter 10-digit Mobile" />
+        <span class="lbl">Referral Code (Optional)</span>
+        <input type="text" id="regRef" placeholder="e.g. VP1001" />
+        <span class="lbl">Create Password</span>
+        <input type="password" id="regPass" placeholder="Create Password" />
+        <div class="auth-msg" id="regMsg"></div>
+        <button type="button" class="btn b-add" id="doSignUpBtn" style="width:100%;text-align:center;margin-top:6px;">Create Account &amp; Continue</button>
       </div>
     </div>
   </div>
 
-  <!-- Side Drawer -->
-  <div class="drawer-bg">
-    <aside class="drawer">
-      <div class="hd"><span class="title">VP365 margin</span><label for="menuToggle" class="btn">X</label></div>
-      <label for="tabNone" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Dashboard</label>
-      <label for="tabHist" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Payment History</label>
-      <label for="tabRef" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Refer &amp; Earn (6%)</label>
-      <label for="tabSec" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Security &amp; Bank</label>
-      <label for="hAll" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Hide / Show All</label>
-      <label for="tabTerms" class="btn" onclick="document.getElementById('menuToggle').checked=false;">1. Terms &amp; Conditions</label>
-      <label for="tabPrivacy" class="btn" onclick="document.getElementById('menuToggle').checked=false;">2. Privacy Policy</label>
-      <label for="tabSafety" class="btn" onclick="document.getElementById('menuToggle').checked=false;">3. Safety &amp; Security</label>
-    </aside>
-  </div>
-
-  <!-- Modal Container -->
-  <div class="modal-bg">
-    <div class="modal-box">
-
-      <div class="mpanel p-add">
-        <div class="hd"><span class="title">Add Fund (Razorpay)</span><label for="tabNone" class="btn">X</label></div>
-        <div class="lbl">Amount (Rs.)</div><input type="number" value="10000" />
-        <div class="lbl" style="margin-top:8px;">Payment Method</div>
-        <select><option>UPI (GPay / PhonePe / Paytm)</option><option>Debit / Credit Card</option><option>NetBanking</option></select>
-        <div class="sub">Secured via <strong>Razorpay</strong> encrypted checkout.</div>
-        <label for="tabNone" class="btn b-add" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</label>
+  <!-- 2. DASHBOARD & CHAT APP -->
+  <div class="app-shell" id="appShell">
+    <header>
+      <button type="button" class="ham" id="openMenuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="logo">VP</div>
+      <div>
+        <div class="btitle">VP365<span>margin</span></div>
+        <div class="bsub" id="hdrUserSub">Aarav Sharma | ID: VP-1001</div>
       </div>
+    </header>
 
-      <div class="mpanel p-wd">
-        <div class="hd"><span class="title">Withdraw Fund</span><label for="tabNone" class="btn">X</label></div>
-        <div class="lbl">Amount (Rs.)</div><input type="number" value="5000" />
-        <div class="lbl" style="margin-top:8px;">OTP Verification</div><input type="password" value="123456" maxlength="6" />
-        <div class="sub" style="margin-top:6px;">3-month lock-in applies from ACTIVE account date.</div>
-        <label for="tabNone" class="btn b-wd" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</label>
-      </div>
-
-      <div class="mpanel p-hist">
-        <div class="hd"><span class="title">Payment History</span><label for="tabNone" class="btn">X</label></div>
-        <table><thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody><tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td>APPROVED</td></tr><tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td>PENDING</td></tr></tbody></table>
-      </div>
-
-      <div class="mpanel p-ref">
-        <div class="hd"><span class="title">Refer &amp; Earn (6%)</span><label for="tabNone" class="btn">X</label></div>
-        <div class="lbl">Your Referral Link</div>
-        <input type="text" id="refLinkInput" readonly value="https://vp365margin.com/?ref=VP1001" />
-        <div class="row" style="margin-top:8px;">
-          <button type="button" class="btn b-add" onclick="vpCopyRef('')">Copy Link</button>
-          <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
-          <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
-          <button type="button" class="btn b-ig" onclick="vpCopyRef('Instagram')">Instagram</button>
-        </div>
-        <div id="refMsg" class="sub" style="color:#047857;font-weight:700;">Instant Bonus Earned: Rs. 7,500.00 (6% per eligible referral | 2 Active, 1 Pending)</div>
-        <table>
-          <thead><tr><th>ID</th><th>Referred User</th><th>Instant Bonus</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td><strong>VP-1002</strong></td><td>Ananya Singh</td><td>Rs. 3,500.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
-            <tr><td><strong>VP-1003</strong></td><td>Vikram Joshi</td><td>Rs. 3,000.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
-            <tr><td><strong>VP-1004</strong></td><td>Kabir Mehta</td><td>Rs. 1,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="mpanel p-sec">
-        <div class="hd"><span class="title">Security &amp; Bank (24h Lock)</span><label for="tabNone" class="btn">X</label></div>
-        <input type="text" value="HDFC Bank **** 7841" />
-        <label for="tabNone" class="btn b-add" style="margin-top:10px;">Save Bank &amp; Lock 24h</label>
-      </div>
-
-      <!-- 1. Terms & Conditions (Full PDF Sections 1.1 to 4.5) -->
-      <div class="mpanel p-terms">
-        <div class="hd"><span class="title">1. Terms &amp; Conditions</span><label for="tabNone" class="btn">X</label></div>
-        <div class="policy-list">
-          <div class="p-card">
-            <h4>1.1 Account Eligibility &amp; Verified Identity</h4>
-            <p>Each account is tied to a unique member profile and user ID (such as VP-1001) and is intended for authorized personal use by the account holder. Users must provide accurate personal and bank details and keep account credentials confidential at all times.</p>
+    <div class="wrap">
+      <div class="card">
+        <div class="hd">
+          <div>
+            <div class="title" id="cardUserTitle">Aarav Sharma (VP-1001)</div>
+            <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
           </div>
-          <div class="p-card">
-            <h4>1.2 Investment Amount, Interest Amount &amp; Instant 
+          <div class="row">
+            <button type="button" class="btn b-add" data-modal="p-add">Add Fund</button>
+            <button type="button" class="btn b-wd" data-modal="p-wd">Withdrawal Fund</button>
+            <button type="button" class="btn b-hist" data-modal="p-hist">Payment History</button>
+            <button type="button" class="btn b-hist" data-modal="p-ref">Refer &amp; Earn (6%)</button>
+          </div>
+        </div>
+
+        <div class="mbox">
+          <div>
+            <span class="lbl lbl-first">Investment Amount</span>
+            <div class="val" id="val1">Rs. 2,50,000.00</div>
+          </div>
+          <button type="button" class="btn" id="btn1" data-bal="1">Hide</button>
+        </div>
+
+        <div class="mbox">
+          <div>
+            <span class="lbl lbl-first">Interest Amount</span>
+            <div class="val ok" id="val2">Rs. 14,250.00</div>
+          </div>
+          <button type="button" class="btn" id="btn2" data-bal="2">Hide</button>
+        </div>
+
+        <div class="mbox">
+          <div>
+            <span class="lbl lbl-first">Instant Bonus</span>
+            <div class="val peri" id="val3">Rs. 7,500.00</div>
+          </div>
+          <button type="button" class="btn" id="btn3" data-bal="3">Hide</button>
+        </div>
+
+        <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
+
+        <div class="chat-launch-wrap">
+          <button type="button" class="chat-bubble-btn" id="openChatBtn" aria-label="Chat">
+            <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Drawer -->
+    <div class="drawer-bg" id="drawerBg">
+      <aside class="drawer">
+        <div class="hd"><span class="title">VP365 margin</span><button type="button" class="btn" id="closeMenuBtn">X</button></div>
+        <button type="button" class="btn" id="navDashBtn">Dashboard</button>
+        <button type="button" class="btn" data-modal="p-hist">Payment History</button>
+        <button type="button" class="btn" data-modal="p-ref">Refer &amp; Earn (6%)</button>
+        <button type="button" class="btn" data-modal="p-sec">Security &amp; Bank</button>
+        <button type="button" class="btn" id="toggleAllBtn">Hide / Show All</button>
+        <button type="button" class="btn b-wd" id="logoutBtn" style="margin-top:8px;">Logout</button>
+      </aside>
+    </div>
+
+    <!-- Modal Container -->
+    <div class="modal-bg" id="modalBg">
+      <div class="modal-box">
+
+        <div class="mpanel" id="p-add">
+          <div class="hd"><span class="title">Add Fund (Razorpay)</span><button type="button" class="btn close-modal-btn">X</button></div>
+          <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="10000" />
+          <span class="lbl">Payment Method</span>
+          <select><option>UPI (GPay / PhonePe / Paytm)</option><option>Debit / Credit Card</option><option>NetBanking</option></select>
+          <div class="sub">Secured via <strong>Razorpay</strong> encrypted checkout.</div>
+          <button type="button" class="btn b-add close-modal-btn" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</button>
+        </div>
+
+        <div class="mpanel" id="p-wd">
+          <div class="hd"><span class="title">Withdraw Fund</span><button type="button" class="btn close-modal-btn">X</button></div>
+          <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="5000" />
+          <span class="lbl">OTP Verification</span><input type="password" value="123456" maxlength="6" />
+          <button type="button" class="btn b-wd close-modal-btn" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</button>
+        </div>
+
+        <div class="mpanel" id="p-hist">
+          <div class="hd"><span class="title">Payment History</span><button type="button" class="btn close-modal-btn">X</button></div>
+          <table><thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody><tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td>APPROVED</td></tr><tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td>PENDING</td></tr></tbody></table>
+        </div>
+
+        <div class="mpanel" id="p-ref">
+          <div class="hd"><span class="title">Refer &amp; Earn (6%)</span><button type="button" class="btn close-modal-btn">X</button></div>
+          <span class="lbl lbl-first">Your Referral Link</span>
+          <input type="text" id="refLinkInput" readonly value="https://vp365margin.com/?ref=VP1001" />
+          <div class="row" style="margin-top:8px;">
+            <button type="button" class="btn b-add" id="copyRefBtn">Copy Link</button>
+            <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
+            <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
+            <button type="button" class="btn b-ig" id="igShareBtn">Instagram</button>
+          </div>
+          <div id="refMsg" class="sub" style="color:#047857;font-weight:700;">Instant Bonus Earned: Rs. 7,500.00 (6% per eligible referral | 2 Active, 1 Pending)</div>
+          <table>
+            <thead><tr><th>ID</th><th>Referred User</th><th>Instant Bonus</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><strong>VP-1002</strong></td><td>Ananya Singh</td><td>Rs. 3,500.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
+              <tr><td><strong>VP-1003</strong></td><td>Vikram Joshi</td><td>Rs. 3,000.00</td><td><span class="badge-act">ACTIVE</span></td></tr>
+              <tr><td><strong>VP-1004</strong></td><td>Kabir Mehta</td><td>Rs. 1,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mpanel" id="p-sec">
+          <div class="hd"><span class="title">Security &amp; Bank (24h Lock)</span><button type="button" class="btn close-modal-btn">X</button></div>
+          <input type="text" value="HDFC Bank **** 7841" />
+          <button type="button" class="btn b-add close-modal-btn" style="margin-top:10px;">Save Bank &amp; Lock 24h</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Fullscreen Support Chat -->
+    <div class="fs-chat" id="fsChat">
+      <div class="fs-top">
+        <div style="display:flex;align-items:center;">
+          <span class="fs-av">VP</span>
+          <div>
+            <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
+            <div class="fs-on">Online</div>
+          </div>
+        </div>
+        <button type="button" class="btn" id="closeChatBtn">X</button>
+      </div>
+
+      <div class="fs-body" id="cBox">
+        <div class="m-admin" id="chatWelcomeMsg">
+          <strong>vp365margin support team</strong><br />
+          Hello Aarav! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?
+        </div>
+      </div>
+
+      <input type="file" id="cFile" accept="image/*" style="display:none;" />
+
+      <div class="fs-foot">
+        <butto
