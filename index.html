@@ -26,7 +26,7 @@
     #menuToggle:checked ~ .drawer-bg { display: block; }
     .drawer { width: 245px; height: 100%; background: rgba(242,245,252,0.96); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 
-    .btn { display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.92); background: rgba(255,255,255,0.68); color: #111827; text-decoration: none; }
+    .btn { display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 11px; border: 1px solid rgba(255,255,255,0.92); background: rgba(255,255,255,0.68); color: #111827; text-decoration: none; user-select: none; }
     .b-add { background: #121622; color: #f7df9c; border-color: #e5c168; }
     .b-wd { background: rgba(235,208,214,0.88); color: #6b1d2f; border-color: #d9aeb8; }
     .b-hist { background: rgba(255,255,255,0.8); color: #111827; border-color: #fff; }
@@ -85,7 +85,7 @@
 
     .fs-chat { position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column; background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite; }
     #chatOpen:checked ~ .fs-chat { display: flex; }
-    .fs-top { background: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.9); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .fs-top { background: rgba(255,255,255,0.5); border-bottom: 1px solid rgba(255,255,255,0.9); padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .fs-av { width: 36px; height: 36px; border-radius: 50%; background: #121622; border: 1.5px solid #e5c168; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #f7df9c; margin-right: 8px; }
     .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
     .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -95,10 +95,10 @@
     .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
     .lang-btn-alt { background: rgba(255,255,255,0.9); color: #111827; }
     .m-img, .m-vid { display: block; max-width: 180px; max-height: 140px; border-radius: 8px; margin-top: 6px; }
-    .fs-foot { background: rgba(255,255,255,0.56); border-top: 1px solid rgba(255,255,255,0.9); padding: 9px 10px; display: flex; gap: 6px; align-items: center; }
+    .fs-foot { background: rgba(255,255,255,0.56); border-top: 1px solid rgba(255,255,255,0.9); padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .fs-in { flex: 1; min-width: 0; margin-top: 0; padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,0.82); color: #111827; border: 1px solid #fff; }
     .fs-att { background: rgba(255,255,255,0.78); color: #111827; border: 1px solid #fff; padding: 8px 10px; }
-    .fs-snd { background: #121622; color: #f7df9c; border: 1px solid #e5c168; padding: 9px 15px; font-size: 14px; font-weight: 800; }
+    .fs-snd { background: #121622; color: #f7df9c; border: 1px solid #e5c168; padding: 9px 15px; font-size: 14px; font-weight: 800; text-align: center; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -254,9 +254,9 @@
   <div class="fs-chat">
     <div class="fs-top">
       <div style="display:flex;align-items:center;">
-        <span class="fs-av">SS</span>
+        <span class="fs-av">VP</span>
         <div>
-          <div style="font-size:14px;font-weight:800;">Sakshi Sharma</div>
+          <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
           <div class="fs-on">● Online</div>
         </div>
       </div>
@@ -265,7 +265,7 @@
 
     <div class="fs-body" id="cBox">
       <div class="m-admin">
-        <strong>Sakshi Sharma</strong><br />
+        <strong>vp365margin support team</strong><br />
         Hello Aarav! A very warm welcome to you. It is truly a pleasure connecting with you today. How are you doing, and how may I make your experience even better?
       </div>
     </div>
@@ -275,7 +275,7 @@
     <div class="fs-foot">
       <label for="cFile" class="btn fs-att" title="PDF, Image, Video">📎</label>
       <input type="text" id="cTxt" class="fs-in" placeholder="Ask me anything" />
-      <button type="button" id="cSendBtn" class="btn fs-snd" onclick="window.__vpSendChat && window.__vpSendChat()">↑</button>
+      <span id="cSendBtn" role="button" tabindex="0" class="btn fs-snd" onclick="window.__vpSendChat && window.__vpSendChat()">↑</span>
     </div>
   </div>
 
@@ -287,6 +287,7 @@
       var fileInp = document.getElementById("cFile");
       var stage = "await_first_msg";
       var selectedLang = "English";
+      var lastSentStamp = 0;
 
       function appendAdmin(html) {
         if (!box) return;
@@ -308,9 +309,4 @@
       }
 
       function chooseLanguage(lang) {
-        if (stage !== "await_lang") return;
-        selectedLang = lang;
-        stage = "transferred";
-        appendUser(lang);
-        if (lang === "Hindi") {
- 
+        if (stag
