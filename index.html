@@ -3,111 +3,210 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin</title>
+  <title>VP365 margin — Value &amp; Profit</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; overflow-x: clip; touch-action: manipulation; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; touch-action: manipulation; }
 
-    @keyframes subtleLuxuryBlend {
-      0%   { background-color: #dfe6f2; }
-      33%  { background-color: #e3e4f4; }
-      66%  { background-color: #ddeaf2; }
-      100% { background-color: #dfe6f2; }
+    @keyframes luxuryAurora {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     body {
       min-height: 100vh;
       color: #111827;
-      background-color: #dfe6f2;
-      animation: subtleLuxuryBlend 10.5s ease-in-out infinite;
-      padding-bottom: 30px;
+      background: linear-gradient(135deg, #dce6f5 0%, #eae4f7 35%, #d9eef5 70%, #e7e3f5 100%);
+      background-size: 260% 260%;
+      animation: luxuryAurora 9s ease-in-out infinite;
+      padding-bottom: 32px;
     }
 
-    .ctrl { display: none; }
+    /* Glassy Card Utility */
+    .glass {
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 14px 36px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
 
-    /* Auth Screen (Pure CSS Toggle) */
+    /* Luxury Bull Emblem Container */
+    .bull-badge-lg {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f4efe3 65%, #e5d7b5 100%);
+      border: 2px solid #d4af37;
+      box-shadow: 0 10px 26px rgba(180, 138, 40, 0.25), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .bull-badge-lg img, .bull-badge-lg svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .bull-badge-sm {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #f4efe3 70%, #e5d7b5 100%);
+      border: 1.5px solid #d4af37;
+      box-shadow: 0 4px 12px rgba(180, 138, 40, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .bull-badge-sm img, .bull-badge-sm svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    /* Auth Screen (Glassy Luxury) */
     .auth-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px 14px;
     }
-    #authLoggedIn:checked ~ .auth-screen { display: none; }
-
     .auth-card {
       width: 100%;
-      max-width: 410px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1.5px solid #ffffff;
-      border-radius: 22px;
-      padding: 20px 18px;
+      max-width: 420px;
+      border-radius: 26px;
+      padding: 22px 18px;
     }
-    .auth-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+    .brand-center {
+      text-align: center;
+      margin-bottom: 16px;
     }
+    .lux-brand {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #111827;
+    }
+    .lux-brand span {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #8a641c;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+    .lux-tagline {
+      font-size: 11.5px;
+      color: #4b5563;
+      font-weight: 700;
+      margin-top: 2px;
+      letter-spacing: 0.4px;
+    }
+
     .auth-tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
-      background: rgba(226, 232, 240, 0.75);
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.85);
       padding: 4px;
-      border-radius: 12px;
+      border-radius: 14px;
     }
     .auth-tab {
       flex: 1;
       text-align: center;
       padding: 9px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      border: none;
+      background: transparent;
       color: #374151;
-      display: block;
     }
-    #authModeIn:checked ~ .auth-screen .lbl-in { background: #121622; color: #f7df9c; }
-    #authModeUp:checked ~ .auth-screen .lbl-up { background: #121622; color: #f7df9c; }
+    .auth-tab.active {
+      background: linear-gradient(135deg, #141926 0%, #232b3e 100%);
+      color: #f7df9c;
+      box-shadow: 0 4px 12px rgba(18, 22, 34, 0.25);
+    }
 
-    .form-in { display: block; }
-    .form-up { display: none; }
-    #authModeUp:checked ~ .auth-screen .form-in { display: none; }
-    #authModeUp:checked ~ .auth-screen .form-up { display: block; }
+    .otp-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 5px;
+    }
+    .otp-row input { margin-top: 0; flex: 1; }
+    .otp-send-btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #d4af37;
+      background: #141926;
+      color: #f7df9c;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .otp-hint {
+      font-size: 11.5px;
+      color: #047857;
+      font-weight: 700;
+      margin-top: 5px;
+      min-height: 15px;
+    }
+    .auth-msg {
+      font-size: 12px;
+      color: #b91c1c;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+    .link-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 7px;
+    }
+    .text-link {
+      background: none;
+      border: none;
+      color: #7c5814;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
 
     /* App Wrapper */
     .app-shell { display: none; }
-    #authLoggedIn:checked ~ .app-shell { display: block; }
 
     header {
       position: sticky; top: 0; z-index: 25;
-      background: #eef2fa;
-      border-bottom: 1px solid #ffffff;
-      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.95);
+      padding: 9px 12px;
       display: flex; align-items: center; gap: 9px;
     }
     .ham {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: #ffffff; border: 1px solid #cbd5e1;
+      width: 38px; height: 38px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.85); border: 1px solid #d1d5db;
       display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       cursor: pointer; flex-shrink: 0;
     }
-    .ham span { width: 16px; height: 2px; background: #111827; display: block; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: #121622; color: #f7df9c; border: 1.5px solid #e5c168;
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; flex-shrink: 0;
-    }
-    .btitle { font-size: 15px; font-weight: 800; color: #111827; }
-    .btitle span { font-size: 9.5px; letter-spacing: 1px; color: #4b5563; margin-left: 4px; }
+    .ham span { width: 16px; height: 2px; background: #111827; display: block; pointer-events: none; }
+    .btitle { font-size: 15px; font-weight: 900; color: #111827; }
+    .btitle span { font-size: 9.5px; letter-spacing: 1.4px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
     .bsub { font-size: 11px; color: #374151; font-weight: 600; }
 
     .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
     .card {
-      background: rgba(255, 255, 255, 0.65);
-      border: 1.5px solid #ffffff;
-      border-radius: 22px; padding: 15px;
+      border-radius: 24px;
+      padding: 16px;
     }
     .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .title { font-size: 16px; font-weight: 800; color: #111827; }
@@ -116,55 +215,46 @@
 
     .btn {
       display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px;
-      padding: 9px 12px; border-radius: 11px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #111827; text-decoration: none;
+      padding: 9px 13px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.85);
+      color: #111827; text-decoration: none;
     }
-    .b-add { background: #121622; color: #f7df9c; border-color: #e5c168; }
-    .b-wd { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
-    .b-hist { background: #ffffff; color: #111827; border-color: #cbd5e1; }
+    .b-add {
+      background: linear-gradient(135deg, #141926 0%, #242d42 100%);
+      color: #f7df9c;
+      border-color: #d4af37;
+      box-shadow: 0 6px 16px rgba(18, 22, 34, 0.18);
+    }
+    .b-wd { background: rgba(235, 208, 214, 0.9); color: #6b1d2f; border-color: #d9aeb8; }
+    .b-hist { background: rgba(255, 255, 255, 0.88); color: #111827; border-color: #ffffff; }
     .b-wa { background: #15803d; color: #fff; border-color: #15803d; }
     .b-tg { background: #0369a1; color: #fff; border-color: #0369a1; }
     .b-ig { background: #9d174d; color: #fff; border-color: #9d174d; }
 
     .mbox {
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid #ffffff;
-      border-radius: 15px; padding: 13px; margin-top: 10px; height: 76px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 16px; padding: 13px 14px; margin-top: 10px; height: 76px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; margin-top: 8px; }
+    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; margin-top: 9px; letter-spacing: 0.3px; }
     .lbl-first { margin-top: 0; }
     .val { font-size: 19px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
     .ok { color: #047857; }
     .peri { color: #3730a3; }
 
-    .mask-val, .lbl-show { display: none; }
-    .lbl-hide { display: inline; }
-
-    #h1:checked ~ .app-shell .v1-real, #hAll:checked ~ .app-shell .v1-real { display: none; }
-    #h1:checked ~ .app-shell .v1-mask, #hAll:checked ~ .app-shell .v1-mask { display: block; }
-    #h1:checked ~ .app-shell .e1-hide, #hAll:checked ~ .app-shell .e1-hide { display: none; }
-    #h1:checked ~ .app-shell .e1-show, #hAll:checked ~ .app-shell .e1-show { display: inline; }
-
-    #h2:checked ~ .app-shell .v2-real, #hAll:checked ~ .app-shell .v2-real { display: none; }
-    #h2:checked ~ .app-shell .v2-mask, #hAll:checked ~ .app-shell .v2-mask { display: block; }
-    #h2:checked ~ .app-shell .e2-hide, #hAll:checked ~ .app-shell .e2-hide { display: none; }
-    #h2:checked ~ .app-shell .e2-show, #hAll:checked ~ .app-shell .e2-show { display: inline; }
-
-    #h3:checked ~ .app-shell .v3-real, #hAll:checked ~ .app-shell .v3-real { display: none; }
-    #h3:checked ~ .app-shell .v3-mask, #hAll:checked ~ .app-shell .v3-mask { display: block; }
-    #h3:checked ~ .app-shell .e3-hide, #hAll:checked ~ .app-shell .e3-hide { display: none; }
-    #h3:checked ~ .app-shell .e3-show, #hAll:checked ~ .app-shell .e3-show { display: inline; }
-
     .st {
-      margin-top: 12px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.88); border: 1px solid #ffffff;
+      margin-top: 12px; padding: 10px 12px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.75); border: 1px solid #ffffff;
       font-size: 12px; font-weight: 700; color: #111827;
     }
 
     input, select {
-      width: 100%; margin-top: 5px; padding: 10px 11px; border-radius: 11px;
-      border: 1px solid #cbd5e1; background: #ffffff; color: #111827; font-size: 15px;
+      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827; font-size: 15px;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
@@ -176,9 +266,10 @@
     .drawer-bg {
       position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); z-index: 45; display: none;
     }
-    #menuToggle:checked ~ .app-shell .drawer-bg { display: block; }
     .drawer {
-      width: 255px; max-width: 84vw; height: 100%; background: #f2f5fc;
+      width: 260px; max-width: 84vw; height: 100%;
+      background: rgba(242, 245, 252, 0.96);
+      backdrop-filter: blur(18px);
       padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     }
 
@@ -187,34 +278,27 @@
       position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.5);
       display: none; padding: 60px 12px 24px; overflow-y: auto;
     }
-    #tabAdd:checked ~ .app-shell .modal-bg,
-    #tabWd:checked ~ .app-shell .modal-bg,
-    #tabHist:checked ~ .app-shell .modal-bg,
-    #tabRef:checked ~ .app-shell .modal-bg,
-    #tabSec:checked ~ .app-shell .modal-bg { display: block; }
-
     .modal-box {
-      max-width: 540px; margin: 0 auto; background: #f2f5fc;
-      border: 1.5px solid #ffffff; border-radius: 20px; padding: 15px;
+      max-width: 540px; margin: 0 auto;
+      background: rgba(245, 248, 255, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid #ffffff; border-radius: 22px; padding: 16px;
     }
     .mpanel { display: none; }
-    #tabAdd:checked ~ .app-shell .p-add,
-    #tabWd:checked ~ .app-shell .p-wd,
-    #tabHist:checked ~ .app-shell .p-hist,
-    #tabRef:checked ~ .app-shell .p-ref,
-    #tabSec:checked ~ .app-shell .p-sec { display: block; }
 
     /* Chat Bubble */
     .chat-launch-wrap { display: flex; justify-content: flex-end; margin-top: 12px; }
     .chat-bubble-btn {
       width: 58px; height: 58px; border-radius: 18px;
-      background: #ffffff; border: 1.5px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.88); border: 1.5px solid #d4af37;
+      box-shadow: 0 8px 20px rgba(18, 22, 34, 0.14);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .bubble-shape {
       position: relative; width: 28px; height: 20px; border-radius: 7px;
       background: #121622; border: 1px solid #e5c168;
       display: flex; align-items: center; justify-content: center; gap: 3px;
+      pointer-events: none;
     }
     .bubble-shape::after {
       content: ""; position: absolute; bottom: -5px; right: 5px;
@@ -226,22 +310,17 @@
     /* Fullscreen Chat */
     .fs-chat {
       position: fixed; inset: 0; z-index: 80; display: none; flex-direction: column;
-      background-color: #dfe6f2; animation: subtleLuxuryBlend 10.5s ease-in-out infinite;
+      background: linear-gradient(135deg, #dce6f5 0%, #eae4f7 50%, #d9eef5 100%);
     }
-    #chatOpen:checked ~ .app-shell .fs-chat { display: flex; }
     .fs-top {
-      background: #eef2fa; border-bottom: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.78); border-bottom: 1px solid #ffffff;
       padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
-    }
-    .fs-av {
-      width: 36px; height: 36px; border-radius: 50%; background: #121622; border: 1.5px solid #e5c168;
-      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: #f7df9c; margin-right: 8px;
     }
     .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
     .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .m-admin {
       align-self: flex-start; max-width: 85%; padding: 11px 13px; border-radius: 14px;
-      background: #ffffff; border: 1px solid #e5e7eb;
+      background: rgba(255, 255, 255, 0.9); border: 1px solid #ffffff;
       color: #111827; font-size: 13px; line-height: 1.45; word-break: break-word;
     }
     .m-user {
@@ -257,7 +336,7 @@
     .lang-btn-alt { background: #ffffff; color: #111827; }
     .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.45); }
     .fs-foot {
-      background: #eef2fa; border-top: 1px solid #ffffff;
+      background: rgba(255, 255, 255, 0.88); border-top: 1px solid #ffffff;
       padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0;
     }
     .fs-in {
@@ -275,162 +354,113 @@
   </style>
 </head>
 <body>
-  <input type="radio" name="authMode" id="authModeIn" class="ctrl" checked />
-  <input type="radio" name="authMode" id="authModeUp" class="ctrl" />
-  <input type="checkbox" id="authLoggedIn" class="ctrl" />
 
-  <!-- 1. SIGN IN / SIGN UP SCREEN -->
-  <div class="auth-screen">
-    <div class="auth-card">
-      <div class="auth-head">
-        <div class="logo">VP</div>
-        <div>
-          <div class="btitle">VP365<span>margin</span></div>
-          <div class="bsub">Member Portal Access</div>
+  <!-- 1. LUXURY GLASSY SIGN IN / SIGN UP / FORGOT PASSWORD -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card glass">
+      <div class="brand-center">
+        <div class="bull-badge-lg">
+          <img src="92847.jpg" alt="VP Bull" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7e29c"/>
+                <stop offset="45%" stop-color="#c99b3b"/>
+                <stop offset="100%" stop-color="#8b6218"/>
+              </linearGradient>
+              <linearGradient id="darkGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1f4734"/>
+                <stop offset="100%" stop-color="#0f261b"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="88" fill="none" stroke="url(#goldGrad)" stroke-width="7"/>
+            <circle cx="100" cy="100" r="82" fill="none" stroke="#183a2a" stroke-width="3"/>
+            <text x="24" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="url(#goldGrad)" stroke="#183a2a" stroke-width="2">V</text>
+            <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="url(#goldGrad)" stroke="#183a2a" stroke-width="2">P</text>
+            <!-- Faceted Charging Bull Silhouette -->
+            <path d="M68 52 C60 40 62 30 68 26 C67 36 72 44 82 48 L118 48 C128 44 133 36 132 26 C138 30 140 40 132 52 L124 62 L130 82 L122 112 L116 142 L106 142 L108 114 L92 114 L94 142 L84 142 L78 112 L70 82 L76 62 Z" fill="url(#goldGrad)" stroke="#6e4b10" stroke-width="1.5"/>
+            <polygon points="82,54 100,48 118,54 112,76 100,84 88,76" fill="#f7e29c" opacity="0.75"/>
+            <polygon points="88,76 100,84 112,76 106,96 94,96" fill="#b88628"/>
+            <circle cx="88" cy="68" r="2.5" fill="#fff7cc"/>
+            <circle cx="112" cy="68" r="2.5" fill="#fff7cc"/>
+            <path d="M42 146 Q100 176 158 146 L150 166 Q100 192 50 166 Z" fill="url(#darkGreen)" stroke="url(#goldGrad)" stroke-width="2.5"/>
+            <text x="100" y="169" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="14" fill="#f7e29c">Value &amp; Profit</text>
+          </svg>
         </div>
+        <div class="lux-brand">VP365<span>margin</span></div>
+        <div class="lux-tagline">Value &amp; Profit • Luxury Member Portal</div>
       </div>
 
       <div class="auth-tabs">
-        <label for="authModeIn" class="auth-tab lbl-in">Sign In</label>
-        <label for="authModeUp" class="auth-tab lbl-up">Sign Up</label>
+        <button type="button" class="auth-tab active" id="tabSignInBtn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUpBtn">Sign Up</button>
       </div>
 
-      <div class="form-in">
-        <span class="lbl lbl-first">User ID / Mobile / Email</span>
-        <input type="text" value="VP-1001" placeholder="Enter User ID or Mobile" />
+      <!-- SIGN IN FORM -->
+      <div id="signInForm">
+        <span class="lbl lbl-first">Mobile Number / User ID</span>
+        <input type="text" id="loginUser" value="9876543210" placeholder="Enter Mobile Number or VP-1001" />
         <span class="lbl">Password</span>
-        <input type="password" value="123456" placeholder="Enter Password" />
-        <label for="authLoggedIn" class="btn b-add" style="width:100%;text-align:center;margin-top:14px;">Sign In to Dashboard</label>
+        <input type="password" id="loginPass" value="123456" placeholder="Enter Password" />
+        <div class="link-row">
+          <button type="button" class="text-link" id="openForgotBtn">Forgot Password?</button>
+        </div>
+        <div class="auth-msg" id="loginMsg"></div>
+        <button type="button" class="btn b-add" id="doSignInBtn" style="width:100%;text-align:center;margin-top:6px;padding:11px;">Sign In to Dashboard</button>
       </div>
 
-      <div class="form-up">
+      <!-- SIGN UP FORM (WITH MOBILE OTP) -->
+      <div id="signUpForm" style="display:none;">
         <span class="lbl lbl-first">Full Name</span>
-        <input type="text" placeholder="Enter Full Name" />
+        <input type="text" id="regName" placeholder="Enter Full Name" />
         <span class="lbl">Mobile Number</span>
-        <input type="tel" placeholder="Enter 10-digit Mobile" />
+        <div class="otp-row">
+          <input type="tel" id="regMobile" maxlength="10" placeholder="10-digit Mobile Number" />
+          <button type="button" class="otp-send-btn" id="sendRegOtpBtn">Send OTP</button>
+        </div>
+        <div class="otp-hint" id="regOtpHint"></div>
+        <span class="lbl">Enter Mobile OTP</span>
+        <input type="number" id="regOtpInput" placeholder="Enter 6-digit OTP" />
         <span class="lbl">Referral Code (Optional)</span>
-        <input type="text" placeholder="e.g. VP1001" />
+        <input type="text" id="regRef" placeholder="e.g. VP1001" />
         <span class="lbl">Create Password</span>
-        <input type="password" placeholder="Create Password" />
-        <label for="authLoggedIn" class="btn b-add" style="width:100%;text-align:center;margin-top:14px;">Sign Up &amp; Continue</label>
+        <input type="password" id="regPass" placeholder="Create Password" />
+        <div class="auth-msg" id="regMsg"></div>
+        <button type="button" class="btn b-add" id="doSignUpBtn" style="width:100%;text-align:center;margin-top:6px;padding:11px;">Verify OTP &amp; Sign Up</button>
+      </div>
+
+      <!-- FORGOT PASSWORD FORM (WITH MOBILE OTP) -->
+      <div id="forgotForm" style="display:none;">
+        <div class="hd" style="margin-bottom:6px;">
+          <span class="title" style="font-size:14px;">Reset Password via OTP</span>
+          <button type="button" class="text-link" id="backToSignInBtn">Back to Sign In</button>
+        </div>
+        <span class="lbl lbl-first">Registered Mobile Number</span>
+        <div class="otp-row">
+          <input type="tel" id="fpMobile" maxlength="10" placeholder="Enter 10-digit Mobile" />
+          <button type="button" class="otp-send-btn" id="sendFpOtpBtn">Send OTP</button>
+        </div>
+        <div class="otp-hint" id="fpOtpHint"></div>
+        <span class="lbl">Enter Mobile OTP</span>
+        <input type="number" id="fpOtpInput" placeholder="Enter 6-digit OTP" />
+        <span class="lbl">New Password</span>
+        <input type="password" id="fpNewPass" placeholder="Set New Password" />
+        <div class="auth-msg" id="fpMsg"></div>
+        <button type="button" class="btn b-add" id="doResetPassBtn" style="width:100%;text-align:center;margin-top:6px;padding:11px;">Update Password &amp; Sign In</button>
       </div>
     </div>
   </div>
 
   <!-- 2. DASHBOARD & CHAT APP -->
-  <div class="app-shell">
-    <input type="checkbox" id="menuToggle" class="ctrl" />
-    <input type="radio" name="tab" id="tabNone" class="ctrl" checked />
-    <input type="radio" name="tab" id="tabAdd" class="ctrl" />
-    <input type="radio" name="tab" id="tabWd" class="ctrl" />
-    <input type="radio" name="tab" id="tabHist" class="ctrl" />
-    <input type="radio" name="tab" id="tabRef" class="ctrl" />
-    <input type="radio" name="tab" id="tabSec" class="ctrl" />
-    <input type="checkbox" id="h1" class="ctrl" />
-    <input type="checkbox" id="h2" class="ctrl" />
-    <input type="checkbox" id="h3" class="ctrl" />
-    <input type="checkbox" id="hAll" class="ctrl" />
-    <input type="checkbox" id="chatOpen" class="ctrl" />
-
+  <div class="app-shell" id="appShell">
     <header>
-      <label for="menuToggle" class="ham" aria-label="Menu"><span></span><span></span><span></span></label>
-      <div class="logo">VP</div>
-      <div>
-        <div class="btitle">VP365<span>margin</span></div>
-        <div class="bsub">Aarav Sharma | ID: VP-1001</div>
-      </div>
-    </header>
-
-    <div class="wrap">
-      <div class="card">
-        <div class="hd">
-          <div>
-            <div class="title">Aarav Sharma (VP-1001)</div>
-            <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC Bank **** 7841</span></div>
-          </div>
-          <div class="row">
-            <label for="tabAdd" class="btn b-add">Add Fund</label>
-            <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
-            <label for="tabHist" class="btn b-hist">Payment History</label>
-            <label for="tabRef" class="btn b-hist">Refer &amp; Earn (6%)</label>
-          </div>
-        </div>
-
-        <div class="mbox">
-          <div>
-            <span class="lbl lbl-first">Investment Amount</span>
-            <div class="val v1-real">Rs. 2,50,000.00</div>
-            <div class="val mask-val v1-mask">Rs. ******</div>
-          </div>
-          <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
-        </div>
-
-        <div class="mbox">
-          <div>
-            <span class="lbl lbl-first">Interest Amount</span>
-            <div class="val ok v2-real">Rs. 14,250.00</div>
-            <div class="val ok mask-val v2-mask">Rs. ******</div>
-          </div>
-          <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
-        </div>
-
-        <div class="mbox">
-          <div>
-            <span class="lbl lbl-first">Instant Bonus</span>
-            <div class="val peri v3-real">Rs. 7,500.00</div>
-            <div class="val peri mask-val v3-mask">Rs. ******</div>
-          </div>
-          <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
-        </div>
-
-        <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
-
-        <div class="chat-launch-wrap">
-          <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat">
-            <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-          </label>
-        </div>
-      </div>
-    </div>
-
-    <!-- Side Drawer -->
-    <div class="drawer-bg">
-      <aside class="drawer">
-        <div class="hd"><span class="title">VP365 margin</span><label for="menuToggle" class="btn">X</label></div>
-        <label for="tabNone" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Dashboard</label>
-        <label for="tabHist" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Payment History</label>
-        <label for="tabRef" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Refer &amp; Earn (6%)</label>
-        <label for="tabSec" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Security &amp; Bank</label>
-        <label for="hAll" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Hide / Show All</label>
-        <label for="authLoggedIn" class="btn b-wd" style="margin-top:8px;" onclick="document.getElementById('menuToggle').checked=false;">Logout</label>
-      </aside>
-    </div>
-
-    <!-- Modal Container -->
-    <div class="modal-bg">
-      <div class="modal-box">
-
-        <div class="mpanel p-add">
-          <div class="hd"><span class="title">Add Fund (Razorpay)</span><label for="tabNone" class="btn">X</label></div>
-          <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="10000" />
-          <span class="lbl">Payment Method</span>
-          <select><option>UPI (GPay / PhonePe / Paytm)</option><option>Debit / Credit Card</option><option>NetBanking</option></select>
-          <div class="sub">Secured via <strong>Razorpay</strong> encrypted checkout.</div>
-          <label for="tabNone" class="btn b-add" style="width:100%;text-align:center;margin-top:10px;">Pay with Razorpay</label>
-        </div>
-
-        <div class="mpanel p-wd">
-          <div class="hd"><span class="title">Withdraw Fund</span><label for="tabNone" class="btn">X</label></div>
-          <span class="lbl lbl-first">Amount (Rs.)</span><input type="number" value="5000" />
-          <span class="lbl">OTP Verification</span><input type="password" value="123456" maxlength="6" />
-          <label for="tabNone" class="btn b-wd" style="width:100%;text-align:center;margin-top:10px;">Submit Withdrawal</label>
-        </div>
-
-        <div class="mpanel p-hist">
-          <div class="hd"><span class="title">Payment History</span><label for="tabNone" class="btn">X</label></div>
-          <table><thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
-          <tbody><tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td>APPROVED</td></tr><tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td>PENDING</td></tr></tbody></table>
-        </div>
-
-        <div class="mpanel p-ref">
-          <div class="hd"><span class="title">Refer &amp; Earn (6%)</span><label for="tabNone" class="btn">X
+      <button type="button" class="ham" id="openMenuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="bull-badge-sm">
+        <img src="92847.jpg" alt="VP Bull" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+        <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="#c99b3b" stroke-width="9"/>
+          <text x="24" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#b88628">V</text>
+          <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#b88628">P</text>
+          <path d="M68 52 C60 40 62 30 68 26 C67 36 72 44 82 48 L118 48 C128 44 133 36 132 26 C138 30 140 40 132 52 L124 62 L130 82 L122 112 L116 142 L106 142 L108 114 L92 114 L94 142 L84 142 L78 112 L70 82 L76 62 Z" fill="#c99b3b"/>
+        </svg>
+      
