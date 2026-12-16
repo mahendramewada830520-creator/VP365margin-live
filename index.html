@@ -1,1 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Login</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; overflow-x: clip; touch-action: manipulation; }
 
+    body {
+      min-height: 100vh;
+      color: #111827;
+      background: #e6ecf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+    }
+
+    .brand-center { text-align: center; margin-bottom: 16px; }
+
+    .bull-lg {
+      width: 98px;
+      height: 98px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: #f6f1e4;
+      border: 2.5px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .bull-lg img, .bull-lg svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+    .lux-brand { font-size: 22px; font-weight: 900; color: #111827; }
+    .lux-brand span {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #8a641c;
+      font-weight: 800;
+      margin-left: 4px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      background: #e5eaf4;
+      padding: 4px;
+      border-radius: 13px;
+    }
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: #374151;
+    }
+    .tab-btn.active { background: #141926; color: #f7df9c; }
+
+    .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 9px;
+      letter-spacing: 0.3px;
+    }
+    .lbl-first { margin-top: 0; }
+
+    input {
+      width: 100%;
+      margin-top: 5px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #111827;
+      font-size: 15px;
+    }
+
+    .otp-row { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+    .otp-row input { margin-top: 0; flex: 1; }
+    .otp-btn {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid #d4af37;
+      background: #141926;
+      color: #f7df9c;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .otp-hint { font-size: 11.5px; color: #047857; font-weight: 700; margin-top: 5px; min-height: 15px; }
+    .err-msg { font-size: 12px; color: #b91c1c; font-weight: 700; margin-top: 8px; min-height: 16px; }
+
+    .link-row { display: flex; justify-content: flex-end; margin-top: 7px; }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #7c5814;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid #d4af37;
+      background: #141926;
+      color: #f7df9c;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="brand-center">
+      <div class="bull-lg">
+        <img src="92850.png" alt="VP Bull" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+        <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="90" fill="#ffffff" stroke="#d4af37" stroke-width="6"/>
+          <circle cx="100" cy="100" r="82" fill="none" stroke="#183a2a" stroke-width="2.5"/>
+          <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
+          <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">P</text>
+          <path d="M68 50 C59 38 61 28 68 24 C67 34 72 42 82 46 L118 46 C128 42 133 34 132 24 C139 28 141 38 132 50 L124 62 L130 82 L122 112 L116 142 L106 142 L108 114 L92 114 L94 142 L84 142 L78 112 L70 82 L76 62 Z" fill="#d4af37" stroke="#6e4b10" stroke-width="1.5"/>
+          <circle cx="88" cy="68" r="2.6" fill="#fff7cc"/>
+          <circle cx="112" cy="68" r="2.6" fill="#fff7cc"/>
+          <path d="M40 146 Q100 176 160 146 L152 166 Q100 192 48 166 Z" fill="#183a2a" stroke="#d4af37" stroke-width="2.5"/>
+          <text x="100" y="169" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="14" fill="#f7e29c">Value &amp; Profit</text>
+        </svg>
+      </div>
+      <div class="lux-brand">VP365<span>margin</span></div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="tab-btn active" id="btnTabIn" onclick="switchPanel('in')">Sign In</button>
+      <button type="button" class="tab-btn" id="btnTabUp" onclick="switchPanel('up')">Sign Up</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div class="panel active" id="panelIn">
+      <span class="lbl lbl-first">Mobile Number / User ID</span>
+      <input type="text" id="inUser" value="9876543210" placeholder="Enter Mobile Number or VP-1001" />
+      <span class="lbl">Password</span>
+      <input type="password" id="inPass" value="123456" placeholder="Enter Password" />
+      <div class="link-row">
+        <button type="button" class="link-btn" onclick="switchPanel('fp')">Forgot Password?</button>
+      </div>
+      <div class="err-msg" id="errIn"></div>
+      <button type="button" class="submit-btn" onclick="handleSignIn()">Sign In to Dashboard</button>
+    </div>
+
+    <!-- SIGN UP WITH MOBILE OTP -->
+    <div class="panel" id="panelUp">
+      <span class="lbl lbl-first">Full Name</span>
+      <input type="text" id="upName" placeholder="Enter Full Name" />
+      <span class="lbl">Mobile Number</span>
+      <div class="otp-row">
+        <input type="tel" id="upMobile" maxlength="10" placeholder="10-digit Mobile Number" />
+        <button type="button" class="otp-btn" onclick="sendOtp('up')">Send OTP</button>
+      </div>
+      <div class="otp-hint" id="hintUp"></div>
+      <span class="lbl">Enter Mobile OTP</span>
+      <input type="number" id="upOtp" placeholder="Enter 6-digit OTP" />
+      <span class="lbl">Referral Code (Optional)</span>
+      <input type="text" id="upRef" placeholder="e.g. VP1001" />
+      <span class="lbl">Create Password</span>
+      <input type="password" id="upPass" placeholder="Create Password" />
+      <div class="err-msg" id="errUp"></div>
+      <button type="button" class="submit-btn" onclick="handleSignUp()">Verify OTP &amp; Sign Up</button>
+    </div>
+
+    <!-- FORGOT PASSWORD WITH MOBILE OTP -->
+    <div class="panel" id="panelFp">
+      <div class="link-row" style="justify-content:space-between;margin-top:0;margin-bottom:6px;">
+        <strong style="font-size:13px;">Reset Password via OTP</strong>
+        <button type="button" class="link-btn" onclick="switchPanel('in')">Back to Sign In</button>
+      </div>
+      <span class="lbl lbl-first">Registered Mobile Number</span>
+      <div class="otp-row">
+        <input type="tel" id="fpMobile" maxlength="10" placeholder="Enter 10-digit Mobile" />
+        <button type="button" class="otp-btn" onclick="sendOtp('fp')">Send OTP</button>
+      </div>
+      <div class="otp-hint" id="hintFp"></div>
+      <span class="lbl">Enter Mobile OTP</span>
+      <input type="number" id="fpOtp" placeholder="Enter 6-digit OTP" />
+      <span class="lbl">New Password</span>
+      <input type="password" id="fpPass" placeholder="Set New Password" />
+      <div class="err-msg" id="errFp"></div>
+      <button type="button" class="submit-btn" onclick="handleReset()">Update Password &amp; Sign In</button>
+    </div>
+  </div>
+
+  <script>
+    var otpStore = { up: "", fp: "" };
+
+    function switchPanel(mode) {
+      document.getElementById("panelIn").className = mode === "in" ? "panel active" : "panel";
+      document.getElementById("panelUp").className = mode === "up" ? "panel active" : "panel";
+      document.getElementById("panelFp").className = mode === "fp" ? "panel active" : "panel";
+      document.getElementById("btnTabIn").className = mode === "in" ? "tab-btn active" : "tab-btn";
+      document.getElementById("btnTabUp").className = mode === "up" ? "tab-btn active" : "tab-btn";
+      document.getElementById("errIn").textContent = "";
+      document.getElementById("errUp").textContent = "";
+      document.getElementById("errFp").textContent = "";
+    }
+
+    function sendOtp(type) {
+      var mobEl = document.getElementById(type === "up" ? "upMobile" : "fpMobile");
+      var hintEl = document.getElementById(type === "up" ? "hintUp" : "hintFp");
+      var errEl = document.getElementById(type === "up" ? "errUp" : "errFp");
+      var mob = (mobEl.value || "").trim();
+      if (mob.length < 10) {
+        errEl.textContent = "Please enter valid 10-digit mobile number.";
+        return;
+      }
+      errEl.textContent = "";
+      var code = String(Math.floor(100000 + Math.random() * 900000));
+      otpStore[type] = code;
+      hintEl.textContent = "OTP sent to +91 " + mob + " (Demo OTP: " + code + ")";
+    }
+
+    function goDashboard(name, id) {
+      try {
+        localStorage.setItem("vp_user_name", name || "Aarav Sharma");
+        localStorage.setItem("vp_user_id", id || "VP-1001");
+      } catch (e) {}
+      window.location.href = "dashboard.html";
+    }
+
+    function handleSignIn() {
+      var u = (document.getElementById("inUser").value || "").trim();
+      var p = (document.getElementById("inPass").value || "").trim();
+      if (!u || !p) {
+        document.getElementById("errIn").textContent = "Please enter Mobile Number / User ID and Password.";
+        return;
+      }
+      var id = u.toUpperCase().indexOf("VP-") === 0 ? u.toUpperCase() : "VP-1001";
+      goDashboard("Aarav Sharma", id);
+    }
+
+    function handleSignUp() {
+      var name = (document.getElementById("upName").value || "").trim();
+      var mob = (document.getElementById("upMobile").value || "").trim();
+      var otp = (document.getElementById("upOtp").value || "").trim();
+      var pass = (document.getElementById("upPass").value || "").trim();
+      var errEl = document.getElementById("errUp");
+      if (!name || mob.length < 10 || !pass) {
+        errEl.textContent = "Please enter Name, 10-digit Mobile, and Password.";
+        return;
+      }
+      if (!otpStore.up || otp !== otpStore.up) {
+        errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
+        return;
+      }
+      var newId = "VP-" + Math.floor(1005 + Math.random() * 8990);
+      goDashboard(name, newId);
+    }
+
+    function handleReset() {
+      var mob = (document.getElementById("fpMobile").value || "").trim();
+      var otp = (document.getElementById("fpOtp").value || "").trim();
+      var pass = (document.getElementById("fpPass").value || "").trim();
+      var errEl = document.getElementById("errFp");
+      if (mob.length < 10 || !pass) {
+        errEl.textContent = "Please enter Mobile Number and New Password.";
+        return;
+      }
+      if (!otpStore.fp || otp !== otpStore.fp) {
+        errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
+        return;
+      }
+      goDashboard("Aarav Sharma", "VP-1001");
+    }
+  </script>
+</body>
+  </html>
