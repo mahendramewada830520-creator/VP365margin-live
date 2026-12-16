@@ -48,7 +48,7 @@
       display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px;
       padding: 9px 13px; border-radius: 12px;
       border: 1px solid #cbd5e1; background: #ffffff; color: #111827; text-decoration: none;
-      user-select: none;
+      user-select: none; white-space: nowrap;
     }
     .b-add { background: #141926; color: #f7df9c; border-color: #d4af37; }
     .b-wd { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
@@ -150,10 +150,25 @@
     .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
     .lang-btn-alt { background: #ffffff; color: #111827; }
     .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.45); }
-    .fs-foot { background: #f2f5fc; border-top: 1px solid #ffffff; padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .fs-in { flex: 1; min-width: 0; margin-top: 0; padding: 9px 11px; border-radius: 12px; background: #ffffff; color: #111827; border: 1px solid #cbd5e1; font-size: 16px; }
-    .fs-att { background: #ffffff; color: #111827; border: 1px solid #cbd5e1; padding: 8px 11px; font-size: 13px; font-weight: 800; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
-    .fs-snd { background: #121622; color: #f7df9c; border: 1px solid #e5c168; padding: 9px 15px; font-size: 13px; font-weight: 800; border-radius: 11px; cursor: pointer; flex-shrink: 0; }
+
+    .fs-foot {
+      background: #f2f5fc; border-top: 1px solid #ffffff;
+      padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; width: 100%;
+    }
+    .fs-in {
+      flex: 1 1 auto; min-width: 60px; margin-top: 0; padding: 9px 11px; border-radius: 12px;
+      background: #ffffff; color: #111827; border: 1px solid #cbd5e1; font-size: 16px;
+    }
+    .fs-att {
+      background: #ffffff; color: #111827; border: 1px solid #cbd5e1;
+      padding: 9px 12px; font-size: 13px; font-weight: 800; border-radius: 11px;
+      cursor: pointer; flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center;
+    }
+    .fs-snd {
+      background: #121622; color: #f7df9c; border: 1px solid #e5c168;
+      padding: 9px 15px; font-size: 13px; font-weight: 800; border-radius: 11px;
+      cursor: pointer; flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -247,7 +262,7 @@
       <label for="tabRef" class="btn drawer-item">Refer &amp; Earn (6%)</label>
       <label for="tabSec" class="btn drawer-item">Security &amp; Bank</label>
       <label for="hAll" class="btn drawer-item">Hide / Show All</label>
-      <a href="login.html" class="btn b-wd" style="margin-top:8px;text-align:center;">Logout</a>
+      <a href="index.html" class="btn b-wd" style="margin-top:8px;text-align:center;">Logout</a>
     </aside>
   </div>
 
@@ -335,7 +350,7 @@
     <input type="file" id="cFile" accept="image/*" style="display:none;" />
 
     <div class="fs-foot">
-      <button type="button" class="fs-att" id="btnPhoto">Photo</button>
+      <label for="cFile" class="fs-att" id="btnPhoto">Photo</label>
       <input type="text" id="cTxt" class="fs-in" placeholder="Ask me anything" />
       <button type="button" class="fs-snd" id="btnSend">Send</button>
     </div>
@@ -346,9 +361,4 @@
       var firstName = "Aarav";
       try {
         var n = localStorage.getItem("vp_user_name") || "Aarav Sharma";
-        var id = localStorage.getItem("vp_user_id") || "VP-1001";
-        firstName = n.split(" ")[0];
-        var hdrSub = document.getElementById("hdrSub");
-        var cardTitle = document.getElementById("cardTitle");
-        var refInp = document.getElementById("refLinkInput");
-        var
+        var id = 
