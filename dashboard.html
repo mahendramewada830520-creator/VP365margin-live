@@ -24,11 +24,11 @@
     .ham span { width: 16px; height: 2px; background: #111827; display: block; }
 
     .bull-sm {
-      width: 40px; height: 40px; border-radius: 50%;
+      width: 42px; height: 42px; border-radius: 50%;
       background: #f6f1e4; border: 1.5px solid #d4af37;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; flex-shrink: 0;
     }
-    .bull-sm img, .bull-sm svg { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .bull-sm img, .bull-sm svg { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
 
     .btitle { font-size: 15px; font-weight: 900; color: #111827; }
     .btitle span { font-size: 9.5px; letter-spacing: 1.4px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
@@ -188,7 +188,7 @@
   <header>
     <label for="menuToggle" class="ham" aria-label="Menu"><span></span><span></span><span></span></label>
     <div class="bull-sm">
-      <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/92235" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+      <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93074" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
       <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
         <circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#d4af37" stroke-width="8"/>
         <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
@@ -325,7 +325,7 @@
     <div class="fs-top">
       <div style="display:flex;align-items:center;">
         <div class="bull-sm" style="margin-right:8px;">
-          <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/92235" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93074" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
           <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
             <circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#d4af37" stroke-width="8"/>
             <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
@@ -360,5 +360,4 @@
     (function () {
       var firstName = "Aarav";
       try {
-        var n = localStorage.getItem("vp_user_name") || "Aarav Sharma";
-      
+        var n = localStorage.getItem("vp_user_name") ||
