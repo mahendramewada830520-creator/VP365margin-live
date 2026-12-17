@@ -20,16 +20,16 @@
 
     header {
       position: sticky; top: 0; z-index: 25;
-      background: rgba(242, 245, 252, 0.65);
+      background: rgba(242, 245, 252, 0.72);
       backdrop-filter: blur(20px) saturate(145%);
       -webkit-backdrop-filter: blur(20px) saturate(145%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
       padding: 9px 12px; display: flex; align-items: center; gap: 9px;
     }
     .ham {
       width: 38px; height: 38px; border-radius: 11px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       cursor: pointer; flex-shrink: 0;
     }
@@ -37,7 +37,7 @@
 
     .bull-sm {
       width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(246, 241, 228, 0.78); border: 1.5px solid #d4af37;
+      background: rgba(246, 241, 228, 0.82); border: 1.5px solid #d4af37;
       display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; flex-shrink: 0;
     }
     .bull-sm img, .bull-sm svg { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
@@ -49,10 +49,10 @@
     .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
     .card {
       position: relative;
-      background: rgba(255, 255, 255, 0.56);
+      background: rgba(255, 255, 255, 0.60);
       backdrop-filter: blur(22px) saturate(145%);
       -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1.5px solid rgba(255, 255, 255, 0.82);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
       border-radius: 22px; padding: 15px;
       box-shadow: 0 14px 34px rgba(17, 24, 39, 0.09);
     }
@@ -64,25 +64,21 @@
     .btn {
       display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px;
       padding: 8px 12px; border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.78);
       color: #111827; text-decoration: none;
       user-select: none; white-space: nowrap;
     }
-    .b-add { background: rgba(20, 25, 38, 0.94); color: #f7df9c; border-color: rgba(212, 175, 55, 0.85); }
-    .b-wd { background: rgba(235, 208, 214, 0.82); color: #6b1d2f; border-color: rgba(217, 174, 184, 0.92); }
-    .b-hist { background: rgba(255, 255, 255, 0.72); color: #111827; }
-    .b-wa { background: rgba(21, 128, 61, 0.94); color: #fff; border-color: rgba(21, 128, 61, 0.94); }
-    .b-tg { background: rgba(3, 105, 161, 0.94); color: #fff; border-color: rgba(3, 105, 161, 0.94); }
-    .b-ig { background: rgba(157, 23, 77, 0.94); color: #fff; border-color: rgba(157, 23, 77, 0.94); }
+    .b-add { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .b-wd { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
+    .b-hist { background: rgba(255, 255, 255, 0.78); color: #111827; }
+    .b-wa { background: #15803d; color: #fff; border-color: #15803d; }
+    .b-tg { background: #0369a1; color: #fff; border-color: #0369a1; }
+    .b-ig { background: #9d174d; color: #fff; border-color: #9d174d; }
 
     .mbox {
-      background: rgba(255, 255, 255, 0.52);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.84);
       border-radius: 16px; padding: 12px 14px; margin-top: 9px; height: 74px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
@@ -121,18 +117,14 @@
     .st {
       flex: 1; min-width: 0;
       padding: 10px 12px; border-radius: 13px;
-      background: rgba(255, 255, 255, 0.52);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.84);
       font-size: 12px; font-weight: 700; color: #111827;
     }
 
     .chat-bubble-btn {
       width: 46px; height: 46px; border-radius: 15px;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.82);
       border: 1.5px solid #d4af37;
       display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; flex-shrink: 0;
@@ -152,53 +144,64 @@
 
     input, select {
       width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.88);
       color: #111827; font-size: 15px; outline: none;
     }
 
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(203, 213, 225, 0.65); }
+    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(203, 213, 225, 0.75); }
     .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
     .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
 
-    .drawer-bg { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.38); backdrop-filter: blur(4px); z-index: 45; display: none; }
-    .drawer-bg.open { display: block; }
+    /* Pure CSS Side Drawer */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.42); z-index: 45; display: none; }
+    #menuToggle:checked ~ .drawer-bg { display: block; }
     .drawer {
       width: 260px; max-width: 84vw; height: 100%;
-      background: rgba(242, 245, 252, 0.82);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border-right: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(242, 245, 252, 0.90);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-right: 1px solid rgba(255, 255, 255, 0.9);
       padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     }
 
-    .modal-bg { position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.42); backdrop-filter: blur(6px); display: none; padding: 24px 12px; overflow-y: auto; }
-    .modal-bg.open { display: block; }
+    /* Pure CSS Modals */
+    .modal-bg { position: fixed; inset: 0; z-index: 55; background: rgba(17, 24, 39, 0.45); display: none; padding: 20px 12px 28px; overflow-y: auto; }
+    #tabAdd:checked ~ .modal-bg,
+    #tabWd:checked ~ .modal-bg,
+    #tabHist:checked ~ .modal-bg,
+    #tabRef:checked ~ .modal-bg,
+    #tabSec:checked ~ .modal-bg { display: block; }
 
     .modal-box {
       max-width: 540px; margin: 0 auto;
-      background: rgba(242, 245, 252, 0.86);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1.5px solid rgba(255, 255, 255, 0.88);
+      background: rgba(242, 245, 252, 0.90);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
       border-radius: 22px; padding: 15px;
-      box-shadow: 0 14px 34px rgba(17, 24, 39, 0.14);
+      box-shadow: 0 14px 34px rgba(17, 24, 39, 0.16);
     }
     .mpanel { display: none; }
-    .mpanel.open { display: block; }
+    #tabAdd:checked ~ .modal-bg .p-add,
+    #tabWd:checked ~ .modal-bg .p-wd,
+    #tabHist:checked ~ .modal-bg .p-hist,
+    #tabRef:checked ~ .modal-bg .p-ref,
+    #tabSec:checked ~ .modal-bg .p-sec { display: block; }
 
+    /* Add Funds styles */
     .af-amt-wrap { position: relative; margin-top: 5px; }
     .af-rupee {
       position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
       font-size: 16px; font-weight: 800; color: #4b5563; pointer-events: none;
     }
-    .af-amt-inp { margin-top: 0; padding-left: 28px; font-size: 18px; font-weight: 800; background: rgba(255, 255, 255, 0.88); }
+    .af-amt-inp { margin-top: 0; padding-left: 28px; font-size: 18px; font-weight: 800; background: #ffffff; }
     .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .q-btn {
       padding: 8px 4px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       font-size: 12px; font-weight: 800; color: #111827; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
@@ -209,24 +212,28 @@
     }
     .bank-strip {
       margin-top: 10px; padding: 9px 11px; border-radius: 11px;
-      background: rgba(226, 236, 250, 0.82); border: 1px solid rgba(147, 197, 253, 0.6);
+      background: rgba(219, 234, 254, 0.88); border: 1px solid #93c5fd;
       font-size: 11.5px; font-weight: 700; color: #1e3a8a;
     }
     .bank-note { font-size: 11px; color: #dc2626; font-weight: 700; margin-top: 4px; }
 
+    /* Payment Method CSS accordions */
     .pm-list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
     .pm-item {
       width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.92);
+      background: #ffffff; border: 1px solid #cbd5e1;
       display: flex; align-items: center; justify-content: space-between;
       font-size: 13px; font-weight: 800; color: #111827; cursor: pointer;
     }
-    .pm-item.active { border-color: #2563eb; background: rgba(239, 246, 255, 0.95); }
     .pm-box {
-      display: none; margin-top: 8px; padding: 11px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.76); border: 1px solid rgba(203, 213, 225, 0.75);
+      display: none; margin-top: 6px; padding: 11px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.86); border: 1px solid #cbd5e1;
     }
-    .pm-box.show { display: block; }
+    #pmApp:checked ~ .pm-list .box-app { display: block; }
+    #pmUpi:checked ~ .pm-list .box-upi { display: block; }
+    #pmNb:checked ~ .pm-list .box-nb { display: block; }
+    #pmTrf:checked ~ .pm-list .box-trf { display: block; }
+
     .upi-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .upi-app-btn {
       padding: 8px 6px; border-radius: 10px; border: 1px solid #cbd5e1;
@@ -237,7 +244,7 @@
       border: none; background: #1d4ed8; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .bene-row {
-      padding: 8px 0; border-bottom: 1px solid rgba(203, 213, 225, 0.65);
+      padding: 8px 0; border-bottom: 1px solid #e2e8f0;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .bene-row:last-child { border-bottom: none; }
@@ -248,6 +255,7 @@
       background: #ffffff; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
 
+    /* Pure CSS Fullscreen Chat */
     .fs-chat {
       position: fixed; inset: 0; z-index: 95; display: none; flex-direction: column;
       background:
@@ -256,67 +264,71 @@
         radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
-    .fs-chat.open { display: flex; }
+    #chatOpen:checked ~ .fs-chat { display: flex; }
     .fs-top {
-      background: rgba(242, 245, 252, 0.72);
-      backdrop-filter: blur(20px) saturate(145%);
-      -webkit-backdrop-filter: blur(20px) saturate(145%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(242, 245, 252, 0.80);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.9);
       padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
     }
     .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
     .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .m-admin {
       align-self: flex-start; max-width: 85%; padding: 11px 13px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       color: #111827; font-size: 13px; line-height: 1.45; word-break: break-word;
     }
     .m-user {
       align-self: flex-end; max-width: 85%; padding: 10px 13px; border-radius: 14px;
-      background: rgba(18, 22, 34, 0.94); border: 1px solid rgba(229, 193, 104, 0.85);
+      background: #121622; border: 1px solid #e5c168;
       color: #ffffff; font-size: 13px; font-weight: 600; line-height: 1.45; word-break: break-word;
     }
     .lang-row { display: flex; gap: 8px; margin-top: 8px; }
     .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
-    .lang-btn-alt { background: rgba(255, 255, 255, 0.88); color: #111827; }
+    .lang-btn-alt { background: #ffffff; color: #111827; }
     .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.45); }
 
     .fs-foot {
-      background: rgba(242, 245, 252, 0.76);
-      backdrop-filter: blur(20px) saturate(145%);
-      -webkit-backdrop-filter: blur(20px) saturate(145%);
-      border-top: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(242, 245, 252, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
       padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; width: 100%;
     }
     .fs-in {
       flex: 1 1 auto; min-width: 60px; margin-top: 0; padding: 9px 11px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.78); color: #111827;
-      border: 1px solid rgba(255, 255, 255, 0.9); font-size: 16px;
+      background: #ffffff; color: #111827; border: 1px solid #cbd5e1; font-size: 16px;
     }
     .fs-att {
-      background: rgba(255, 255, 255, 0.78); color: #111827;
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: #ffffff; color: #111827; border: 1px solid #cbd5e1;
       padding: 9px 12px; font-size: 13px; font-weight: 800; border-radius: 11px;
       cursor: pointer; flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center;
     }
     .fs-snd {
-      background: rgba(18, 22, 34, 0.95); color: #f7df9c; border: 1px solid rgba(229, 193, 104, 0.85);
+      background: #121622; color: #f7df9c; border: 1px solid #e5c168;
       padding: 9px 15px; font-size: 13px; font-weight: 800; border-radius: 11px;
       cursor: pointer; flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center;
     }
   </style>
 </head>
 <body>
+  <input type="checkbox" id="menuToggle" class="ctrl" />
+  <input type="radio" name="tab" id="tabNone" class="ctrl" checked />
+  <input type="radio" name="tab" id="tabAdd" class="ctrl" />
+  <input type="radio" name="tab" id="tabWd" class="ctrl" />
+  <input type="radio" name="tab" id="tabHist" class="ctrl" />
+  <input type="radio" name="tab" id="tabRef" class="ctrl" />
+  <input type="radio" name="tab" id="tabSec" class="ctrl" />
   <input type="checkbox" id="h1" class="ctrl" />
   <input type="checkbox" id="h2" class="ctrl" />
   <input type="checkbox" id="h3" class="ctrl" />
   <input type="checkbox" id="hAll" class="ctrl" />
+  <input type="checkbox" id="chatOpen" class="ctrl" />
 
   <header>
-    <button type="button" id="openMenuBtn" class="ham" aria-label="Menu"><span></span><span></span><span></span></button>
+    <label for="menuToggle" class="ham" aria-label="Menu"><span></span><span></span><span></span></label>
     <div class="bull-sm">
       <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
       <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
@@ -338,10 +350,10 @@
           <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
           <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span id="dashBankLbl">HDFC BANK **** 7841</span></div>
           <div class="row">
-            <button type="button" class="btn b-add" data-open-tab="add">Add Fund</button>
-            <button type="button" class="btn b-wd" data-open-tab="wd">Withdrawal Fund</button>
-            <button type="button" class="btn b-hist" data-open-tab="hist">Payment History</button>
-            <button type="button" class="btn b-hist" data-open-tab="ref">Refer &amp; Earn (6%)</button>
+            <label for="tabAdd" class="btn b-add">Add Fund</label>
+            <label for="tabWd" class="btn b-wd">Withdrawal Fund</label>
+            <label for="tabHist" class="btn b-hist">Payment History</label>
+            <label for="tabRef" class="btn b-hist">Refer &amp; Earn (6%)</label>
           </div>
         </div>
       </div>
@@ -375,18 +387,18 @@
 
       <div class="bottom-bar">
         <div class="st" style="margin-top:0;">Status: VP365 Margin session active | Razorpay Protected</div>
-        <button type="button" id="openChatBtn" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
+        <label for="chatOpen" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
           <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-        </button>
+        </label>
       </div>
     </div>
   </div>
 
-  <!-- Side Drawer -->
-  <div class="drawer-bg" id="drawerBg">
+  <!-- Pure CSS Side Drawer -->
+  <div class="drawer-bg">
     <aside class="drawer">
-      <div class="hd"><span class="title">VP365 margin</span><button type="button" class="btn" id="closeMenuBtn">X</button></div>
-      <button type="button" class="btn drawer-item" id="drawerDashBtn">Dashboard</button>
-      <button type="button" class="btn drawer-item" data-open-tab="hist">Payment History</button>
-      <button type="button" class="btn drawer-item" data-open-tab="ref">Refer &amp; Earn (6%)</button>
-      <button type="button" class="btn drawer-item" data-open-tab="sec">Se
+      <div class="hd"><span class="title">VP365 margin</span><label for="menuToggle" class="btn">X</label></div>
+      <label for="tabNone" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Dashboard</label>
+      <label for="tabHist" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Payment History</label>
+      <label for="tabRef" class="btn" onclick="document.getElementById('menuToggle').checked=false;">Refer &amp; Earn (6%)</label>
+      <label for="tabSec" class="btn" onclick="document.getElementById('
