@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Support Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      height: 100dvh; display: flex; flex-direction: column; color: #111827;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    .top {
+      background: rgba(242,245,252,0.8); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.9); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; margin-right: 8px; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .on { font-size: 11px; color: #047857; font-weight: 700; }
+    .chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .m-admin { align-self: flex-start; max-width: 85%; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.82); border: 1px solid #fff; font-size: 13px; line-height: 1.45; }
+    .m-user { align-self: flex-end; max-width: 85%; padding: 10px 13px; border-radius: 14px; background: #121622; border: 1px solid #e5c168; color: #fff; font-size: 13px; font-weight: 600; }
+    .lang-row { display: flex; gap: 8px; margin-top: 8px; }
+    .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
+    .lang-btn-alt { background: #fff; color: #111827; }
+    .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; }
+    .foot {
+      background: rgba(242,245,252,0.85); backdrop-filter: blur(20px);
+      border-top: 1px solid #fff; padding: 9px 10px; display: flex; gap: 6px; align-items: center;
+    }
+    .in { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 16px; }
+    .att { padding: 9px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .snd { padding: 9px 15px; border-radius: 11px; border: 1px solid #e5c168; background: #121622; color: #f7df9c; font-size: 13px; font-weight: 800; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div style="display:flex;align-items:center;">
+      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+      <div>
+        <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
+        <div class="on">Online</div>
+      </div>
+    </div>
+    <a href="dashboard.html" class="back-btn">X</a>
+  </div>
+
+  <div class="chat-body" id="cBox">
+    <div class="m-admin">
+      <strong>vp365margin support team</strong><br />
+      Hello Aarav! A very warm welcome to you. How may I help you today?
+    </div>
+  </div>
+
+  <input type="file" id="cFile" accept="image/*" style="display:none;" onchange="sendPhoto(this)" />
+  <div class="foot">
+    <label for="cFile" class="att">Photo</label>
+    <input type="text" id="cTxt" class="in" placeholder="Ask me anything" onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}" />
+    <button type="button" class="snd" onclick="sendMsg()">Send</button>
+  </div>
+
+  <script>
+    var stg = "first", lng = "English";
+    function scrollB() { var b = document.getElementById("cBox"); b.scrollTop = b.scrollHeight; }
+    function addA(t) {
+      var b = document.getElementById("cBox"), d = document.createElement("div");
+      d.className = "m-admin"; d.innerHTML = "<strong>vp365margin support team</strong><br />" + t;
+      b.appendChild(d); scrollB(); return d;
+    }
+    function addU(t, img) {
+      var b = document.getElementById("cBox"), d = document.createElement("div");
+      d.className = "m-user"; d.textContent = t; if (img) d.appendChild(img);
+      b.appendChild(d); scrollB();
+    }
+    function setLang(l) {
+      if (stg !== "lang") return;
+      lng = l; stg = "done"; addU(l);
+      addA(l === "Hindi" ? "Dhanyavaad! Main aapke concern ke related Supervisor Team ko transfer kar rahi hoon." : "Thank you! I am transferring you to our Supervisor Team.");
+    }
+    function sendMsg() {
+      var inp = document.getElementById("cTxt"), v = inp.value.trim();
+      if (!v) return; addU(v); inp.value = "";
+      if (stg === "first") {
+        stg = "lang";
+        var d = addA("Please select your preferred language (Hindi or English):");
+        var r = document.createElement("div"); r.className = "lang-row";
+        r.innerHTML = '<button type="button" class="lang-btn" onclick="setLang(\'Hindi\')">Hindi</button><button type="button" class="lang-btn lang-btn-alt" onclick="setLang(\'English\')">English</button>';
+        d.appendChild(r); scrollB(); return;
+      }
+      addA(lng === "Hindi" ? "Aapka message Supervisor Team ko bhej diya gaya hai." : "Your message has been shared with our Supervisor Team.");
+    }
+    function sendPhoto(inp) {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function (ev) {
+        var img = document.createElement("img"); img.className = "m-img"; img.src = ev.target.result;
+        addU("Photo: " + f.name, img);
+        addA('Photo "' + f.name + '" Supervisor Team ko bhej di gayi hai.');
+      };
+      r.readAsDataURL(f); inp.value = "";
+    }
+  </script>
+</body>
+</html>
