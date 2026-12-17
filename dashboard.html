@@ -7,7 +7,6 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; min-height: 100dvh; overflow-x: clip; touch-action: manipulation; color: #111827; padding-bottom: 24px; }
-
     body {
       background:
         radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
@@ -15,300 +14,95 @@
         radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
-
     .ctrl { display: none; }
-
     header {
       position: sticky; top: 0; z-index: 25;
-      background: rgba(242, 245, 252, 0.78);
-      backdrop-filter: blur(20px) saturate(145%);
-      -webkit-backdrop-filter: blur(20px) saturate(145%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
-      padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+      background: rgba(242, 245, 252, 0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
     }
     .ham {
-      width: 38px; height: 38px; border-radius: 11px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #cbd5e1;
-      display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      cursor: pointer; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #cbd5e1; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      text-decoration: none; flex-shrink: 0;
     }
     .ham span { width: 16px; height: 2px; background: #111827; display: block; }
-
     .bull-sm {
-      width: 42px; height: 42px; border-radius: 50%;
-      background: rgba(246, 241, 228, 0.85); border: 1.5px solid #d4af37;
-      display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; flex-shrink: 0;
+      width: 42px; height: 42px; border-radius: 50%; background: rgba(246, 241, 228, 0.85);
+      border: 1.5px solid #d4af37; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; flex-shrink: 0;
     }
-    .bull-sm img, .bull-sm svg { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
-
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
     .btitle { font-size: 15px; font-weight: 900; color: #111827; }
     .btitle span { font-size: 9.5px; letter-spacing: 1.4px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
     .bsub { font-size: 11px; color: #374151; font-weight: 600; }
-
     .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
     .card {
-      position: relative;
-      background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1.5px solid rgba(255, 255, 255, 0.88);
-      border-radius: 22px; padding: 15px;
+      background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88); border-radius: 22px; padding: 15px;
       box-shadow: 0 14px 34px rgba(17, 24, 39, 0.09);
     }
-    .hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .title { font-size: 16px; font-weight: 800; color: #111827; }
     .sub { font-size: 12px; color: #374151; font-weight: 600; margin-top: 4px; }
-    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
-
+    .peri { color: #3730a3; }
+    .ok { color: #047857; }
+    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
     .btn {
-      display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px;
-      padding: 8px 12px; border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.85);
-      color: #111827; text-decoration: none;
-      user-select: none; white-space: nowrap;
+      display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: rgba(255, 255, 255, 0.85); color: #111827; text-decoration: none; white-space: nowrap;
     }
     .b-add { background: #141926; color: #f7df9c; border-color: #d4af37; }
     .b-wd { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
-    .b-hist { background: rgba(255, 255, 255, 0.85); color: #111827; }
-    .b-wa { background: #15803d; color: #fff; border-color: #15803d; }
-    .b-tg { background: #0369a1; color: #fff; border-color: #0369a1; }
-    .b-ig { background: #9d174d; color: #fff; border-color: #9d174d; }
-
     .mbox {
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.58); border: 1px solid rgba(255, 255, 255, 0.86);
       border-radius: 16px; padding: 12px 14px; margin-top: 9px; height: 74px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .mbox-left { min-width: 0; flex: 1; }
-    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; margin-top: 9px; letter-spacing: 0.3px; }
-    .lbl-first { margin-top: 0; }
+    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; }
     .val { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 24px; height: 24px; white-space: nowrap; }
-    .ok { color: #047857; }
-    .peri { color: #3730a3; }
-
     .mask-val, .lbl-show { display: none; }
     .lbl-hide { display: inline; }
-
-    #h1:checked ~ .wrap .v1-real, #hAll:checked ~ .wrap .v1-real { display: none; }
-    #h1:checked ~ .wrap .v1-mask, #hAll:checked ~ .wrap .v1-mask { display: block; }
-    #h1:checked ~ .wrap .e1-hide, #hAll:checked ~ .wrap .e1-hide { display: none; }
-    #h1:checked ~ .wrap .e1-show, #hAll:checked ~ .wrap .e1-show { display: inline; }
-
-    #h2:checked ~ .wrap .v2-real, #hAll:checked ~ .wrap .v2-real { display: none; }
-    #h2:checked ~ .wrap .v2-mask, #hAll:checked ~ .wrap .v2-mask { display: block; }
-    #h2:checked ~ .wrap .e2-hide, #hAll:checked ~ .wrap .e2-hide { display: none; }
-    #h2:checked ~ .wrap .e2-show, #hAll:checked ~ .wrap .e2-show { display: inline; }
-
-    #h3:checked ~ .wrap .v3-real, #hAll:checked ~ .wrap .v3-real { display: none; }
-    #h3:checked ~ .wrap .v3-mask, #hAll:checked ~ .wrap .v3-mask { display: block; }
-    #h3:checked ~ .wrap .e3-hide, #hAll:checked ~ .wrap .e3-hide { display: none; }
-    #h3:checked ~ .wrap .e3-show, #hAll:checked ~ .wrap .e3-show { display: inline; }
-
-    .bottom-bar {
-      margin-top: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
+    #h1:checked ~ .wrap .v1-real { display: none; }
+    #h1:checked ~ .wrap .v1-mask { display: block; }
+    #h1:checked ~ .wrap .e1-hide { display: none; }
+    #h1:checked ~ .wrap .e1-show { display: inline; }
+    #h2:checked ~ .wrap .v2-real { display: none; }
+    #h2:checked ~ .wrap .v2-mask { display: block; }
+    #h2:checked ~ .wrap .e2-hide { display: none; }
+    #h2:checked ~ .wrap .e2-show { display: inline; }
+    #h3:checked ~ .wrap .v3-real { display: none; }
+    #h3:checked ~ .wrap .v3-mask { display: block; }
+    #h3:checked ~ .wrap .e3-hide { display: none; }
+    #h3:checked ~ .wrap .e3-show { display: inline; }
+    .bottom-bar { margin-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .st {
-      flex: 1; min-width: 0;
-      padding: 10px 12px; border-radius: 13px;
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.86);
+      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.58); border: 1px solid rgba(255, 255, 255, 0.86);
       font-size: 12px; font-weight: 700; color: #111827;
     }
-
     .chat-bubble-btn {
-      width: 46px; height: 46px; border-radius: 15px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid #d4af37;
-      display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.1);
+      width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #d4af37; display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; flex-shrink: 0; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.1);
     }
     .bubble-shape {
       position: relative; width: 23px; height: 16px; border-radius: 6px;
-      background: #121622; border: 1px solid #e5c168;
-      display: flex; align-items: center; justify-content: center; gap: 2.5px;
+      background: #121622; border: 1px solid #e5c168; display: flex; align-items: center; justify-content: center; gap: 2.5px;
     }
     .bubble-shape::after {
       content: ""; position: absolute; bottom: -4px; right: 4px;
-      border-width: 4px 4px 0 0; border-style: solid;
-      border-color: #121622 transparent transparent transparent;
+      border-width: 4px 4px 0 0; border-style: solid; border-color: #121622 transparent transparent transparent;
     }
     .dot { width: 3.2px; height: 3.2px; border-radius: 50%; background: #f7df9c; }
-
-    input, select {
-      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #111827; font-size: 15px; outline: none;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
-    th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid #cbd5e1; }
-    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
-    .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
-
-    /* Side Drawer */
-    .drawer-bg { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45); z-index: 60; display: none; }
-    .drawer {
-      width: 255px; max-width: 84vw; height: 100%;
-      background: rgba(242, 245, 252, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-right: 1px solid #ffffff;
-      padding: 12px; display: flex; flex-direction: column; gap: 6px; overflow-y: auto;
-    }
-    .drawer .btn { width: 100%; text-align: left; padding: 8px 10px; }
-
-    /* Modal */
-    .modal-bg { position: fixed; inset: 0; z-index: 70; background: rgba(17, 24, 39, 0.48); display: none; padding: 18px 12px 28px; overflow-y: auto; }
-    .modal-box {
-      max-width: 540px; margin: 0 auto;
-      background: rgba(242, 245, 252, 0.94);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1.5px solid #ffffff;
-      border-radius: 22px; padding: 15px;
-      box-shadow: 0 14px 34px rgba(17, 24, 39, 0.18);
-    }
-    .mpanel { display: none; }
-
-    .af-amt-wrap { position: relative; margin-top: 5px; }
-    .af-rupee {
-      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-      font-size: 16px; font-weight: 800; color: #4b5563; pointer-events: none;
-    }
-    .af-amt-inp { margin-top: 0; padding-left: 28px; font-size: 18px; font-weight: 800; background: #ffffff; }
-    .quick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .q-btn {
-      padding: 8px 4px; border-radius: 10px;
-      background: #ffffff; border: 1px solid #cbd5e1;
-      font-size: 12px; font-weight: 800; color: #111827; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .q-btn.hot { border-color: #2563eb; color: #1d4ed8; }
-    .q-tag {
-      margin-top: 2px; font-size: 8px; font-weight: 900; letter-spacing: 0.3px;
-      background: #2563eb; color: #ffffff; padding: 1px 4px; border-radius: 4px;
-    }
-    .bank-strip {
-      margin-top: 10px; padding: 9px 11px; border-radius: 11px;
-      background: #dbeafe; border: 1px solid #93c5fd;
-      font-size: 11.5px; font-weight: 700; color: #1e3a8a;
-    }
-    .bank-note { font-size: 11px; color: #dc2626; font-weight: 700; margin-top: 4px; }
-
-    .pm-list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
-    .pm-item {
-      width: 100%; text-align: left; padding: 11px 12px; border-radius: 12px;
-      background: #ffffff; border: 1px solid #cbd5e1;
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 13px; font-weight: 800; color: #111827; cursor: pointer;
-    }
-    .pm-box {
-      display: none; margin-top: 6px; padding: 11px; border-radius: 12px;
-      background: #ffffff; border: 1px solid #cbd5e1;
-    }
-    .pm-box.show { display: block; }
-
-    .upi-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
-    .upi-app-btn {
-      padding: 8px 6px; border-radius: 10px; border: 1px solid #cbd5e1;
-      background: #f8fafc; font-size: 12px; font-weight: 800; color: #111827; cursor: pointer;
-    }
-    .pay-blue-btn {
-      width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px;
-      border: none; background: #1d4ed8; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
-    }
-    .bene-row {
-      padding: 8px 0; border-bottom: 1px solid #e2e8f0;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .bene-row:last-child { border-bottom: none; }
-    .bene-lbl { font-size: 10.5px; color: #64748b; font-weight: 700; }
-    .bene-val { font-size: 13px; font-weight: 800; color: #111827; margin-top: 2px; }
-    .copy-mini {
-      padding: 5px 9px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #f8fafc; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
-    }
-
-    /* Fullscreen Chat */
-    .fs-chat {
-      position: fixed; inset: 0; z-index: 95; display: none; flex-direction: column;
-      background:
-        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
-        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
-        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
-    }
-    .fs-top {
-      background: rgba(242, 245, 252, 0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid #ffffff;
-      padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
-    }
-    .fs-on { font-size: 11px; color: #047857; font-weight: 700; }
-    .fs-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .m-admin {
-      align-self: flex-start; max-width: 85%; padding: 11px 13px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.85); border: 1px solid #ffffff;
-      color: #111827; font-size: 13px; line-height: 1.45; word-break: break-word;
-    }
-    .m-user {
-      align-self: flex-end; max-width: 85%; padding: 10px 13px; border-radius: 14px;
-      background: #121622; border: 1px solid #e5c168;
-      color: #ffffff; font-size: 13px; font-weight: 600; line-height: 1.45; word-break: break-word;
-    }
-    .lang-row { display: flex; gap: 8px; margin-top: 8px; }
-    .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
-    .lang-btn-alt { background: #ffffff; color: #111827; }
-    .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.45); }
-
-    .fs-foot {
-      background: rgba(242, 245, 252, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid #ffffff;
-      padding: 9px 10px; display: flex; gap: 6px; align-items: center; flex-shrink: 0; width: 100%;
-    }
-    .fs-in {
-      flex: 1 1 auto; min-width: 60px; margin-top: 0; padding: 9px 11px; border-radius: 12px;
-      background: #ffffff; color: #111827; border: 1px solid #cbd5e1; font-size: 16px;
-    }
-    .fs-att {
-      background: #ffffff; color: #111827; border: 1px solid #cbd5e1;
-      padding: 9px 12px; font-size: 13px; font-weight: 800; border-radius: 11px;
-      cursor: pointer; flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center;
-    }
-    .fs-snd {
-      background: #121622; color: #f7df9c; border: 1px solid #e5c168;
-      padding: 9px 15px; font-size: 13px; font-weight: 800; border-radius: 11px;
-      cursor: pointer; flex: 0 0 auto; flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center;
-    }
   </style>
 </head>
 <body>
   <input type="checkbox" id="h1" class="ctrl" />
   <input type="checkbox" id="h2" class="ctrl" />
   <input type="checkbox" id="h3" class="ctrl" />
-  <input type="checkbox" id="hAll" class="ctrl" />
 
   <header>
-    <button type="button" class="ham" aria-label="Menu" onclick="vpDrawer(true)"><span></span><span></span><span></span></button>
+    <a href="menu.html" class="ham" aria-label="Menu"><span></span><span></span><span></span></a>
     <div class="bull-sm">
-      <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
-      <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="88" fill="#ffffff" stroke="#d4af37" stroke-width="8"/>
-        <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
-        <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">P</text>
-      </svg>
+      <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" />
     </div>
     <div>
       <div class="btitle">VP365<span>margin</span></div>
@@ -318,22 +112,18 @@
 
   <div class="wrap">
     <div class="card">
-      <div class="hd">
-        <div>
-          <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
-          <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span id="dashBankLbl">HDFC BANK **** 7841</span></div>
-          <div class="row">
-            <button type="button" class="btn b-add" onclick="vpOpenTab('add')">Add Fund</button>
-            <button type="button" class="btn b-wd" onclick="vpOpenTab('wd')">Withdrawal Fund</button>
-            <button type="button" class="btn b-hist" onclick="vpOpenTab('hist')">Payment History</button>
-            <button type="button" class="btn b-hist" onclick="vpOpenTab('ref')">Refer &amp; Earn (6%)</button>
-          </div>
-        </div>
+      <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
+      <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC BANK **** 7841</span></div>
+      <div class="row">
+        <a href="add-fund.html" class="btn b-add">Add Fund</a>
+        <a href="withdraw.html" class="btn b-wd">Withdrawal Fund</a>
+        <a href="payment-history.html" class="btn">Payment History</a>
+        <a href="refer-earn.html" class="btn">Refer &amp; Earn (6%)</a>
       </div>
 
       <div class="mbox">
-        <div class="mbox-left">
-          <span class="lbl lbl-first">Investment Amount</span>
+        <div>
+          <span class="lbl">Investment Amount</span>
           <div class="val v1-real">Rs. 2,50,000.00</div>
           <div class="val mask-val v1-mask">Rs. ******</div>
         </div>
@@ -341,8 +131,8 @@
       </div>
 
       <div class="mbox">
-        <div class="mbox-left">
-          <span class="lbl lbl-first">Interest Amount</span>
+        <div>
+          <span class="lbl">Interest Amount</span>
           <div class="val ok v2-real">Rs. 14,250.00</div>
           <div class="val ok mask-val v2-mask">Rs. ******</div>
         </div>
@@ -350,8 +140,8 @@
       </div>
 
       <div class="mbox">
-        <div class="mbox-left">
-          <span class="lbl lbl-first">Instant Bonus</span>
+        <div>
+          <span class="lbl">Instant Bonus</span>
           <div class="val peri v3-real">Rs. 7,500.00</div>
           <div class="val peri mask-val v3-mask">Rs. ******</div>
         </div>
@@ -359,45 +149,12 @@
       </div>
 
       <div class="bottom-bar">
-        <div class="st" style="margin-top:0;">Status: VP365 Margin session active | Razorpay Protected</div>
-        <button type="button" class="chat-bubble-btn" aria-label="Chat" title="Support Chat" onclick="vpChat(true)">
+        <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
+        <a href="chat.html" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
           <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
-        </button>
+        </a>
       </div>
     </div>
   </div>
-
-  <!-- Side Drawer -->
-  <div class="drawer-bg" id="drawerBg" onclick="if(event.target===this)vpDrawer(false);">
-    <aside class="drawer">
-      <div class="hd"><span class="title">VP365 margin</span><button type="button" class="btn" style="width:auto;" onclick="vpDrawer(false)">X</button></div>
-      <button type="button" class="btn" onclick="vpDrawer(false);vpCloseModal();">Dashboard</button>
-      <button type="button" class="btn" onclick="vpDrawer(false);vpOpenTab('hist');">Payment History</button>
-      <button type="button" class="btn" onclick="vpDrawer(false);vpOpenTab('ref');">Refer &amp; Earn (6%)</button>
-      <button type="button" class="btn" onclick="vpDrawer(false);vpOpenTab('sec');">Security &amp; Bank</button>
-      <label for="hAll" class="btn" onclick="vpDrawer(false)">Hide / Show All</label>
-      <a href="index.html" class="btn b-wd" style="margin-top:4px;text-align:center;">Logout</a>
-    </aside>
-  </div>
-
-  <!-- Modal -->
-  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)vpCloseModal();">
-    <div class="modal-box">
-      <!-- ADD FUNDS -->
-      <div class="mpanel p-add" id="mp-add">
-        <div class="hd">
-          <span class="title">Add Funds</span>
-          <button type="button" class="btn" onclick="vpCloseModal()">X</button>
-        </div>
-
-        <span class="lbl lbl-first">Enter Amount</span>
-        <div class="af-amt-wrap">
-          <span class="af-rupee">&#8377;</span>
-          <input type="number" id="afAmount" class="af-amt-inp" value="1000" min="1" />
-        </div>
-
-        <div class="quick-grid">
-          <button type="button" class="q-btn" onclick="vpAddAmt(500)">+ 500</button>
-          <button type="button" class="q-btn hot" onclick="vpAddAmt(1000)">+ 1000<span class="q-tag">FREQUENTLY ADDED</span></button>
-          <button type="button" class="q-btn" onclick="vpAddAmt(5000)">+ 5000</button>
-          <b
+</body>
+</html>
