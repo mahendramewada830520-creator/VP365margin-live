@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100dvh; overflow-x: clip; touch-action: manipulation; color: #111827; padding-bottom: 24px; }
+    body {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    .ctrl { display: none; }
+    header {
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(242, 245, 252, 0.72); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+    }
+    .ham {
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #cbd5e1; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .ham span { width: 16px; height: 2px; background: #111827; display: block; }
+    .bull-sm {
+      width: 42px; height: 42px; border-radius: 50%; background: rgba(246, 241, 228, 0.85);
+      border: 1.5px solid #d4af37; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; flex-shrink: 0;
+    }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
+    .btitle { font-size: 15px; font-weight: 900; color: #111827; }
+    .btitle span { font-size: 9.5px; letter-spacing: 1.4px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
+    .bsub { font-size: 11px; color: #374151; font-weight: 600; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: rgba(255, 255, 255, 0.62); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.88); border-radius: 22px; padding: 15px;
+      box-shadow: 0 14px 34px rgba(17, 24, 39, 0.09);
+    }
+    .title { font-size: 16px; font-weight: 800; color: #111827; }
+    .sub { font-size: 12px; color: #374151; font-weight: 600; margin-top: 4px; }
+    .peri { color: #3730a3; }
+    .ok { color: #047857; }
+    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .btn {
+      display: inline-block; cursor: pointer; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: rgba(255, 255, 255, 0.85); color: #111827; text-decoration: none; white-space: nowrap;
+    }
+    .b-add { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .b-wd { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
+    .mbox {
+      background: rgba(255, 255, 255, 0.58); border: 1px solid rgba(255, 255, 255, 0.86);
+      border-radius: 16px; padding: 12px 14px; margin-top: 9px; height: 74px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .lbl { font-size: 11px; font-weight: 700; color: #4b5563; text-transform: uppercase; display: block; }
+    .val { font-size: 18px; font-weight: 800; margin-top: 4px; line-height: 24px; height: 24px; white-space: nowrap; }
+    .mask-val, .lbl-show { display: none; }
+    .lbl-hide { display: inline; }
+    #h1:checked ~ .wrap .v1-real { display: none; }
+    #h1:checked ~ .wrap .v1-mask { display: block; }
+    #h1:checked ~ .wrap .e1-hide { display: none; }
+    #h1:checked ~ .wrap .e1-show { display: inline; }
+    #h2:checked ~ .wrap .v2-real { display: none; }
+    #h2:checked ~ .wrap .v2-mask { display: block; }
+    #h2:checked ~ .wrap .e2-hide { display: none; }
+    #h2:checked ~ .wrap .e2-show { display: inline; }
+    #h3:checked ~ .wrap .v3-real { display: none; }
+    #h3:checked ~ .wrap .v3-mask { display: block; }
+    #h3:checked ~ .wrap .e3-hide { display: none; }
+    #h3:checked ~ .wrap .e3-show { display: inline; }
+    .bottom-bar { margin-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .st {
+      flex: 1; min-width: 0; padding: 10px 12px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.58); border: 1px solid rgba(255, 255, 255, 0.86);
+      font-size: 12px; font-weight: 700; color: #111827;
+    }
+    .chat-bubble-btn {
+      width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #d4af37; display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; flex-shrink: 0; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.1);
+    }
+    .bubble-shape {
+      position: relative; width: 23px; height: 16px; border-radius: 6px;
+      background: #121622; border: 1px solid #e5c168; display: flex; align-items: center; justify-content: center; gap: 2.5px;
+    }
+    .bubble-shape::after {
+      content: ""; position: absolute; bottom: -4px; right: 4px;
+      border-width: 4px 4px 0 0; border-style: solid; border-color: #121622 transparent transparent transparent;
+    }
+    .dot { width: 3.2px; height: 3.2px; border-radius: 50%; background: #f7df9c; }
+  </style>
+</head>
+<body>
+  <input type="checkbox" id="h1" class="ctrl" />
+  <input type="checkbox" id="h2" class="ctrl" />
+  <input type="checkbox" id="h3" class="ctrl" />
+
+  <header>
+    <a href="menu.html" class="ham" aria-label="Menu"><span></span><span></span><span></span></a>
+    <div class="bull-sm">
+      <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" />
+    </div>
+    <div>
+      <div class="btitle">VP365<span>margin</span></div>
+      <div class="bsub" id="hdrSub">Aarav Sharma | ID: VP-1001</div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
+      <div class="sub">Refer &amp; Earn: <strong class="peri" id="dashRefPct">6%</strong> | Bank: <span id="dashBank">HDFC BANK **** 7841</span></div>
+      <div class="row">
+        <a href="add-fund.html" class="btn b-add">Add Fund</a>
+        <a href="withdraw.html" class="btn b-wd">Withdrawal Fund</a>
+        <a href="payment-history.html" class="btn">Payment History</a>
+        <a href="refer-earn.html" class="btn">Refer &amp; Earn (6%)</a>
+      </div>
+
+      <div class="mbox">
+        <div>
+          <span class="lbl">Investment Amount</span>
+          <div class="val v1-real" id="valInv">Rs. 2,50,000.00</div>
+          <div class="val mask-val v1-mask">Rs. ******</div>
+        </div>
+        <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
+      </div>
+
+      <div class="mbox">
+        <div>
+          <span class="lbl">Interest Amount</span>
+          <div class="val ok v2-real" id="valInt">Rs. 14,250.00</div>
+          <div class="val ok mask-val v2-mask">Rs. ******</div>
+        </div>
+        <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
+      </div>
+
+      <div class="mbox">
+        <div>
+          <span class="lbl">Instant Bonus</span>
+          <div class="val peri v3-real" id="valBon">Rs. 7,500.00</div>
+          <div class="val peri mask-val v3-mask">Rs. ******</div>
+        </div>
+        <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
+      </div>
+
+      <div class="bottom-bar">
+        <div class="st" id="dashStatus">Status: VP365 Margin session active | Razorpay Protected</div>
+        <a href="chat.html" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
+          <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("vp_admin_state_v1");
+        if (!raw) return;
+        var st = JSON.parse(raw);
+        if (st.user) {
+          if (document.getElementById("hdrSub")) document.getElementById("hdrSub").textContent = st.user.name + " | ID: " + st.user.id;
+          if (document.getElementById("cardTitle")) document.getElementById("cardTitle").textContent = st.user.name + " (" + st.user.id + ")";
+          if (document.getElementById("dashBank")) document.getElementById("dashBank").textContent = st.user.bank;
+          if (document.getElementById("valInv")) document.getElementById("valInv").textContent = st.user.inv;
+          if (document.getElementById("valInt")) document.getElementById("valInt").textContent = st.user.intAmt;
+          if (document.getElementById("valBon")) document.getElementById("valBon").textContent = st.user.bon;
+          if (document.getElementById("dashStatus")) document.getElementById("dashStatus").textContent = "Status: " + st.user.status;
+        }
+        if (st.refMeta && st.refMeta.pct && document.getElementById("dashRefPct")) {
+          document.getElementById("dashRefPct").textContent = st.refMeta.pct;
+        }
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
