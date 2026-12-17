@@ -31,8 +31,8 @@
     .brand-center { text-align: center; margin-bottom: 16px; }
 
     .bull-lg {
-      width: 98px;
-      height: 98px;
+      width: 104px;
+      height: 104px;
       margin: 0 auto 10px;
       border-radius: 50%;
       background: #f6f1e4;
@@ -41,9 +41,9 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 4px;
+      padding: 0;
     }
-    .bull-lg img, .bull-lg svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .bull-lg img, .bull-lg svg { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
 
     .lux-brand { font-size: 22px; font-weight: 900; color: #111827; }
     .lux-brand span {
@@ -149,17 +149,11 @@
   <div class="auth-card">
     <div class="brand-center">
       <div class="bull-lg">
-        <img src="92850.png" alt="VP Bull" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+        <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93077" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
         <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
           <circle cx="100" cy="100" r="90" fill="#ffffff" stroke="#d4af37" stroke-width="6"/>
-          <circle cx="100" cy="100" r="82" fill="none" stroke="#183a2a" stroke-width="2.5"/>
           <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
           <text x="134" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">P</text>
-          <path d="M68 50 C59 38 61 28 68 24 C67 34 72 42 82 46 L118 46 C128 42 133 34 132 24 C139 28 141 38 132 50 L124 62 L130 82 L122 112 L116 142 L106 142 L108 114 L92 114 L94 142 L84 142 L78 112 L70 82 L76 62 Z" fill="#d4af37" stroke="#6e4b10" stroke-width="1.5"/>
-          <circle cx="88" cy="68" r="2.6" fill="#fff7cc"/>
-          <circle cx="112" cy="68" r="2.6" fill="#fff7cc"/>
-          <path d="M40 146 Q100 176 160 146 L152 166 Q100 192 48 166 Z" fill="#183a2a" stroke="#d4af37" stroke-width="2.5"/>
-          <text x="100" y="169" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="14" fill="#f7e29c">Value &amp; Profit</text>
         </svg>
       </div>
       <div class="lux-brand">VP365<span>margin</span></div>
@@ -258,7 +252,7 @@
         localStorage.setItem("vp_user_name", name || "Aarav Sharma");
         localStorage.setItem("vp_user_id", id || "VP-1001");
       } catch (e) {}
-      window.location.href = "dashboard.html";
+      window.location.assign("dashboard.html");
     }
 
     function handleSignIn() {
@@ -307,4 +301,4 @@
     }
   </script>
 </body>
-  </html>
+</html>
