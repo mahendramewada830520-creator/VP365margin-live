@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 24px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 9px; }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #fff; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btitle { font-size: 14px; font-weight: 900; }
+    .btitle span { font-size: 9px; letter-spacing: 1.2px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
+    .wrap { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: rgba(255, 255, 255, 0.66); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 16px;
+      display: flex; flex-direction: column; gap: 9px; box-shadow: 0 14px 34px rgba(17, 24, 39, 0.09);
+    }
+    .mod-link {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: 13px; background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #cbd5e1; color: #111827; text-decoration: none; font-size: 13px; font-weight: 800;
+    }
+    .mod-sub { font-size: 11px; color: #4b5563; font-weight: 600; margin-top: 2px; }
+    .rst-btn { padding: 9px 12px; border-radius: 11px; border: 1px solid #d9aeb8; background: #ebd0d6; color: #6b1d2f; font-size: 12px; font-weight: 800; cursor: pointer; margin-top: 4px; }
+    .toast { margin-top: 8px; padding: 8px 11px; border-radius: 10px; background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 800; display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-left">
+      <a href="../dashboard.html" class="back-btn">&larr; User View</a>
+      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+      <div>
+        <div class="btitle">VP365<span>admin</span></div>
+        <div style="font-size:11px;color:#374151;font-weight:600;">Modular Control Panel</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <a href="dashboard.html" class="mod-link">
+        <div><div>Dashboard &amp; User</div><div class="mod-sub">Name, ID, Bank, Investment, Interest, Bonus</div></div>
+        <span>&rarr;</span>
+      </a>
+      <a href="add-fund.html" class="mod-link">
+        <div><div>Add Fund Config</div><div class="mod-sub">Beneficiary name, account number, IFSC, note</div></div>
+        <span>&rarr;</span>
+      </a>
+      <a href="withdraw.html" class="mod-link">
+        <div><div>Withdraw &amp; Payments</div><div class="mod-sub">Add entries &amp; toggle SUCCESS / PENDING / REJECTED</div></div>
+        <span>&rarr;</span>
+      </a>
+      <a href="refer-earn.html" class="mod-link">
+        <div><div>Refer &amp; Earn (6%)</div><div class="mod-sub">Referral %, link &amp; referred users list</div></div>
+        <span>&rarr;</span>
+      </a>
+      <a href="chat.html" class="mod-link">
+        <div><div>Support Chat</div><div class="mod-sub">Welcome message, chat log &amp; admin reply</div></div>
+        <span>&rarr;</span>
+      </a>
+      <button type="button" class="rst-btn" onclick="resetState()">Reset All Admin Data to Default</button>
+      <div class="toast" id="toast">Default data restored!</div>
+    </div>
+  </div>
+
+  <script>
+    function resetState() {
+      localStorage.removeItem("vp_admin_state_v1");
+      var t = document.getElementById("toast");
+      t.style.display = "block";
+      setTimeout(function () { t.style.display = "none"; }, 2000);
+    }
+  </script>
+</body>
+</html>
