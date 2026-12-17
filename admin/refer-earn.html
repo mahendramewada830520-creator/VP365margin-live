@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin — Refer &amp; Earn</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 24px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; background: rgba(242,245,252,0.78); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+    }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #fff; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 12px; }
+    .card { background: rgba(255,255,255,0.66); backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.9); border-radius: 22px; padding: 16px; }
+    .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
+    input, select { width: 100%; margin-top: 5px; padding: 9px 11px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; font-size: 14px; }
+    .btn { margin-top: 10px; padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .b-save { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 12px; }
+    th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #cbd5e1; }
+    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
+    .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="back-btn">&larr; Admin</a>
+    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+    <strong style="font-size:15px;">Admin: Refer &amp; Earn</strong>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <span class="lbl" style="margin-top:0;">Commission %</span><input type="text" id="rPct" value="6%" />
+      <span class="lbl">Referral Link</span><input type="text" id="rLink" value="https://vp365margin.com/?ref=VP1001" />
+      <button type="button" class="btn b-save" onclick="saveMeta()">Save Referral Settings</button>
+
+      <hr style="margin:14px 0;border:none;border-top:1px solid #cbd5e1;" />
+
+      <span class="lbl" style="margin-top:0;">User ID</span><input type="text" id="rfId" placeholder="VP-1005" />
+      <span class="lbl">Referred User Name</span><input type="text" id="rfName" placeholder="Riya Verma" />
+      <span class="lbl">Bonus</span><input type="text" id="rfBon" placeholder="Rs. 2,000.00" />
+      <span class="lbl">Status</span>
+      <select id="rfSt">
+        <option value="SUCCESS">SUCCESS</option>
+        <option value="PENDING">PENDING</option>
+      </select>
+      <button type="button" class="btn b-save" onclick="addRef()">+ Add Referral</button>
+
+      <table>
+        <thead><tr><th>ID</th><th>User</th><th>Bonus</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    var defList = [
+      { id: "VP-1002", name: "Ananya Singh", bon: "Rs. 3,500.00", st: "SUCCESS" },
+      { id: "VP-1003", name: "Vikram Joshi", bon: "Rs. 3,000.00", st: "SUCCESS" },
+      { id: "VP-1004", name: "Kabir Mehta", bon: "Rs. 1,000.00", st: "PENDING" }
+    ];
+    function getSt() {
+      try { return JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (e) { return {}; }
+    }
+    var st = getSt();
+    if (!st.refMeta) st.refMeta = { pct: "6%", link: "https://vp365margin.com/?ref=VP1001" };
+    if (!st.refList) st.refList = defList.slice();
+    rPct.value = st.refMeta.pct; rLink.value = st.refMeta.link;
+    function saveSt() { localStorage.setItem("vp_admin_state_v1", JSON.stringify(st)); }
+    function saveMeta() { st.refMeta = { pct: rPct.value.trim() || "6%", link: rLink.value.trim() || "https://vp365margin.com/?ref=VP1001" }; saveSt(); }
+    function render() {
+      tb.innerHTML = "";
+      for (var i = 0; i < st.refList.length; i++) {
+        var r = st.refList[i];
+        var cls = r.st === "SUCCESS" ? "badge-act" : "badge-pen";
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td><strong>" + r.id + "</strong></td><td>" + r.name + "</td><td>" + r.bon + '</td><td><span class="' + cls + '">' + r.st + '</span></td><td><button type="button" class="btn" style="margin-top:0;padding:4px 8px;" onclick="tog(' + i + ')">Toggle</button></td>';
+        tb.appendChild(tr);
+      }
+    }
+    function addRef() {
+      st.refList.unshift({
+        id: rfId.value.trim() || ("VP-" + Math.floor(1005 + Math.random() * 900)),
+        name: rfName.value.trim() || "New Member",
+        bon: rfBon.value.trim() || "Rs. 1,500.00",
+        st: rfSt.value
+      });
+      rfId.value = ""; rfName.value = ""; rfBon.value = "";
+      saveSt(); render();
+    }
+    function tog(i) {
+      st.refList[i].st = st.refList[i].st === "SUCCESS" ? "PENDING" : "SUCCESS";
+      saveSt(); render();
+    }
+    render();
+  </script>
+</body>
+</html>
