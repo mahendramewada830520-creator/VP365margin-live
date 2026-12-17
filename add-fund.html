@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Add Funds</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100dvh; overflow-x: clip; color: #111827; padding-bottom: 24px; }
+    body {
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+    }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; flex-shrink: 0; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 15px;
+    }
+    .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
+    .amt-wrap { position: relative; margin-top: 5px; }
+    .rupee { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 800; color: #4b5563; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 15px; color: #111827; margin-top: 5px; }
+    .amt-inp { margin-top: 0; padding-left: 28px; font-size: 18px; font-weight: 800; }
+    .q-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .q-btn { padding: 8px 4px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+    .q-btn.hot { border-color: #2563eb; color: #1d4ed8; }
+    .q-tag { margin-top: 2px; font-size: 8px; background: #2563eb; color: #fff; padding: 1px 4px; border-radius: 4px; }
+    .bank-strip { margin-top: 10px; padding: 9px 11px; border-radius: 11px; background: #dbeafe; border: 1px solid #93c5fd; font-size: 11.5px; font-weight: 700; color: #1e3a8a; }
+    .bank-note { font-size: 11px; color: #dc2626; font-weight: 700; margin-top: 4px; }
+    .pm-box { margin-top: 10px; padding: 11px; border-radius: 12px; background: rgba(255,255,255,0.85); border: 1px solid #cbd5e1; }
+    .pm-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .upi-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
+    .upi-btn { padding: 8px 6px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .bene-row { padding: 7px 0; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bene-row:last-child { border-bottom: none; }
+    .bene-lbl { font-size: 10.5px; color: #64748b; font-weight: 700; }
+    .bene-val { font-size: 13px; font-weight: 800; color: #111827; margin-top: 2px; }
+    .copy-mini { padding: 5px 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .blue-btn { width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px; border: none; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .status { margin-top: 8px; font-size: 12px; font-weight: 700; color: #047857; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+    <strong style="font-size:15px;">Add Funds</strong>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <span class="lbl" style="margin-top:0;">Enter Amount</span>
+      <div class="amt-wrap">
+        <span class="rupee">&#8377;</span>
+        <input type="number" id="afAmt" class="amt-inp" value="1000" min="1" />
+      </div>
+
+      <div class="q-grid">
+        <button type="button" class="q-btn" onclick="addA(500)">+ 500</button>
+        <button type="button" class="q-btn hot" onclick="addA(1000)">+ 1000<span class="q-tag">FREQUENTLY ADDED</span></button>
+        <button type="button" class="q-btn" onclick="addA(5000)">+ 5000</button>
+        <button type="button" class="q-btn" onclick="addA(10000)">+ 10000</button>
+      </div>
+
+      <div class="bank-strip">Bank Name: <span id="selBankTop">HDFC BANK</span> &#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226; 7841</div>
+      <div class="bank-note">* Pay using selected bank only</div>
+
+      <div class="pm-box">
+        <div class="pm-title">Pay by any UPI App / UPI ID</div>
+        <div class="upi-apps">
+          <button type="button" class="upi-btn" onclick="payUpi('GPay')">GPay</button>
+          <button type="button" class="upi-btn" onclick="payUpi('Paytm')">Paytm</button>
+          <button type="button" class="upi-btn" onclick="payUpi('More UPI')">More</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <input type="text" id="upiId" placeholder="xxxxx@upi" style="margin-top:0;flex:1;" />
+          <button type="button" class="blue-btn" style="width:auto;margin-top:0;padding:10px 16px;" onclick="payUpi('UPI ID')">Pay</button>
+        </div>
+        <div class="status" id="upiMsg"></div>
+      </div>
+
+      <div class="pm-box">
+        <div class="pm-title">Net Banking (Direct Bank Details)</div>
+        <span class="lbl" style="margin-top:4px;">Select Net Banking Bank</span>
+        <select id="nbBank" onchange="changeBank()">
+          <option value="HDFC Bank|HDFC0001234|https://netbanking.hdfcbank.com">HDFC Bank (IFSC: HDFC0001234)</option>
+          <option value="ICICI Bank|ICIC0002345|https://www.icicibank.com/personal-banking/insta-banking/internet-banking">ICICI Bank (IFSC: ICIC0002345)</option>
+          <option value="State Bank of India|SBIN0003456|https://retail.onlinesbi.sbi">State Bank of India (IFSC: SBIN0003456)</option>
+          <option value="Axis Bank|UTIB0004567|https://omni.axisbank.co.in">Axis Bank (IFSC: UTIB0004567)</option>
+        </select>
+
+        <div style="margin-top:8px;">
+          <div class="bene-row">
+            <div><div class="bene-lbl">Beneficiary Name</div><div class="bene-val">VP365 Margin Escrow A/C</div></div>
+            <button type="button" class="copy-mini" onclick="cp('VP365 Margin Escrow A/C','Beneficiary Name')">Copy</button>
+          </div>
+          <div class="bene-row">
+            <div><div class="bene-lbl">Unique Beneficiary A/C Number</div><div class="bene-val">VP36559142353</div></div>
+            <button type="button" class="copy-mini" onclick="cp('VP36559142353','Account Number')">Copy</button>
+          </div>
+          <div class="bene-row">
+            <div><div class="bene-lbl">IFSC Code (Note: 5th digit is Zero)</div><div class="bene-val" id="nbIfsc">HDFC0001234</div></div>
+            <button type="button" class="copy-mini" onclick="cp(document.getElementById('nbIfsc').textContent,'IFSC Code')">Copy</button>
+          </div>
+          <div class="bene-row">
+            <div><div class="bene-lbl">Account Type</div><div class="bene-val">Current / Escrow Account</div></div>
+          </div>
+        </div>
+
+        <button type="button" class="blue-btn" onclick="goBank()">Proceed to Bank with Details</button>
+        <div class="status" id="nbMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function cp(t, lbl) {
+      var done = function () {
+        document.getElementById("nbMsg").textContent = (lbl ? lbl + " copied: " : "Copied: ") + t;
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(done).catch(done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    }
+    function addA(v) {
+      var el = document.getElementById("afAmt");
+      el.value = String((parseInt(el.value || "0", 10) || 0) + v);
+    }
+    function changeBank() {
+      var p = document.getElementById("nbBank").value.split("|");
+      document.getElementById("selBankTop").textContent = (p[0] || "HDFC BANK").toUpperCase();
+      document.getElementById("nbIfsc").textContent = p[1] || "HDFC0001234";
+    }
+    function payUpi(m) {
+      var amt = document.getElementById("afAmt").value || "1000";
+      var u = document.getElementById("upiId").value.trim();
+      if (m === "UPI ID" && !u) { document.getElementById("upiMsg").textContent = "Enter UPI ID first."; return; }
+      document.getElementById("upiMsg").textContent = m + " payment initiated for Rs. " + amt + (u ? " (" + u + ")" : ".");
+    }
+    function goBank() {
+      var p = document.getElementById("nbBank").value.split("|");
+      var amt = document.getElementById("afAmt").value || "1000";
+      cp("Bank: " + p[0] + " | A/C: VP36559142353 | IFSC: " + p[1] + " | Amt: Rs." + amt, p[0] + " Details");
+      window.open(p[2] || "https://netbanking.hdfcbank.com", "_blank", "noopener,noreferrer");
+    }
+  </script>
+</body>
+</html>
