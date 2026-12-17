@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Menu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 24px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; background: rgba(242,245,252,0.75); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+    }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card { background: rgba(255,255,255,0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.9); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
+    .item { display: block; padding: 12px 14px; border-radius: 13px; background: rgba(255,255,255,0.85); border: 1px solid #cbd5e1; color: #111827; font-size: 13px; font-weight: 800; text-decoration: none; }
+    .logout { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; text-align: center; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="dashboard.html" class="back-btn">&larr; Back</a>
+    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+    <strong style="font-size:15px;">VP365 margin Menu</strong>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <a href="dashboard.html" class="item">Dashboard</a>
+      <a href="add-fund.html" class="item">Add Funds</a>
+      <a href="withdraw.html" class="item">Withdrawal Fund</a>
+      <a href="payment-history.html" class="item">Payment History</a>
+      <a href="refer-earn.html" class="item">Refer &amp; Earn (6%)</a>
+      <a href="chat.html" class="item">Support Chat</a>
+      <a href="index.html" class="item logout">Logout</a>
+    </div>
+  </div>
+</body>
+</html>
