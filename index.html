@@ -6,49 +6,65 @@
   <title>VP365 margin — Login</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; overflow-x: clip; touch-action: manipulation; }
+    html, body { width: 100%; min-height: 100dvh; overflow-x: clip; touch-action: manipulation; }
 
     body {
-      min-height: 100vh;
+      min-height: 100dvh;
       color: #111827;
-      background: #e6ecf7;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 14px;
+      padding: 12px;
     }
 
     .auth-card {
       width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
       border-radius: 24px;
-      padding: 22px 18px;
-      box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
+      padding: 16px 15px;
+      box-shadow:
+        0 14px 34px rgba(17, 24, 39, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
 
-    .brand-center { text-align: center; margin-bottom: 16px; }
+    .brand-center { text-align: center; margin-bottom: 10px; }
 
     .bull-lg {
-      width: 104px;
-      height: 104px;
-      margin: 0 auto 10px;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 6px;
       border-radius: 50%;
-      background: #f6f1e4;
-      border: 2.5px solid #d4af37;
+      background: rgba(246, 241, 228, 0.72);
+      border: 2px solid #d4af37;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       padding: 0;
+      box-shadow: 0 6px 16px rgba(138, 100, 28, 0.18);
     }
-    .bull-lg img, .bull-lg svg { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
+    .bull-lg img, .bull-lg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      border-radius: 50%;
+    }
 
-    .lux-brand { font-size: 22px; font-weight: 900; color: #111827; }
+    .lux-brand { font-size: 19px; font-weight: 900; color: #111827; line-height: 1.15; }
     .lux-brand span {
-      font-size: 11px;
-      letter-spacing: 2px;
+      font-size: 10px;
+      letter-spacing: 1.8px;
       text-transform: uppercase;
       color: #8a641c;
       font-weight: 800;
@@ -57,72 +73,90 @@
 
     .auth-tabs {
       display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-      background: #e5eaf4;
-      padding: 4px;
-      border-radius: 13px;
+      gap: 5px;
+      margin-bottom: 10px;
+      background: rgba(226, 234, 247, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      padding: 3px;
+      border-radius: 12px;
     }
     .tab-btn {
       flex: 1;
       text-align: center;
-      padding: 9px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
       border: none;
       background: transparent;
       color: #374151;
     }
-    .tab-btn.active { background: #141926; color: #f7df9c; }
+    .tab-btn.active {
+      background: rgba(20, 25, 38, 0.92);
+      color: #f7df9c;
+    }
 
     .lbl {
-      font-size: 11px;
-      font-weight: 700;
-      color: #4b5563;
+      font-size: 10px;
+      font-weight: 800;
+      color: #374151;
       text-transform: uppercase;
       display: block;
-      margin-top: 9px;
+      margin-top: 7px;
       letter-spacing: 0.3px;
     }
-    .lbl-first { margin-top: 0; }
+    .lbl-first, .grid-2 .lbl { margin-top: 0; }
 
     input {
       width: 100%;
-      margin-top: 5px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
+      margin-top: 4px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #111827;
-      font-size: 15px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(212, 175, 55, 0.85);
     }
 
-    .otp-row { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
-    .otp-row input { margin-top: 0; flex: 1; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 7px;
+    }
+
+    .otp-row { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+    .otp-row input { margin-top: 0; flex: 1; min-width: 0; }
     .otp-btn {
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid #d4af37;
-      background: #141926;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.8);
+      background: rgba(20, 25, 38, 0.92);
       color: #f7df9c;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .otp-hint { font-size: 11.5px; color: #047857; font-weight: 700; margin-top: 5px; min-height: 15px; }
-    .err-msg { font-size: 12px; color: #b91c1c; font-weight: 700; margin-top: 8px; min-height: 16px; }
+    .otp-hint { font-size: 11px; color: #047857; font-weight: 700; margin-top: 4px; }
+    .err-msg { font-size: 11.5px; color: #b91c1c; font-weight: 700; margin-top: 6px; }
 
-    .link-row { display: flex; justify-content: flex-end; margin-top: 7px; }
+    .link-row { display: flex; justify-content: flex-end; margin-top: 6px; }
     .link-btn {
       background: none;
       border: none;
       color: #7c5814;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       text-decoration: underline;
@@ -130,15 +164,16 @@
 
     .submit-btn {
       width: 100%;
-      margin-top: 10px;
-      padding: 11px;
+      margin-top: 8px;
+      padding: 10px;
       border-radius: 12px;
-      border: 1px solid #d4af37;
-      background: #141926;
+      border: 1px solid rgba(212, 175, 55, 0.85);
+      background: rgba(20, 25, 38, 0.94);
       color: #f7df9c;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(20, 25, 38, 0.16);
     }
 
     .panel { display: none; }
@@ -149,7 +184,7 @@
   <div class="auth-card">
     <div class="brand-center">
       <div class="bull-lg">
-        <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93077" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+        <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
         <svg style="display:none;" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
           <circle cx="100" cy="100" r="90" fill="#ffffff" stroke="#d4af37" stroke-width="6"/>
           <text x="18" y="114" font-family="Georgia, serif" font-weight="900" font-size="68" fill="#d4af37" stroke="#183a2a" stroke-width="2">V</text>
@@ -177,42 +212,65 @@
       <button type="button" class="submit-btn" onclick="handleSignIn()">Sign In to Dashboard</button>
     </div>
 
-    <!-- SIGN UP WITH MOBILE OTP -->
+    <!-- COMPACT SIGN UP WITH MOBILE OTP -->
     <div class="panel" id="panelUp">
-      <span class="lbl lbl-first">Full Name</span>
-      <input type="text" id="upName" placeholder="Enter Full Name" />
+      <div class="grid-2" style="margin-top:0;">
+        <div>
+          <span class="lbl">Full Name</span>
+          <input type="text" id="upName" placeholder="Full Name" />
+        </div>
+        <div>
+          <span class="lbl">Referral (Opt.)</span>
+          <input type="text" id="upRef" placeholder="e.g. VP1001" />
+        </div>
+      </div>
+
       <span class="lbl">Mobile Number</span>
       <div class="otp-row">
-        <input type="tel" id="upMobile" maxlength="10" placeholder="10-digit Mobile Number" />
+        <input type="tel" id="upMobile" maxlength="10" placeholder="10-digit Mobile" />
         <button type="button" class="otp-btn" onclick="sendOtp('up')">Send OTP</button>
       </div>
       <div class="otp-hint" id="hintUp"></div>
-      <span class="lbl">Enter Mobile OTP</span>
-      <input type="number" id="upOtp" placeholder="Enter 6-digit OTP" />
-      <span class="lbl">Referral Code (Optional)</span>
-      <input type="text" id="upRef" placeholder="e.g. VP1001" />
-      <span class="lbl">Create Password</span>
-      <input type="password" id="upPass" placeholder="Create Password" />
+
+      <div class="grid-2">
+        <div>
+          <span class="lbl">Mobile OTP</span>
+          <input type="number" id="upOtp" placeholder="6-digit OTP" />
+        </div>
+        <div>
+          <span class="lbl">Password</span>
+          <input type="password" id="upPass" placeholder="Create Password" />
+        </div>
+      </div>
+
       <div class="err-msg" id="errUp"></div>
       <button type="button" class="submit-btn" onclick="handleSignUp()">Verify OTP &amp; Sign Up</button>
     </div>
 
     <!-- FORGOT PASSWORD WITH MOBILE OTP -->
     <div class="panel" id="panelFp">
-      <div class="link-row" style="justify-content:space-between;margin-top:0;margin-bottom:6px;">
-        <strong style="font-size:13px;">Reset Password via OTP</strong>
+      <div class="link-row" style="justify-content:space-between;margin-top:0;margin-bottom:4px;">
+        <strong style="font-size:12.5px;">Reset Password via OTP</strong>
         <button type="button" class="link-btn" onclick="switchPanel('in')">Back to Sign In</button>
       </div>
       <span class="lbl lbl-first">Registered Mobile Number</span>
       <div class="otp-row">
-        <input type="tel" id="fpMobile" maxlength="10" placeholder="Enter 10-digit Mobile" />
+        <input type="tel" id="fpMobile" maxlength="10" placeholder="10-digit Mobile" />
         <button type="button" class="otp-btn" onclick="sendOtp('fp')">Send OTP</button>
       </div>
       <div class="otp-hint" id="hintFp"></div>
-      <span class="lbl">Enter Mobile OTP</span>
-      <input type="number" id="fpOtp" placeholder="Enter 6-digit OTP" />
-      <span class="lbl">New Password</span>
-      <input type="password" id="fpPass" placeholder="Set New Password" />
+
+      <div class="grid-2">
+        <div>
+          <span class="lbl">Mobile OTP</span>
+          <input type="number" id="fpOtp" placeholder="6-digit OTP" />
+        </div>
+        <div>
+          <span class="lbl">New Password</span>
+          <input type="password" id="fpPass" placeholder="New Password" />
+        </div>
+      </div>
+
       <div class="err-msg" id="errFp"></div>
       <button type="button" class="submit-btn" onclick="handleReset()">Update Password &amp; Sign In</button>
     </div>
