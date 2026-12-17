@@ -92,6 +92,32 @@
       border-width: 4px 4px 0 0; border-style: solid; border-color: #121622 transparent transparent transparent;
     }
     .dot { width: 3.2px; height: 3.2px; border-radius: 50%; background: #f7df9c; }
+
+    /* Footer + Admin Auth Modal */
+    .vp-footer {
+      max-width: 960px; margin: 12px auto 0; padding: 10px 14px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.52); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.82); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 700; color: #374151;
+    }
+    .admin-foot-btn {
+      padding: 6px 11px; border-radius: 10px; border: 1px solid #d4af37;
+      background: #141926; color: #f7df9c; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    }
+    .auth-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(17, 24, 39, 0.5);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .auth-box {
+      width: 100%; max-width: 360px; border-radius: 20px; padding: 16px;
+      background: rgba(242, 245, 252, 0.96); border: 1.5px solid #ffffff;
+      box-shadow: 0 16px 36px rgba(17, 24, 39, 0.22);
+    }
+    .auth-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .auth-lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
+    .auth-inp { width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; font-size: 14px; }
+    .auth-err { margin-top: 8px; font-size: 12px; font-weight: 700; color: #b91c1c; min-height: 16px; }
+    .auth-sub { width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px; border: 1px solid #d4af37; background: #141926; color: #f7df9c; font-size: 13px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -113,7 +139,7 @@
   <div class="wrap">
     <div class="card">
       <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
-      <div class="sub">Refer &amp; Earn: <strong class="peri">6%</strong> | Bank: <span>HDFC BANK **** 7841</span></div>
+      <div class="sub">Refer &amp; Earn: <strong class="peri" id="dashRefPct">6%</strong> | Bank: <span id="dashBank">HDFC BANK **** 7841</span></div>
       <div class="row">
         <a href="add-fund.html" class="btn b-add">Add Fund</a>
         <a href="withdraw.html" class="btn b-wd">Withdrawal Fund</a>
@@ -124,7 +150,7 @@
       <div class="mbox">
         <div>
           <span class="lbl">Investment Amount</span>
-          <div class="val v1-real">Rs. 2,50,000.00</div>
+          <div class="val v1-real" id="valInv">Rs. 2,50,000.00</div>
           <div class="val mask-val v1-mask">Rs. ******</div>
         </div>
         <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
@@ -133,7 +159,7 @@
       <div class="mbox">
         <div>
           <span class="lbl">Interest Amount</span>
-          <div class="val ok v2-real">Rs. 14,250.00</div>
+          <div class="val ok v2-real" id="valInt">Rs. 14,250.00</div>
           <div class="val ok mask-val v2-mask">Rs. ******</div>
         </div>
         <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
@@ -142,19 +168,88 @@
       <div class="mbox">
         <div>
           <span class="lbl">Instant Bonus</span>
-          <div class="val peri v3-real">Rs. 7,500.00</div>
+          <div class="val peri v3-real" id="valBon">Rs. 7,500.00</div>
           <div class="val peri mask-val v3-mask">Rs. ******</div>
         </div>
         <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
       </div>
 
       <div class="bottom-bar">
-        <div class="st">Status: VP365 Margin session active | Razorpay Protected</div>
+        <div class="st" id="dashStatus">Status: VP365 Margin session active | Razorpay Protected</div>
         <a href="chat.html" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
           <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
         </a>
       </div>
     </div>
+
+    <footer class="vp-footer">
+      <span>VP365 Margin</span>
+      <button type="button" class="admin-foot-btn" onclick="openAdminAuth()">Admin</button>
+    </footer>
   </div>
+
+  <div class="auth-bg" id="authModal" onclick="if(event.target===this)closeAdminAuth()">
+    <div class="auth-box">
+      <div class="auth-top">
+        <strong style="font-size:14px;">Admin Access</strong>
+        <button type="button" class="btn" style="padding:4px 9px;" onclick="closeAdminAuth()">X</button>
+      </div>
+      <label class="auth-lbl" for="admId">Admin ID</label>
+      <input type="text" id="admId" class="auth-inp" placeholder="@2027vp365margine" autocomplete="off" />
+      <label class="auth-lbl" for="admPass">Password</label>
+      <input type="password" id="admPass" class="auth-inp" placeholder="Enter password" onkeydown="if(event.key==='Enter')verifyAdminAuth()" />
+      <div class="auth-err" id="admErr"></div>
+      <button type="button" class="auth-sub" onclick="verifyAdminAuth()">Open Admin</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("vp_admin_state_v1");
+        if (!raw) return;
+        var st = JSON.parse(raw);
+        if (st.user) {
+          if (document.getElementById("hdrSub")) document.getElementById("hdrSub").textContent = st.user.name + " | ID: " + st.user.id;
+          if (document.getElementById("cardTitle")) document.getElementById("cardTitle").textContent = st.user.name + " (" + st.user.id + ")";
+          if (document.getElementById("dashBank")) document.getElementById("dashBank").textContent = st.user.bank;
+          if (document.getElementById("valInv")) document.getElementById("valInv").textContent = st.user.inv;
+          if (document.getElementById("valInt")) document.getElementById("valInt").textContent = st.user.intAmt;
+          if (document.getElementById("valBon")) document.getElementById("valBon").textContent = st.user.bon;
+          if (document.getElementById("dashStatus")) document.getElementById("dashStatus").textContent = "Status: " + st.user.status;
+        }
+        if (st.refMeta && st.refMeta.pct && document.getElementById("dashRefPct")) {
+          document.getElementById("dashRefPct").textContent = st.refMeta.pct;
+        }
+      } catch (e) {}
+    })();
+
+    function openAdminAuth() {
+      var m = document.getElementById("authModal");
+      var e = document.getElementById("admErr");
+      var idInp = document.getElementById("admId");
+      var pInp = document.getElementById("admPass");
+      if (e) e.textContent = "";
+      if (pInp) pInp.value = "";
+      if (m) m.style.display = "flex";
+      if (idInp) idInp.focus();
+    }
+
+    function closeAdminAuth() {
+      var m = document.getElementById("authModal");
+      if (m) m.style.display = "none";
+    }
+
+    function verifyAdminAuth() {
+      var idVal = (document.getElementById("admId").value || "").trim();
+      var pVal = (document.getElementById("admPass").value || "").trim();
+      var err = document.getElementById("admErr");
+      if (idVal === "@2027vp365margine" && pVal === "Shivam365") {
+        window.location.href = "admin/index.html";
+      } else {
+        if (err) err.textContent = "Invalid Admin ID or Password.";
+      }
+    }
+  </script>
 </body>
 </html>
