@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Three-Line Menu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { min-height: 100dvh; color: #111827; padding-bottom: 28px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
+    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .b-del { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    .card { background: rgba(255,255,255,0.78); border: 1.5px solid #fff; border-radius: 20px; padding: 14px; }
+    .lbl { font-size: 10.5px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
+    textarea, input { width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; margin-top: 4px; }
+    textarea { min-height: 66px; }
+    .line-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 11px; background: #fff; border: 1px solid #cbd5e1; margin-top: 7px; font-size: 12.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="btn">&larr; Hub</a>
+    <strong style="font-size:15px;">Three-Line (≡) Menu &amp; Policies</strong>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <strong>Core Policy Sections</strong>
+      <span class="lbl">Terms &amp; Conditions</span><textarea id="tTerms"></textarea>
+      <span class="lbl">Safety</span><textarea id="tSafety"></textarea>
+      <span class="lbl">Security</span><textarea id="tSecurity"></textarea>
+      <span class="lbl">Privacy Policy</span><textarea id="tPrivacy"></textarea>
+      <button class="btn b-dark" style="margin-top:10px;" onclick="savePolicies()">Save Policies</button>
+    </div>
+
+    <div class="card">
+      <strong>Custom Lines (Dashboard &amp; Menu mein live show hongi)</strong>
+      <div style="display:flex;gap:7px;margin-top:8px;">
+        <input id="newLineInp" placeholder="Nayi line likhein..." />
+        <button class="btn b-dark" onclick="addLine()">+ Add Line</button>
+      </div>
+      <div id="linesBox"></div>
+    </div>
+  </div>
+  <script src="store.js"></script>
+  <script>
+    var st = VPStore.load();
+    function fill() {
+      tTerms.value = st.menuConfig.terms;
+      tSafety.value = st.menuConfig.safety;
+      tSecurity.value = st.menuConfig.security;
+      tPrivacy.value = st.menuConfig.privacy;
+      renderLines();
+    }
+    function savePolicies() {
+      st.menuConfig.terms = tTerms.value.trim();
+      st.menuConfig.safety = tSafety.value.trim();
+      st.menuConfig.security = tSecurity.value.trim();
+      st.menuConfig.privacy = tPrivacy.value.trim();
+      VPStore.save(st);
+    }
+    function addLine() {
+      var v = newLineInp.value.trim();
+      if (!v) return;
+      st.menuConfig.customLines.push(v);
+      newLineInp.value = "";
+      VPStore.save(st); renderLines();
+    }
+    function delLine(i) {
+      st.menuConfig.customLines.splice(i, 1);
+      VPStore.save(st); renderLines();
+    }
+    function renderLines() {
+      linesBox.innerHTML = st.menuConfig.customLines.map(function (l, i) {
+        return '<div class="line-row"><span>' + l + '</span><button class="btn b-del" onclick="delLine(' + i + ')">Delete</button></div>';
+      }).join("");
+    }
+    fill();
+  </script>
+</body>
+</html>
