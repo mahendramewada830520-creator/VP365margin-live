@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Withdraw Requests</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { min-height: 100dvh; color: #111827; padding-bottom: 28px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
+    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 6px 10px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .b-ok { background: #047857; color: #fff; border-color: #047857; }
+    .b-fail { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    .card { background: rgba(255,255,255,0.78); border: 1.5px solid #fff; border-radius: 20px; padding: 14px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; }
+    .row { padding: 11px; border-radius: 13px; background: #fff; border: 1px solid #cbd5e1; margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .st { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .PENDING { background: #fef3c7; color: #92400e; }
+    .SUCCESS { background: #d1fae5; color: #065f46; }
+    .FAILED { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="btn">&larr; Hub</a>
+    <strong style="font-size:15px;">Withdrawal Requests</strong>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <strong>+ Manual Withdrawal Request</strong>
+      <div class="grid2">
+        <select id="cSel"></select>
+        <input type="number" id="amtInp" placeholder="Amount (e.g. 5000)" />
+      </div>
+      <button class="btn b-dark" style="margin-top:8px;" onclick="addReq()">Add as PENDING</button>
+    </div>
+    <div class="card">
+      <strong>Customer Withdrawals List</strong>
+      <div id="listBox"></div>
+    </div>
+  </div>
+  <script src="store.js"></script>
+  <script>
+    var st = VPStore.load();
+    cSel.innerHTML = st.customers.map(function (c) {
+      return '<option value="' + c.id + '">' + c.name + ' (' + c.id + ')</option>';
+    }).join("");
+
+    function setStatus(reqId, status) {
+      var r = st.withdrawRequests.find(function (x) { return x.reqId === reqId; });
+      if (!r) return;
+      r.status = status;
+      VPStore.save(st); render();
+    }
+    function addReq() {
+      var amt = Number(amtInp.value || 0);
+      if (amt <= 0) return;
+      st.withdrawRequests.unshift({
+        reqId: "WD-" + Math.floor(710 + Math.random() * 89),
+        customerId: cSel.value,
+        amount: amt,
+        mode: "Bank",
+        utr: "-",
+        status: "PENDING",
+        time: new Date().toLocaleTimeString()
+      });
+      amtInp.value = "";
+      VPStore.save(st); render();
+    }
+    function render() {
+      st = VPStore.load();
+      listBox.innerHTML = st.withdrawRequests.map(function (r) {
+        var c = VPStore.findCustomer(st, r.customerId);
+        return '<div class="row">' +
+          '<div><strong>' + (c ? c.name : r.customerId) + ' (' + r.customerId + ')</strong> • ' + r.reqId + ' <span class="st ' + r.status + '">' + r.status + '</span>' +
+          '<div style="font-size:12px;margin-top:3px;">Amount: <strong>' + VPStore.fmtRs(r.amount) + '</strong> | Bank: ' + (c ? c.bank.bankName + ' ' + c.bank.acc : '') + '</div></div>' +
+          '<div style="display:flex;gap:5px;align-items:center;">' +
+            '<button class="btn b-ok" onclick="setStatus(\'' + r.reqId + '\',\'SUCCESS\')">Mark SUCCESS</button>' +
+            '<button class="btn b-fail" onclick="setStatus(\'' + r.reqId + '\',\'FAILED\')">Mark FAILED</button>' +
+          '</div></div>';
+      }).join("");
+    }
+    render();
+  </script>
+</body>
+</html>
