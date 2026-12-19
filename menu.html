@@ -7,41 +7,97 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
-      min-height: 100dvh; color: #111827; padding-bottom: 24px;
+      min-height: 100dvh; color: #111827; padding-bottom: 28px;
       background:
         radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
         radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
     header {
-      position: sticky; top: 0; background: rgba(242,245,252,0.75); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.78); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 10px 12px;
+      display: flex; align-items: center; gap: 9px;
     }
     .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
-    .card { background: rgba(255,255,255,0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.9); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
-    .item { display: block; padding: 12px 14px; border-radius: 13px; background: rgba(255,255,255,0.85); border: 1px solid #cbd5e1; color: #111827; font-size: 13px; font-weight: 800; text-decoration: none; }
-    .logout { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; text-align: center; margin-top: 4px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
+    .card {
+      background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92); border-radius: 18px; padding: 14px;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06);
+    }
+    .sec-title { font-size: 13.5px; font-weight: 900; color: #111827; margin-bottom: 5px; }
+    .sec-txt { font-size: 12.5px; color: #374151; line-height: 1.5; font-weight: 600; }
+    .line-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+    .line-item { padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.86); border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 700; color: #111827; }
+    .nav-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { padding: 8px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; color: #111827; text-decoration: none; font-size: 12px; font-weight: 800; }
   </style>
 </head>
 <body>
   <header>
-    <a href="dashboard.html" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-    <strong style="font-size:15px;">VP365 margin Menu</strong>
+    <a href="dashboard.html" class="back-btn">&larr; Dashboard</a>
+    <strong style="font-size:15px;">VP365 Menu &amp; Policies</strong>
   </header>
+
   <div class="wrap">
+    <div class="card nav-row">
+      <a href="dashboard.html" class="nav-btn">Dashboard</a>
+      <a href="add-fund.html" class="nav-btn">Add Fund</a>
+      <a href="withdraw.html" class="nav-btn">Withdraw</a>
+      <a href="payment-history.html" class="nav-btn">History</a>
+      <a href="refer-earn.html" class="nav-btn">Refer &amp; Earn</a>
+      <a href="chat.html" class="nav-btn">Support Chat</a>
+    </div>
+
     <div class="card">
-      <a href="dashboard.html" class="item">Dashboard</a>
-      <a href="add-fund.html" class="item">Add Funds</a>
-      <a href="withdraw.html" class="item">Withdrawal Fund</a>
-      <a href="payment-history.html" class="item">Payment History</a>
-      <a href="refer-earn.html" class="item">Refer &amp; Earn (6%)</a>
-      <a href="chat.html" class="item">Support Chat</a>
-      <a href="index.html" class="item logout">Logout</a>
+      <div class="sec-title">Terms &amp; Conditions</div>
+      <div class="sec-txt" id="pTerms">Loading...</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Safety</div>
+      <div class="sec-txt" id="pSafety">Loading...</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Security</div>
+      <div class="sec-txt" id="pSecurity">Loading...</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Privacy Policy</div>
+      <div class="sec-txt" id="pPrivacy">Loading...</div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Admin Notices &amp; Updates</div>
+      <ul class="line-list" id="pLines"></ul>
     </div>
   </div>
+
+  <script>
+    function syncMenu() {
+      try {
+        var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
+        var cfg = st.menuConfig || {};
+        document.getElementById("pTerms").textContent = cfg.terms || "All margin allocations are subject to risk disclosures.";
+        document.getElementById("pSafety").textContent = cfg.safety || "Escrow-backed fund routing with UTR verification.";
+        document.getElementById("pSecurity").textContent = cfg.security || "Session protection and masked account displays.";
+        document.getElementById("pPrivacy").textContent = cfg.privacy || "Customer bank details are restricted to authorized admins.";
+
+        var lines = Array.isArray(cfg.customLines) ? cfg.customLines : [];
+        var box = document.getElementById("pLines");
+        box.innerHTML = lines.length
+          ? lines.map(function (l) { return '<li class="line-item">' + l + '</li>'; }).join("")
+          : '<li class="line-item">No custom notices added yet.</li>';
+      } catch (e) {}
+    }
+
+    syncMenu();
+    window.addEventListener("storage", function (e) { if (e.key === "vp_admin_state_v1") syncMenu(); });
+    window.addEventListener("focus", syncMenu);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) syncMenu(); });
+  </script>
 </body>
 </html>
