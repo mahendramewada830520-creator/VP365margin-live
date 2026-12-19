@@ -2,386 +2,58 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Admin Customer Directory</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VP365 Admin — Control Hub</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      min-height: 100dvh; color: #111827; padding-bottom: 32px;
-      background:
-        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
-        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
-    }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(242, 245, 252, 0.78); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .hdr-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #fff; flex-shrink: 0; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .btitle { font-size: 14px; font-weight: 900; }
-    .btitle span { font-size: 9px; letter-spacing: 1.2px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
-
-    .wrap { max-width: 760px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-    .card {
-      background: rgba(255, 255, 255, 0.68); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border: 1.5px solid rgba(255, 255, 255, 0.92); border-radius: 22px; padding: 15px;
-      box-shadow: 0 14px 34px rgba(17, 24, 39, 0.09);
-    }
-
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
-    .stat-box { padding: 10px; border-radius: 14px; background: rgba(255,255,255,0.82); border: 1px solid #cbd5e1; }
-    .stat-lbl { font-size: 10px; font-weight: 800; color: #4b5563; text-transform: uppercase; }
-    .stat-val { font-size: 17px; font-weight: 900; margin-top: 3px; }
-
-    .toolbar { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-    .search-inp { flex: 1; min-width: 170px; padding: 9px 11px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; }
-    .f-btn { padding: 8px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 11.5px; font-weight: 800; cursor: pointer; }
-    .f-btn.active { background: #141926; color: #f7df9c; border-color: #d4af37; }
-
-    .seq-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .cust-row {
-      padding: 12px; border-radius: 15px; background: rgba(255,255,255,0.86); border: 1px solid #cbd5e1;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .cust-row.selected { border-color: #d4af37; box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25); }
-    .id-link {
-      border: none; background: #141926; color: #f7df9c; border-radius: 8px;
-      padding: 3px 8px; font-size: 11px; font-weight: 800; cursor: pointer; margin-left: 6px;
-    }
-    .badge-funded { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; margin-left: 6px; }
-    .badge-signed { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; margin-left: 6px; }
-    .meta { font-size: 11.5px; color: #374151; font-weight: 600; margin-top: 4px; }
-    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn { padding: 7px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 11.5px; font-weight: 800; cursor: pointer; text-decoration: none; }
-    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { min-height: 100dvh; color: #111827; padding-bottom: 28px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
+    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
     .b-del { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
-
-    .detail-box { margin-top: 10px; padding: 12px; border-radius: 15px; background: rgba(255,255,255,0.88); border: 1px solid #cbd5e1; }
-    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
-    .kv { padding: 9px 10px; border-radius: 11px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 12px; }
-    .kv span { display: block; font-size: 10px; color: #64748b; font-weight: 800; text-transform: uppercase; }
-    .kv strong { display: block; margin-top: 2px; font-size: 13px; }
-
-    .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 8px; }
-    input, select { width: 100%; margin-top: 4px; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; }
-    .toast { margin-top: 8px; padding: 8px 11px; border-radius: 10px; background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 800; display: none; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+    .tile { display: block; padding: 14px; border-radius: 18px; background: rgba(255,255,255,0.78); border: 1.5px solid #fff; text-decoration: none; color: #111827; box-shadow: 0 10px 24px rgba(17,24,39,0.06); }
+    .tile strong { font-size: 14px; display: block; }
+    .tile span { font-size: 11.5px; color: #4b5563; font-weight: 600; margin-top: 4px; display: block; }
+    .pill { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #141926; color: #f7df9c; }
   </style>
 </head>
 <body>
   <header>
-    <div class="hdr-left">
-      <a href="../dashboard.html" class="back-btn">&larr; User View</a>
-      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-      <div>
-        <div class="btitle">VP365<span>admin</span></div>
-        <div style="font-size:11px;color:#374151;font-weight:600;">Customer Sequence &amp; Full Detail</div>
-      </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="../dashboard.html" class="btn">&larr; User View</a>
+      <strong style="font-size:15px;">VP365 Admin Hub</strong>
     </div>
-    <button type="button" class="btn b-del" onclick="resetDemo()">Reset</button>
+    <button type="button" class="btn b-del" onclick="resetDemo()">Reset Demo</button>
   </header>
-
   <div class="wrap">
-    <div class="card">
-      <div class="stats">
-        <div class="stat-box"><div class="stat-lbl">Total Customers</div><div class="stat-val" id="stTotal">0</div></div>
-        <div class="stat-box"><div class="stat-lbl">Funded / Active</div><div class="stat-val" id="stFunded" style="color:#047857;">0</div></div>
-        <div class="stat-box"><div class="stat-lbl">Signed Only</div><div class="stat-val" id="stSigned" style="color:#92400e;">0</div></div>
-      </div>
-
-      <div class="toolbar">
-        <input type="text" id="qInp" class="search-inp" placeholder="Search name, ID (VP-1001), phone..." oninput="renderList()" />
-        <button type="button" class="f-btn active" id="f-all" onclick="setFilter('all')">All</button>
-        <button type="button" class="f-btn" id="f-funded" onclick="setFilter('funded')">Funded</button>
-        <button type="button" class="f-btn" id="f-signed" onclick="setFilter('signed')">Signed Only</button>
-      </div>
-
-      <div class="seq-list" id="seqList"></div>
-    </div>
-
-    <div class="card" id="detailCard">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <strong style="font-size:15px;" id="dTitle">Customer Detail</strong>
-          <div class="meta" id="dSub" style="margin-top:2px;">Kisi customer ya uski ID par click karein</div>
-        </div>
-        <div class="row-actions">
-          <a href="dashboard.html" class="btn b-dark">Edit Balance</a>
-          <a href="add-fund.html" class="btn">Add Fund Config</a>
-          <a href="withdraw.html" class="btn">Withdrawals</a>
-          <a href="refer-earn.html" class="btn">Referrals</a>
-          <a href="chat.html" class="btn">Chat</a>
-        </div>
-      </div>
-
-      <div class="grid2" id="dGrid"></div>
-
-      <div class="detail-box">
-        <strong style="font-size:13px;">Customer Status &amp; Activity Log</strong>
-        <div class="grid2">
-          <div>
-            <span class="lbl">Account Stage</span>
-            <select id="dStage">
-              <option value="FUNDED">FUNDED (Active Margin)</option>
-              <option value="SIGNED_ONLY">SIGNED_ONLY (No Fund Yet)</option>
-            </select>
-          </div>
-          <div>
-            <span class="lbl">Signed Date</span>
-            <input type="text" id="dSignedAt" />
-          </div>
-        </div>
-        <div style="margin-top:8px;display:flex;gap:7px;flex-wrap:wrap;">
-          <button type="button" class="btn b-dark" onclick="saveCustomerStage()">Save Stage &amp; Sync Active User</button>
-        </div>
-        <div class="meta" id="dTxSummary" style="margin-top:10px;"></div>
-        <div class="meta" id="dRefSummary" style="margin-top:4px;"></div>
-        <div class="meta" id="dChatSummary" style="margin-top:4px;"></div>
-      </div>
-
-      <div class="detail-box">
-        <strong style="font-size:13px;">+ Add New Customer to Sequence</strong>
-        <div class="grid2">
-          <div><span class="lbl">Name</span><input type="text" id="nName" placeholder="Rohit Verma" /></div>
-          <div><span class="lbl">ID</span><input type="text" id="nId" placeholder="VP-1005" /></div>
-          <div><span class="lbl">Phone</span><input type="text" id="nPhone" placeholder="+91 98260 00000" /></div>
-          <div><span class="lbl">Stage</span>
-            <select id="nStage">
-              <option value="SIGNED_ONLY">SIGNED_ONLY</option>
-              <option value="FUNDED">FUNDED</option>
-            </select>
-          </div>
-        </div>
-        <div style="margin-top:8px;">
-          <button type="button" class="btn b-dark" onclick="addCustomer()">Add Customer</button>
-        </div>
-      </div>
-
-      <div class="toast" id="toast"></div>
-    </div>
+    <div class="grid" id="hubGrid"></div>
   </div>
-
+  <script src="store.js"></script>
   <script>
-    var KEY = "vp_admin_state_v1";
-    var filterMode = "all";
+    function renderHub() {
+      var st = VPStore.load();
+      var pendingAdd = st.addFundRequests.filter(function (r) { return r.status === "PENDING"; }).length;
+      var pendingWd = st.withdrawRequests.filter(function (r) { return r.status === "PENDING"; }).length;
+      var totalRefs = st.customers.reduce(function (a, c) { return a + (c.referrals || []).length; }, 0);
+      var totalMsgs = st.customers.reduce(function (a, c) { return a + (c.chats || []).length; }, 0);
 
-    var DEFAULT_CUSTOMERS = [
-      {
-        id: "VP-1001", name: "Aarav Sharma", phone: "+91 98261 11001", bank: "HDFC BANK **** 7841",
-        stage: "FUNDED", signedAt: "2026-11-12 10:15 AM",
-        inv: "Rs. 2,50,000.00", intAmt: "Rs. 14,250.00", bon: "Rs. 7,500.00",
-        status: "VP365 Margin session active | Razorpay Protected",
-        txCount: 2, refCount: 3, lastChat: "Need help with withdrawal limit."
-      },
-      {
-        id: "VP-1002", name: "Ananya Singh", phone: "+91 98261 11002", bank: "ICICI BANK **** 4419",
-        stage: "FUNDED", signedAt: "2026-11-19 04:40 PM",
-        inv: "Rs. 1,20,000.00", intAmt: "Rs. 6,400.00", bon: "Rs. 3,500.00",
-        status: "Active margin account",
-        txCount: 1, refCount: 1, lastChat: "Referral bonus credited?"
-      },
-      {
-        id: "VP-1003", name: "Vikram Joshi", phone: "+91 98261 11003", bank: "SBI **** 9021",
-        stage: "SIGNED_ONLY", signedAt: "2026-12-16 02:10 PM",
-        inv: "Rs. 0.00", intAmt: "Rs. 0.00", bon: "Rs. 0.00",
-        status: "Signed up only — awaiting first deposit",
-        txCount: 0, refCount: 0, lastChat: "Signed up via referral link."
-      },
-      {
-        id: "VP-1004", name: "Kabir Mehta", phone: "+91 98261 11004", bank: "AXIS BANK **** 3310",
-        stage: "SIGNED_ONLY", signedAt: "2026-12-18 09:22 AM",
-        inv: "Rs. 0.00", intAmt: "Rs. 0.00", bon: "Rs. 0.00",
-        status: "Signed up only — KYC/bank pending",
-        txCount: 0, refCount: 0, lastChat: "No messages yet."
-      }
-    ];
+      var tiles = [
+        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: st.customers.length + " Customers" },
+        { href: "add-fund.html", title: "2. Add Fund Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingAdd + " Pending" },
+        { href: "withdraw.html", title: "3. Withdraw Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingWd + " Pending" },
+        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign photo", badge: totalRefs + " Refs | " + st.referralCampaign.defaultPct + "%" },
+        { href: "chat.html", title: "5. Live Chat List", sub: "Customer name + ID click karke live chat open", badge: totalMsgs + " Msgs" },
+        { href: "menu.html", title: "6. Three-Line (≡) Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: st.menuConfig.customLines.length + " Custom Lines" }
+      ];
 
-    function loadState() {
-      var st = {};
-      try { st = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
-      if (!Array.isArray(st.customers) || !st.customers.length) {
-        st.customers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
-      }
-      if (!st.activeCustomerId) st.activeCustomerId = st.customers[0].id;
-      return st;
+      hubGrid.innerHTML = tiles.map(function (t) {
+        return '<a class="tile" href="' + t.href + '"><strong>' + t.title + '</strong><span>' + t.sub + '</span><span class="pill">' + t.badge + '</span></a>';
+      }).join("");
     }
-
-    var state = loadState();
-    syncActiveToUser(getSelected());
-    saveState();
-
-    function saveState() {
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function getSelected() {
-      for (var i = 0; i < state.customers.length; i++) {
-        if (state.customers[i].id === state.activeCustomerId) return state.customers[i];
-      }
-      return state.customers[0];
-    }
-
-    function syncActiveToUser(c) {
-      if (!c) return;
-      state.activeCustomerId = c.id;
-      state.user = {
-        name: c.name, id: c.id, bank: c.bank,
-        inv: c.inv, intAmt: c.intAmt, bon: c.bon, status: c.status
-      };
-    }
-
-    function toast(msg) {
-      var el = document.getElementById("toast");
-      el.textContent = msg; el.style.display = "block";
-      setTimeout(function () { el.style.display = "none"; }, 2000);
-    }
-
-    function setFilter(mode) {
-      filterMode = mode;
-      ["all", "funded", "signed"].forEach(function (m) {
-        document.getElementById("f-" + m).className = "f-btn" + (m === mode ? " active" : "");
-      });
-      renderList();
-    }
-
-    function renderStats() {
-      var funded = 0, signed = 0;
-      state.customers.forEach(function (c) {
-        if (c.stage === "FUNDED") funded++; else signed++;
-      });
-      document.getElementById("stTotal").textContent = state.customers.length;
-      document.getElementById("stFunded").textContent = funded;
-      document.getElementById("stSigned").textContent = signed;
-    }
-
-    function renderList() {
-      renderStats();
-      var q = (document.getElementById("qInp").value || "").trim().toLowerCase();
-      var box = document.getElementById("seqList");
-      box.innerHTML = "";
-
-      var seq = 0;
-      state.customers.forEach(function (c) {
-        if (filterMode === "funded" && c.stage !== "FUNDED") return;
-        if (filterMode === "signed" && c.stage !== "SIGNED_ONLY") return;
-        var hay = (c.name + " " + c.id + " " + c.phone + " " + c.stage).toLowerCase();
-        if (q && hay.indexOf(q) === -1) return;
-
-        seq++;
-        var isSel = c.id === state.activeCustomerId;
-        var badge = c.stage === "FUNDED"
-          ? '<span class="badge-funded">FUNDED</span>'
-          : '<span class="badge-signed">SIGNED ONLY</span>';
-
-        var row = document.createElement("div");
-        row.className = "cust-row" + (isSel ? " selected" : "");
-        row.innerHTML =
-          '<div>' +
-            '<div><strong>#' + seq + ' ' + c.name + '</strong>' +
-              '<button type="button" class="id-link" onclick="selectCustomer(\'' + c.id + '\')">' + c.id + '</button>' +
-              badge +
-            '</div>' +
-            '<div class="meta">Phone: ' + c.phone + ' | Signed: ' + c.signedAt + ' | Inv: ' + c.inv + '</div>' +
-          '</div>' +
-          '<div class="row-actions">' +
-            '<button type="button" class="btn b-dark" onclick="selectCustomer(\'' + c.id + '\')">Open Detail</button>' +
-          '</div>';
-        box.appendChild(row);
-      });
-
-      if (!box.children.length) {
-        box.innerHTML = '<div class="meta">Is filter/search mein koi customer nahi mila.</div>';
-      }
-    }
-
-    function selectCustomer(id) {
-      var found = null;
-      for (var i = 0; i < state.customers.length; i++) {
-        if (state.customers[i].id === id) { found = state.customers[i]; break; }
-      }
-      if (!found) return;
-      syncActiveToUser(found);
-      saveState();
-      renderList();
-      renderDetail();
-      toast(found.name + " (" + found.id + ") selected.");
-    }
-
-    function renderDetail() {
-      var c = getSelected();
-      if (!c) return;
-      document.getElementById("dTitle").textContent = c.name + " (" + c.id + ")";
-      document.getElementById("dSub").textContent = "Signed: " + c.signedAt + " | Status: " + c.stage;
-      document.getElementById("dStage").value = c.stage;
-      document.getElementById("dSignedAt").value = c.signedAt;
-
-      document.getElementById("dGrid").innerHTML =
-        '<div class="kv"><span>Customer ID</span><strong>' + c.id + '</strong></div>' +
-        '<div class="kv"><span>Phone</span><strong>' + c.phone + '</strong></div>' +
-        '<div class="kv"><span>Bank</span><strong>' + c.bank + '</strong></div>' +
-        '<div class="kv"><span>Investment</span><strong>' + c.inv + '</strong></div>' +
-        '<div class="kv"><span>Interest</span><strong>' + c.intAmt + '</strong></div>' +
-        '<div class="kv"><span>Instant Bonus</span><strong>' + c.bon + '</strong></div>';
-
-      document.getElementById("dTxSummary").textContent = "Payments / Withdrawals: " + c.txCount + " records";
-      document.getElementById("dRefSummary").textContent = "Referrals: " + c.refCount + " referred users";
-      document.getElementById("dChatSummary").textContent = "Latest Chat: " + c.lastChat;
-    }
-
-    function saveCustomerStage() {
-      var c = getSelected();
-      if (!c) return;
-      c.stage = document.getElementById("dStage").value;
-      c.signedAt = document.getElementById("dSignedAt").value.trim() || c.signedAt;
-      syncActiveToUser(c);
-      saveState();
-      renderList();
-      renderDetail();
-      toast("Stage saved & synced.");
-    }
-
-    function addCustomer() {
-      var name = document.getElementById("nName").value.trim();
-      var id = document.getElementById("nId").value.trim();
-      var phone = document.getElementById("nPhone").value.trim();
-      var stage = document.getElementById("nStage").value;
-      if (!name || !id) { toast("Name aur ID dono zaroori hain."); return; }
-
-      var newC = {
-        id: id, name: name, phone: phone || "Not provided", bank: "Pending Bank Link",
-        stage: stage, signedAt: new Date().toLocaleString(),
-        inv: stage === "FUNDED" ? "Rs. 10,000.00" : "Rs. 0.00",
-        intAmt: "Rs. 0.00", bon: "Rs. 0.00",
-        status: stage === "FUNDED" ? "Active margin account" : "Signed up only — awaiting deposit",
-        txCount: 0, refCount: 0, lastChat: "No messages yet."
-      };
-      state.customers.push(newC);
-      syncActiveToUser(newC);
-      saveState();
-      document.getElementById("nName").value = "";
-      document.getElementById("nId").value = "";
-      document.getElementById("nPhone").value = "";
-      renderList();
-      renderDetail();
-      toast("New customer added in sequence.");
-    }
-
-    function resetDemo() {
-      state.customers = JSON.parse(JSON.stringify(DEFAULT_CUSTOMERS));
-      syncActiveToUser(state.customers[0]);
-      saveState();
-      renderList();
-      renderDetail();
-      toast("Customer sequence reset.");
-    }
-
-    renderList();
-    renderDetail();
+    function resetDemo() { VPStore.reset(); renderHub(); }
+    renderHub();
   </script>
 </body>
 </html>
