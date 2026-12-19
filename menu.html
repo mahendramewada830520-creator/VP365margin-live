@@ -3,101 +3,280 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Menu</title>
+  <title>VP365 margin — Luxury Menu</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      min-height: 100dvh; color: #111827; padding-bottom: 28px;
+      min-height: 100dvh; color: #f8fafc; padding-bottom: 34px;
       background:
-        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
-        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+        radial-gradient(circle at 15% 12%, rgba(212, 175, 55, 0.24), transparent 40%),
+        radial-gradient(circle at 86% 20%, rgba(148, 163, 184, 0.16), transparent 45%),
+        linear-gradient(155deg, #0b0f19 0%, #111827 55%, #090d16 100%);
     }
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(242, 245, 252, 0.78); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 10px 12px;
-      display: flex; align-items: center; gap: 9px;
+      position: sticky; top: 0; z-index: 25;
+      background: rgba(11, 15, 25, 0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.28); padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
-    .card {
-      background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px);
-      border: 1.5px solid rgba(255, 255, 255, 0.92); border-radius: 18px; padding: 14px;
-      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06);
+    .hdr-l { display: flex; align-items: center; gap: 10px; }
+    .back-btn {
+      padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.06); color: #f7df9c; font-size: 12px; font-weight: 800; text-decoration: none;
     }
-    .sec-title { font-size: 13.5px; font-weight: 900; color: #111827; margin-bottom: 5px; }
-    .sec-txt { font-size: 12.5px; color: #374151; line-height: 1.5; font-weight: 600; }
-    .line-list { list-style: none; display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
-    .line-item { padding: 9px 11px; border-radius: 11px; background: rgba(255,255,255,0.86); border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 700; color: #111827; }
-    .nav-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .nav-btn { padding: 8px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; color: #111827; text-decoration: none; font-size: 12px; font-weight: 800; }
+    .btitle { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
+    .btitle span { color: #d4af37; font-size: 10px; text-transform: uppercase; margin-left: 5px; letter-spacing: 1.4px; }
+
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .menu-item {
+      width: 100%; text-align: left; padding: 14px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+    }
+    .menu-item:hover { border-color: rgba(212, 175, 55, 0.55); background: rgba(255, 255, 255, 0.08); }
+    .m-title { font-size: 14px; font-weight: 800; color: #f7df9c; }
+    .m-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; font-weight: 600; }
+    .chev { font-size: 16px; color: #d4af37; font-weight: 900; }
+
+    .sec-card {
+      padding: 14px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .sec-head { font-size: 12px; font-weight: 800; color: #d4af37; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .line-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .line-item {
+      padding: 9px 12px; border-radius: 11px; background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12.5px; color: #e2e8f0; font-weight: 600;
+    }
+
+    /* Scrollable Luxury Box Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(3, 6, 12, 0.76);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 82dvh; display: flex; flex-direction: column;
+      border-radius: 20px; background: #111827; border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+    }
+    .modal-top {
+      padding: 13px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-title { font-size: 14.5px; font-weight: 900; color: #f7df9c; }
+    .close-btn {
+      padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08); color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .modal-scroll {
+      padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      font-size: 13px; line-height: 1.65; color: #e2e8f0;
+    }
+    .lbl { display: block; font-size: 10.5px; font-weight: 800; color: #d4af37; text-transform: uppercase; margin-top: 10px; }
+    .inp {
+      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06);
+      color: #fff; font-size: 13.5px; outline: none;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+    .save-btn {
+      margin-top: 14px; width: 100%; padding: 11px; border-radius: 12px;
+      border: 1px solid #d4af37; background: #d4af37; color: #0b0f19; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .saved-msg { margin-top: 8px; font-size: 12px; font-weight: 800; color: #34d399; min-height: 16px; }
+    .sup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .sup-link {
+      padding: 12px; border-radius: 13px; text-decoration: none; text-align: center;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(212, 175, 55, 0.35);
+      color: #f7df9c; font-size: 12.5px; font-weight: 800;
+    }
+    .sub-block { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .sub-block:last-child { border-bottom: none; margin-bottom: 0; }
   </style>
 </head>
 <body>
   <header>
-    <a href="dashboard.html" class="back-btn">&larr; Dashboard</a>
-    <strong style="font-size:15px;">VP365 Menu &amp; Policies</strong>
+    <div class="hdr-l">
+      <a href="dashboard.html" class="back-btn">&larr; Dashboard</a>
+      <div class="btitle">VP365<span>luxury menu</span></div>
+    </div>
   </header>
 
   <div class="wrap">
-    <div class="card nav-row">
-      <a href="dashboard.html" class="nav-btn">Dashboard</a>
-      <a href="add-fund.html" class="nav-btn">Add Fund</a>
-      <a href="withdraw.html" class="nav-btn">Withdraw</a>
-      <a href="payment-history.html" class="nav-btn">History</a>
-      <a href="refer-earn.html" class="nav-btn">Refer &amp; Earn</a>
-      <a href="chat.html" class="nav-btn">Support Chat</a>
-    </div>
+    <button type="button" class="menu-item" onclick="openDoc('terms')">
+      <div>
+        <div class="m-title">Terms &amp; Conditions</div>
+        <div class="m-sub">Tap to open scrollable policy box</div>
+      </div>
+      <span class="chev">&rsaquo;</span>
+    </button>
 
-    <div class="card">
-      <div class="sec-title">Terms &amp; Conditions</div>
-      <div class="sec-txt" id="pTerms">Loading...</div>
-    </div>
+    <button type="button" class="menu-item" onclick="openDoc('safety_security')">
+      <div>
+        <div class="m-title">Safety &amp; Security</div>
+        <div class="m-sub">Tap to view escrow safety &amp; payment protection</div>
+      </div>
+      <span class="chev">&rsaquo;</span>
+    </button>
 
-    <div class="card">
-      <div class="sec-title">Safety</div>
-      <div class="sec-txt" id="pSafety">Loading...</div>
-    </div>
+    <button type="button" class="menu-item" onclick="openDoc('privacy')">
+      <div>
+        <div class="m-title">Privacy Policy</div>
+        <div class="m-sub">Tap to view data &amp; authentication terms</div>
+      </div>
+      <span class="chev">&rsaquo;</span>
+    </button>
 
-    <div class="card">
-      <div class="sec-title">Security</div>
-      <div class="sec-txt" id="pSecurity">Loading...</div>
-    </div>
+    <button type="button" class="menu-item" onclick="openSettings()">
+      <div>
+        <div class="m-title">Settings</div>
+        <div class="m-sub">Edit profile (Name, Phone, Email) &amp; Bank details</div>
+      </div>
+      <span class="chev">&rsaquo;</span>
+    </button>
 
-    <div class="card">
-      <div class="sec-title">Privacy Policy</div>
-      <div class="sec-txt" id="pPrivacy">Loading...</div>
-    </div>
+    <button type="button" class="menu-item" onclick="openSupport()">
+      <div>
+        <div class="m-title">Support</div>
+        <div class="m-sub">Add Fund, Withdraw, Refer &amp; Earn, Live Chat</div>
+      </div>
+      <span class="chev">&rsaquo;</span>
+    </button>
 
-    <div class="card">
-      <div class="sec-title">Admin Notices &amp; Updates</div>
-      <ul class="line-list" id="pLines"></ul>
+    <div class="sec-card">
+      <div class="sec-head">Admin Notices &amp; Updates</div>
+      <ul class="line-list" id="noticeList"></ul>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitle">Details</div>
+        <button type="button" class="close-btn" onclick="closeModal()">Close</button>
+      </div>
+      <div class="modal-scroll" id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    function syncMenu() {
-      try {
-        var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
-        var cfg = st.menuConfig || {};
-        document.getElementById("pTerms").textContent = cfg.terms || "All margin allocations are subject to risk disclosures.";
-        document.getElementById("pSafety").textContent = cfg.safety || "Escrow-backed fund routing with UTR verification.";
-        document.getElementById("pSecurity").textContent = cfg.security || "Session protection and masked account displays.";
-        document.getElementById("pPrivacy").textContent = cfg.privacy || "Customer bank details are restricted to authorized admins.";
+    var KEY = "vp_admin_state_v1";
 
-        var lines = Array.isArray(cfg.customLines) ? cfg.customLines : [];
-        var box = document.getElementById("pLines");
-        box.innerHTML = lines.length
-          ? lines.map(function (l) { return '<li class="line-item">' + l + '</li>'; }).join("")
-          : '<li class="line-item">No custom notices added yet.</li>';
-      } catch (e) {}
+    function readState() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function writeState(st) {
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     }
 
-    syncMenu();
-    window.addEventListener("storage", function (e) { if (e.key === "vp_admin_state_v1") syncMenu(); });
-    window.addEventListener("focus", syncMenu);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) syncMenu(); });
+    function getActiveCustomer(st) {
+      if (Array.isArray(st.customers) && st.customers.length) {
+        return st.customers.find(function (c) { return c.id === st.activeCustomerId; }) || st.customers[0];
+      }
+      return null;
+    }
+
+    function renderNotices() {
+      var st = readState();
+      var lines = (st.menuConfig && Array.isArray(st.menuConfig.customLines)) ? st.menuConfig.customLines : [];
+      var box = document.getElementById("noticeList");
+      box.innerHTML = lines.length
+        ? lines.map(function (l) { return '<li class="line-item">' + l + '</li>'; }).join("")
+        : '<li class="line-item">No live notices right now.</li>';
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = html;
+      document.getElementById("modalBg").style.display = "flex";
+    }
+    function closeModal() {
+      document.getElementById("modalBg").style.display = "none";
+    }
+
+    function openDoc(kind) {
+      var st = readState();
+      var cfg = st.menuConfig || {};
+      if (kind === "terms") {
+        openModal(
+          "Terms & Conditions",
+          "<p>" + (cfg.terms || "All margin allocations are subject to verification and platform terms.") + "</p>" +
+          "<p style='margin-top:12px;color:#94a3b8;'>Scroll down to review all terms. Updates pushed from admin reflect automatically across your account.</p>"
+        );
+      } else if (kind === "safety_security") {
+        openModal(
+          "Safety & Security",
+          "<div class='sub-block'><strong style='color:#f7df9c;'>Safety</strong><p style='margin-top:6px;'>" + (cfg.safety || "UTR and escrow verification required for fund approvals.") + "</p></div>" +
+          "<div class='sub-block'><strong style='color:#f7df9c;'>Security</strong><p style='margin-top:6px;'>" + (cfg.security || "Protected session controls and bank masking enabled.") + "</p></div>"
+        );
+      } else {
+        openModal(
+          "Privacy Policy",
+          "<p>" + (cfg.privacy || "Customer profile and bank details remain restricted to authorized sessions.") + "</p>"
+        );
+      }
+    }
+
+    function openSettings() {
+      var st = readState();
+      var c = getActiveCustomer(st) || { name: "Aarav Sharma", phone: "", email: "", bank: {} };
+      var b = c.bank || {};
+      openModal(
+        "Settings — Profile & Bank",
+        "<div class='grid2'>" +
+          "<div><label class='lbl'>Full Name</label><input class='inp' id='sName' value='" + (c.name || "") + "' /></div>" +
+          "<div><label class='lbl'>Mobile Number</label><input class='inp' id='sPhone' value='" + (c.phone || "") + "' /></div>" +
+        "</div>" +
+        "<label class='lbl'>Email Address</label><input class='inp' id='sEmail' value='" + (c.email || "") + "' />" +
+        "<div class='grid2'>" +
+          "<div><label class='lbl'>Bank Name</label><input class='inp' id='sBank' value='" + (b.bankName || "") + "' /></div>" +
+          "<div><label class='lbl'>Account Number</label><input class='inp' id='sAcc' value='" + (b.acc || "") + "' /></div>" +
+        "</div>" +
+        "<div class='grid2'>" +
+          "<div><label class='lbl'>IFSC Code</label><input class='inp' id='sIfsc' value='" + (b.ifsc || "") + "' /></div>" +
+          "<div><label class='lbl'>UPI ID</label><input class='inp' id='sUpi' value='" + (b.upi || "") + "' /></div>" +
+        "</div>" +
+        "<button type='button' class='save-btn' onclick='saveSettings()'>Save Profile &amp; Bank</button>" +
+        "<div class='saved-msg' id='sMsg'></div>"
+      );
+    }
+
+    function saveSettings() {
+      var st = readState();
+      if (!Array.isArray(st.customers) || !st.customers.length) return;
+      var idx = st.customers.findIndex(function (x) { return x.id === st.activeCustomerId; });
+      if (idx === -1) idx = 0;
+      var c = st.customers[idx];
+      c.name = document.getElementById("sName").value.trim() || c.name;
+      c.phone = document.getElementById("sPhone").value.trim();
+      c.email = document.getElementById("sEmail").value.trim();
+      c.bank = c.bank || {};
+      c.bank.bankName = document.getElementById("sBank").value.trim() || c.bank.bankName;
+      c.bank.acc = document.getElementById("sAcc").value.trim() || c.bank.acc;
+      c.bank.ifsc = document.getElementById("sIfsc").value.trim() || c.bank.ifsc;
+      c.bank.upi = document.getElementById("sUpi").value.trim();
+      st.customers[idx] = c;
+      writeState(st);
+      document.getElementById("sMsg").textContent = "Saved & synced with Dashboard!";
+    }
+
+    function openSupport() {
+      openModal(
+        "Support & Quick Actions",
+        "<div class='sup-grid'>" +
+          "<a class='sup-link' href='add-fund.html'>Add Fund</a>" +
+          "<a class='sup-link' href='withdraw.html'>Withdraw</a>" +
+          "<a class='sup-link' href='refer-earn.html'>Refer &amp; Earn</a>" +
+          "<a class='sup-link' href='chat.html'>Live Chat</a>" +
+          "<a class='sup-link' href='payment-history.html' style='grid-column:span 2;'>Payment History</a>" +
+        "</div>"
+      );
+    }
+
+    renderNotices();
+    window.addEventListener("storage", function (e) { if (e.key === KEY) renderNotices(); });
+    window.addEventListener("focus", renderNotices);
   </script>
 </body>
 </html>
