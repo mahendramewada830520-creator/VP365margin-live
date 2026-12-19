@@ -3,95 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Luxury Menu</title>
+  <title>VP365 margin — Luxury Glass Menu</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100dvh; overflow-x: clip; color: #111827; padding-bottom: 34px; }
     body {
-      min-height: 100dvh; color: #f8fafc; padding-bottom: 34px;
       background:
-        radial-gradient(circle at 15% 12%, rgba(212, 175, 55, 0.24), transparent 40%),
-        radial-gradient(circle at 86% 20%, rgba(148, 163, 184, 0.16), transparent 45%),
-        linear-gradient(155deg, #0b0f19 0%, #111827 55%, #090d16 100%);
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.28), transparent 44%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.22), transparent 46%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.20), transparent 48%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
     header {
       position: sticky; top: 0; z-index: 25;
-      background: rgba(11, 15, 25, 0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(212, 175, 55, 0.28); padding: 11px 14px;
+      background: rgba(242, 245, 252, 0.66); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.9); padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
     }
     .hdr-l { display: flex; align-items: center; gap: 10px; }
     .back-btn {
-      padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(212, 175, 55, 0.45);
-      background: rgba(255, 255, 255, 0.06); color: #f7df9c; font-size: 12px; font-weight: 800; text-decoration: none;
+      padding: 7px 12px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.78); color: #111827; font-size: 12px; font-weight: 800; text-decoration: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
-    .btitle { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
-    .btitle span { color: #d4af37; font-size: 10px; text-transform: uppercase; margin-left: 5px; letter-spacing: 1.4px; }
+    .bull-sm {
+      width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #d4af37;
+      overflow: hidden; background: rgba(255, 255, 255, 0.85); flex-shrink: 0;
+    }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btitle { font-size: 15px; font-weight: 900; color: #111827; }
+    .btitle span { color: #8a641c; font-size: 9.5px; text-transform: uppercase; margin-left: 4px; letter-spacing: 1.3px; }
 
-    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .menu-item {
-      width: 100%; text-align: left; padding: 14px 16px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-    }
-    .menu-item:hover { border-color: rgba(212, 175, 55, 0.55); background: rgba(255, 255, 255, 0.08); }
-    .m-title { font-size: 14px; font-weight: 800; color: #f7df9c; }
-    .m-sub { font-size: 11.5px; color: #cbd5e1; margin-top: 2px; font-weight: 600; }
-    .chev { font-size: 16px; color: #d4af37; font-weight: 900; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
 
-    .sec-card {
-      padding: 14px 16px; border-radius: 16px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+    .glass-item {
+      width: 100%; text-align: left; padding: 15px 17px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.44) 100%);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      color: #111827; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .sec-head { font-size: 12px; font-weight: 800; color: #d4af37; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .glass-item:active { transform: scale(0.988); }
+    .glass-item:hover { border-color: rgba(212, 175, 55, 0.85); }
+    .m-title { font-size: 14.5px; font-weight: 900; color: #111827; }
+    .m-sub { font-size: 11.5px; color: #374151; margin-top: 3px; font-weight: 600; }
+    .chev {
+      width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(20, 25, 38, 0.9); color: #f7df9c; border: 1px solid rgba(212, 175, 55, 0.7); font-size: 15px; font-weight: 900; flex-shrink: 0;
+    }
+
+    .glass-card {
+      padding: 15px 17px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 100%);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+    .sec-head { font-size: 11px; font-weight: 900; color: #8a641c; text-transform: uppercase; letter-spacing: 1.1px; margin-bottom: 9px; }
     .line-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
     .line-item {
-      padding: 9px 12px; border-radius: 11px; background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1); font-size: 12.5px; color: #e2e8f0; font-weight: 600;
+      padding: 10px 12px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.92);
+      font-size: 12.5px; color: #111827; font-weight: 700;
     }
 
-    /* Scrollable Luxury Box Modal */
+    /* Ultra-Glassy Scrollable Modal */
     .modal-bg {
-      position: fixed; inset: 0; z-index: 80; background: rgba(3, 6, 12, 0.76);
-      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-box {
       width: 100%; max-width: 560px; max-height: 82dvh; display: flex; flex-direction: column;
-      border-radius: 20px; background: #111827; border: 1.5px solid rgba(212, 175, 55, 0.55);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); overflow: hidden;
+      border-radius: 24px;
+      background: linear-gradient(150deg, rgba(248, 250, 255, 0.90) 0%, rgba(232, 239, 252, 0.84) 100%);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1);
+      overflow: hidden;
     }
     .modal-top {
-      padding: 13px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 13px 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.45);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .modal-title { font-size: 14.5px; font-weight: 900; color: #f7df9c; }
+    .modal-title { font-size: 14.5px; font-weight: 900; color: #111827; }
     .close-btn {
-      padding: 6px 11px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08); color: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer;
+      padding: 6px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.9); color: #111827; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .modal-scroll {
       padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      font-size: 13px; line-height: 1.65; color: #e2e8f0;
+      font-size: 13px; line-height: 1.65; color: #1f2937; font-weight: 600;
     }
-    .lbl { display: block; font-size: 10.5px; font-weight: 800; color: #d4af37; text-transform: uppercase; margin-top: 10px; }
+    .lbl { display: block; font-size: 10.5px; font-weight: 800; color: #4b5563; text-transform: uppercase; margin-top: 10px; }
     .inp {
-      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 11px;
-      border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06);
-      color: #fff; font-size: 13.5px; outline: none;
+      width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.78);
+      color: #111827; font-size: 13.5px; outline: none;
     }
     .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
     .save-btn {
       margin-top: 14px; width: 100%; padding: 11px; border-radius: 12px;
-      border: 1px solid #d4af37; background: #d4af37; color: #0b0f19; font-size: 13px; font-weight: 900; cursor: pointer;
+      border: 1px solid #d4af37; background: #141926; color: #f7df9c; font-size: 13px; font-weight: 900; cursor: pointer;
     }
-    .saved-msg { margin-top: 8px; font-size: 12px; font-weight: 800; color: #34d399; min-height: 16px; }
-    .sup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+    .saved-msg { margin-top: 8px; font-size: 12px; font-weight: 800; color: #047857; min-height: 16px; }
+    .sup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 4px; }
     .sup-link {
-      padding: 12px; border-radius: 13px; text-decoration: none; text-align: center;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(212, 175, 55, 0.35);
-      color: #f7df9c; font-size: 12.5px; font-weight: 800;
+      padding: 13px; border-radius: 14px; text-decoration: none; text-align: center;
+      background: rgba(255, 255, 255, 0.76); border: 1.5px solid rgba(255, 255, 255, 0.95);
+      color: #111827; font-size: 12.5px; font-weight: 800; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.06);
     }
-    .sub-block { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .sup-link.dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .sub-block { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(17, 24, 39, 0.1); }
     .sub-block:last-child { border-bottom: none; margin-bottom: 0; }
   </style>
 </head>
@@ -99,12 +127,13 @@
   <header>
     <div class="hdr-l">
       <a href="dashboard.html" class="back-btn">&larr; Dashboard</a>
-      <div class="btitle">VP365<span>luxury menu</span></div>
+      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" /></div>
+      <div class="btitle">VP365<span>glass menu</span></div>
     </div>
   </header>
 
   <div class="wrap">
-    <button type="button" class="menu-item" onclick="openDoc('terms')">
+    <button type="button" class="glass-item" onclick="openDoc('terms')">
       <div>
         <div class="m-title">Terms &amp; Conditions</div>
         <div class="m-sub">Tap to open scrollable policy box</div>
@@ -112,7 +141,7 @@
       <span class="chev">&rsaquo;</span>
     </button>
 
-    <button type="button" class="menu-item" onclick="openDoc('safety_security')">
+    <button type="button" class="glass-item" onclick="openDoc('safety_security')">
       <div>
         <div class="m-title">Safety &amp; Security</div>
         <div class="m-sub">Tap to view escrow safety &amp; payment protection</div>
@@ -120,7 +149,7 @@
       <span class="chev">&rsaquo;</span>
     </button>
 
-    <button type="button" class="menu-item" onclick="openDoc('privacy')">
+    <button type="button" class="glass-item" onclick="openDoc('privacy')">
       <div>
         <div class="m-title">Privacy Policy</div>
         <div class="m-sub">Tap to view data &amp; authentication terms</div>
@@ -128,7 +157,7 @@
       <span class="chev">&rsaquo;</span>
     </button>
 
-    <button type="button" class="menu-item" onclick="openSettings()">
+    <button type="button" class="glass-item" onclick="openSettings()">
       <div>
         <div class="m-title">Settings</div>
         <div class="m-sub">Edit profile (Name, Phone, Email) &amp; Bank details</div>
@@ -136,7 +165,7 @@
       <span class="chev">&rsaquo;</span>
     </button>
 
-    <button type="button" class="menu-item" onclick="openSupport()">
+    <button type="button" class="glass-item" onclick="openSupport()">
       <div>
         <div class="m-title">Support</div>
         <div class="m-sub">Add Fund, Withdraw, Refer &amp; Earn, Live Chat</div>
@@ -144,7 +173,7 @@
       <span class="chev">&rsaquo;</span>
     </button>
 
-    <div class="sec-card">
+    <div class="glass-card">
       <div class="sec-head">Admin Notices &amp; Updates</div>
       <ul class="line-list" id="noticeList"></ul>
     </div>
@@ -169,7 +198,6 @@
     function writeState(st) {
       try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
     }
-
     function getActiveCustomer(st) {
       if (Array.isArray(st.customers) && st.customers.length) {
         return st.customers.find(function (c) { return c.id === st.activeCustomerId; }) || st.customers[0];
@@ -202,13 +230,13 @@
         openModal(
           "Terms & Conditions",
           "<p>" + (cfg.terms || "All margin allocations are subject to verification and platform terms.") + "</p>" +
-          "<p style='margin-top:12px;color:#94a3b8;'>Scroll down to review all terms. Updates pushed from admin reflect automatically across your account.</p>"
+          "<p style='margin-top:12px;color:#4b5563;'>Scroll down to review all terms. Updates pushed from admin reflect automatically across your account.</p>"
         );
       } else if (kind === "safety_security") {
         openModal(
           "Safety & Security",
-          "<div class='sub-block'><strong style='color:#f7df9c;'>Safety</strong><p style='margin-top:6px;'>" + (cfg.safety || "UTR and escrow verification required for fund approvals.") + "</p></div>" +
-          "<div class='sub-block'><strong style='color:#f7df9c;'>Security</strong><p style='margin-top:6px;'>" + (cfg.security || "Protected session controls and bank masking enabled.") + "</p></div>"
+          "<div class='sub-block'><strong style='color:#8a641c;'>Safety</strong><p style='margin-top:6px;'>" + (cfg.safety || "UTR and escrow verification required for fund approvals.") + "</p></div>" +
+          "<div class='sub-block'><strong style='color:#8a641c;'>Security</strong><p style='margin-top:6px;'>" + (cfg.security || "Protected session controls and bank masking enabled.") + "</p></div>"
         );
       } else {
         openModal(
@@ -265,7 +293,7 @@
       openModal(
         "Support & Quick Actions",
         "<div class='sup-grid'>" +
-          "<a class='sup-link' href='add-fund.html'>Add Fund</a>" +
+          "<a class='sup-link dark' href='add-fund.html'>Add Fund</a>" +
           "<a class='sup-link' href='withdraw.html'>Withdraw</a>" +
           "<a class='sup-link' href='refer-earn.html'>Refer &amp; Earn</a>" +
           "<a class='sup-link' href='chat.html'>Live Chat</a>" +
