@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Luxury Glass Menu</title>
+  <title>VP365 margin — Menu</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { width: 100%; min-height: 100dvh; overflow-x: clip; color: #111827; padding-bottom: 34px; }
@@ -33,7 +33,7 @@
     }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .btitle { font-size: 15px; font-weight: 900; color: #111827; }
-    .btitle span { color: #8a641c; font-size: 9.5px; text-transform: uppercase; margin-left: 4px; letter-spacing: 1.3px; }
+    .btitle span { color: #8a641c; font-size: 10px; text-transform: uppercase; margin-left: 5px; letter-spacing: 1.3px; }
 
     .wrap { max-width: 720px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
 
@@ -55,19 +55,14 @@
       background: rgba(20, 25, 38, 0.9); color: #f7df9c; border: 1px solid rgba(212, 175, 55, 0.7); font-size: 15px; font-weight: 900; flex-shrink: 0;
     }
 
-    .glass-card {
-      padding: 15px 17px; border-radius: 20px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.42) 100%);
-      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-      border: 1.5px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 12px 30px rgba(17, 24, 39, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-    }
-    .sec-head { font-size: 11px; font-weight: 900; color: #8a641c; text-transform: uppercase; letter-spacing: 1.1px; margin-bottom: 9px; }
-    .line-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
-    .line-item {
-      padding: 10px 12px; border-radius: 13px;
-      background: rgba(255, 255, 255, 0.66); border: 1px solid rgba(255, 255, 255, 0.92);
-      font-size: 12.5px; color: #111827; font-weight: 700;
+    .custom-lines { display: flex; flex-direction: column; gap: 11px; }
+    .custom-line-row {
+      padding: 14px 17px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.42) 100%);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 10px 26px rgba(17, 24, 39, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      font-size: 13.5px; font-weight: 800; color: #111827;
     }
 
     /* Ultra-Glassy Scrollable Modal */
@@ -128,7 +123,7 @@
     <div class="hdr-l">
       <a href="dashboard.html" class="back-btn">&larr; Dashboard</a>
       <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" /></div>
-      <div class="btitle">VP365<span>glass menu</span></div>
+      <div class="btitle">VP365<span>menu</span></div>
     </div>
   </header>
 
@@ -173,10 +168,7 @@
       <span class="chev">&rsaquo;</span>
     </button>
 
-    <div class="glass-card">
-      <div class="sec-head">Admin Notices &amp; Updates</div>
-      <ul class="line-list" id="noticeList"></ul>
-    </div>
+    <div class="custom-lines" id="customLinesBox"></div>
   </div>
 
   <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
@@ -205,13 +197,13 @@
       return null;
     }
 
-    function renderNotices() {
+    function renderCustomLines() {
       var st = readState();
       var lines = (st.menuConfig && Array.isArray(st.menuConfig.customLines)) ? st.menuConfig.customLines : [];
-      var box = document.getElementById("noticeList");
-      box.innerHTML = lines.length
-        ? lines.map(function (l) { return '<li class="line-item">' + l + '</li>'; }).join("")
-        : '<li class="line-item">No live notices right now.</li>';
+      var box = document.getElementById("customLinesBox");
+      box.innerHTML = lines.map(function (l) {
+        return '<div class="custom-line-row">' + l + '</div>';
+      }).join("");
     }
 
     function openModal(title, html) {
@@ -302,9 +294,9 @@
       );
     }
 
-    renderNotices();
-    window.addEventListener("storage", function (e) { if (e.key === KEY) renderNotices(); });
-    window.addEventListener("focus", renderNotices);
+    renderCustomLines();
+    window.addEventListener("storage", function (e) { if (e.key === KEY) renderCustomLines(); });
+    window.addEventListener("focus", renderCustomLines);
   </script>
 </body>
 </html>
