@@ -93,7 +93,6 @@
     }
     .dot { width: 3.2px; height: 3.2px; border-radius: 50%; background: #f7df9c; }
 
-    /* Footer + Admin Auth Modal */
     .vp-footer {
       max-width: 960px; margin: 12px auto 0; padding: 10px 14px; border-radius: 16px;
       background: rgba(255, 255, 255, 0.52); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -139,12 +138,16 @@
   <div class="wrap">
     <div class="card">
       <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
-      <div class="sub">Refer &amp; Earn: <strong class="peri" id="dashRefPct">6%</strong> | Bank: <span id="dashBank">HDFC BANK **** 7841</span></div>
+      <div class="sub">
+        Refer &amp; Earn: <strong class="peri" id="dashRefPct">6%</strong> |
+        Margin: <strong class="ok" id="dashMargin">5.7%</strong> |
+        Bank: <span id="dashBank">HDFC Bank • 50100482917841</span>
+      </div>
       <div class="row">
         <a href="add-fund.html" class="btn b-add">Add Fund</a>
         <a href="withdraw.html" class="btn b-wd">Withdrawal Fund</a>
         <a href="payment-history.html" class="btn">Payment History</a>
-        <a href="refer-earn.html" class="btn">Refer &amp; Earn (6%)</a>
+        <a href="refer-earn.html" class="btn" id="refBtn">Refer &amp; Earn (6%)</a>
       </div>
 
       <div class="mbox">
@@ -204,50 +207,68 @@
   </div>
 
   <script>
-    (function () {
+    function fmtRs(n) {
+      var num = Number(n || 0);
+      return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function syncDashboard() {
       try {
         var raw = localStorage.getItem("vp_admin_state_v1");
         if (!raw) return;
         var st = JSON.parse(raw);
-        if (st.user) {
-          if (document.getElementById("hdrSub")) document.getElementById("hdrSub").textContent = st.user.name + " | ID: " + st.user.id;
-          if (document.getElementById("cardTitle")) document.getElementById("cardTitle").textContent = st.user.name + " (" + st.user.id + ")";
-          if (document.getElementById("dashBank")) document.getElementById("dashBank").textContent = st.user.bank;
-          if (document.getElementById("valInv")) document.getElementById("valInv").textContent = st.user.inv;
-          if (document.getElementById("valInt")) document.getElementById("valInt").textContent = st.user.intAmt;
-          if (document.getElementById("valBon")) document.getElementById("valBon").textContent = st.user.bon;
-          if (document.getElementById("dashStatus")) document.getElementById("dashStatus").textContent = "Status: " + st.user.status;
+
+        var cust = null;
+        if (Array.isArray(st.customers) && st.customers.length) {
+          cust = st.customers.find(function (c) { return c.id === st.activeCustomerId; }) || st.customers[0];
         }
-        if (st.refMeta && st.refMeta.pct && document.getElementById("dashRefPct")) {
-          document.getElementById("dashRefPct").textContent = st.refMeta.pct;
-        }
+
+        var name = cust ? cust.name : (st.user && st.user.name) || "Aarav Sharma";
+        var id = cust ? cust.id : (st.user && st.user.id) || "VP-1001";
+        var bankText = cust && cust.bank
+          ? (cust.bank.bankName + " • " + cust.bank.acc)
+          : ((st.user && st.user.bank) || "HDFC BANK **** 7841");
+
+        var inv = cust ? cust.inv : (st.user && st.user.inv);
+        var interest = cust ? cust.interest : (st.user && st.user.intAmt);
+        var bonus = cust ? cust.bonus : (st.user && st.user.bon);
+        var refPct = (cust && cust.refPct != null ? cust.refPct : (st.referralCampaign && st.referralCampaign.defaultPct)) || 6;
+        var marginPct = cust && cust.marginPct != null ? cust.marginPct : 0;
+        var statusText = (st.user && st.user.status) || ("Stage: " + (cust ? cust.stage : "FUNDED") + " | VP365 Margin active");
+
+        document.getElementById("hdrSub").textContent = name + " | ID: " + id;
+        document.getElementById("cardTitle").textContent = name + " (" + id + ")";
+        document.getElementById("dashBank").textContent = bankText;
+        document.getElementById("dashRefPct").textContent = refPct + "%";
+        document.getElementById("refBtn").textContent = "Refer & Earn (" + refPct + "%)";
+        document.getElementById("dashMargin").textContent = marginPct + "%";
+
+        document.getElementById("valInv").textContent = typeof inv === "number" ? fmtRs(inv) : (inv || "Rs. 0.00");
+        document.getElementById("valInt").textContent = typeof interest === "number" ? fmtRs(interest) : (interest || "Rs. 0.00");
+        document.getElementById("valBon").textContent = typeof bonus === "number" ? fmtRs(bonus) : (bonus || "Rs. 0.00");
+        document.getElementById("dashStatus").textContent = "Status: " + statusText;
       } catch (e) {}
-    })();
+    }
+
+    syncDashboard();
+    window.addEventListener("storage", function (e) { if (e.key === "vp_admin_state_v1") syncDashboard(); });
+    window.addEventListener("focus", syncDashboard);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) syncDashboard(); });
 
     function openAdminAuth() {
-      var m = document.getElementById("authModal");
-      var e = document.getElementById("admErr");
-      var idInp = document.getElementById("admId");
-      var pInp = document.getElementById("admPass");
-      if (e) e.textContent = "";
-      if (pInp) pInp.value = "";
-      if (m) m.style.display = "flex";
-      if (idInp) idInp.focus();
+      document.getElementById("admErr").textContent = "";
+      document.getElementById("admPass").value = "";
+      document.getElementById("authModal").style.display = "flex";
+      document.getElementById("admId").focus();
     }
-
-    function closeAdminAuth() {
-      var m = document.getElementById("authModal");
-      if (m) m.style.display = "none";
-    }
-
+    function closeAdminAuth() { document.getElementById("authModal").style.display = "none"; }
     function verifyAdminAuth() {
       var idVal = (document.getElementById("admId").value || "").trim();
       var pVal = (document.getElementById("admPass").value || "").trim();
-      var err = document.getElementById("admErr");
       if (idVal === "@2027vp365margine" && pVal === "Shivam365") {
         window.location.href = "admin/index.html";
       } else {
-        if (err) err.textContent = "Invalid Admin ID or Password.";
+        document.getElementById("admErr").textContent = "Invalid Admin ID or Password.";
       }
     }
   </script>
