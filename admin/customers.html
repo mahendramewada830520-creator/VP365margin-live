@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Customers</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { min-height: 100dvh; color: #111827; padding-bottom: 28px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
+    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    .card { background: rgba(255,255,255,0.78); border: 1.5px solid #fff; border-radius: 20px; padding: 14px; }
+    .row-card { padding: 12px; border-radius: 14px; background: #fff; border: 1px solid #cbd5e1; margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .FUNDED { background: #d1fae5; color: #065f46; }
+    .SIGNED_ONLY { background: #fef3c7; color: #92400e; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; margin-top: 4px; }
+    .lbl { font-size: 10.5px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 8px; }
+    .meta { font-size: 11.5px; color: #374151; font-weight: 600; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="btn">&larr; Hub</a>
+    <strong style="font-size:15px;">Customers &amp; Bank Manager</strong>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <strong>+ Add Customer</strong>
+      <div class="grid2">
+        <div><span class="lbl">Name</span><input id="nName" placeholder="Rohit Verma" /></div>
+        <div><span class="lbl">ID</span><input id="nId" placeholder="VP-1006" /></div>
+        <div><span class="lbl">Bank Name</span><input id="nBank" placeholder="HDFC Bank" /></div>
+        <div><span class="lbl">Account No.</span><input id="nAcc" placeholder="501000112233" /></div>
+      </div>
+      <button class="btn b-dark" style="margin-top:10px;" onclick="addCustomer()">Add Customer</button>
+    </div>
+
+    <div class="card">
+      <strong>Customer Sequence (Bank, Add/Withdraw, Referrals, Margin)</strong>
+      <div id="custList"></div>
+    </div>
+
+    <div class="card" id="editBox">
+      <strong id="edTitle">Edit Customer</strong>
+      <div class="grid2">
+        <div><span class="lbl">Bank Holder</span><input id="eHolder" /></div>
+        <div><span class="lbl">Bank Name</span><input id="eBank" /></div>
+        <div><span class="lbl">Account No</span><input id="eAcc" /></div>
+        <div><span class="lbl">IFSC</span><input id="eIfsc" /></div>
+        <div><span class="lbl">Investment (Rs.)</span><input type="number" id="eInv" /></div>
+        <div><span class="lbl">Interest (Rs.)</span><input type="number" id="eInt" /></div>
+        <div><span class="lbl">Referral %</span><input type="number" id="eRefPct" /></div>
+        <div><span class="lbl">Stage</span>
+          <select id="eStage">
+            <option value="FUNDED">FUNDED</option>
+            <option value="SIGNED_ONLY">SIGNED_ONLY</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn b-dark" style="margin-top:10px;" onclick="saveCustomer()">Save Customer Changes</button>
+    </div>
+  </div>
+  <script src="store.js"></script>
+  <script>
+    var st = VPStore.load();
+    var selectedId = st.activeCustomerId || st.customers[0].id;
+
+    function totalsFor(cid) {
+      var addP = 0, addS = 0, wdP = 0, wdS = 0;
+      st.addFundRequests.forEach(function (r) {
+        if (r.customerId === cid) {
+          if (r.status === "PENDING") addP += r.amount;
+          if (r.status === "SUCCESS") addS += r.amount;
+        }
+      });
+      st.withdrawRequests.forEach(function (r) {
+        if (r.customerId === cid) {
+          if (r.status === "PENDING") wdP += r.amount;
+          if (r.status === "SUCCESS") wdS += r.amount;
+        }
+      });
+      return { addP: addP, addS: addS, wdP: wdP, wdS: wdS };
+    }
+
+    function render() {
+      st = VPStore.load();
+      var box = document.getElementById("custList");
+      box.innerHTML = st.customers.map(function (c, i) {
+        var t = totalsFor(c.id);
+        var refOk = (c.referrals || []).filter(function (x) { return x.status === "SUCCESS"; }).length;
+        return '<div class="row-card">' +
+          '<div>' +
+            '<strong>#' + (i + 1) + ' ' + c.name + ' (' + c.id + ')</strong> <span class="badge ' + c.stage + '">' + c.stage + '</span>' +
+            '<div class="meta">Bank: ' + c.bank.bankName + ' • ' + c.bank.acc + ' (' + c.bank.ifsc + ')</div>' +
+            '<div class="meta">Inv: ' + VPStore.fmtRs(c.inv) + ' | Interest: ' + VPStore.fmtRs(c.interest) + ' | Margin: ' + c.marginPct + '%</div>' +
+            '<div class="meta">Add: ' + VPStore.fmtRs(t.addS) + ' OK (' + VPStore.fmtRs(t.addP) + ' Pending) | Withdraw: ' + VPStore.fmtRs(t.wdS) + ' OK (' + VPStore.fmtRs(t.wdP) + ' Pending) | Refs: ' + refOk + '/' + (c.referrals || []).length + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;align-items:center;">' +
+            '<button class="btn b-dark" onclick="pick(\'' + c.id + '\')">Manage</button>' +
+            '<a class="btn" href="chat.html?cid=' + c.id + '">Chat</a>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+      fillEditor();
+    }
+
+    function pick(id) {
+      selectedId = id;
+      st.activeCustomerId = id;
+      VPStore.save(st);
+      fillEditor();
+    }
+
+    function fillEditor() {
+      var c = VPStore.findCustomer(st, selectedId);
+      if (!c) return;
+      edTitle.textContent = "Edit: " + c.name + " (" + c.id + ")";
+      eHolder.value = c.bank.holder; eBank.value = c.bank.bankName; eAcc.value = c.bank.acc; eIfsc.value = c.bank.ifsc;
+      eInv.value = c.inv; eInt.value = c.interest; eRefPct.value = c.refPct; eStage.value = c.stage;
+    }
+
+    function saveCustomer() {
+      var c = VPStore.findCustomer(st, selectedId);
+      if (!c) return;
+      c.bank.holder = eHolder.value.trim() || c.name;
+      c.bank.bankName = eBank.value.trim() || c.bank.bankName;
+      c.bank.acc = eAcc.value.trim() || c.bank.acc;
+      c.bank.ifsc = eIfsc.value.trim() || c.bank.ifsc;
+      c.inv = Number(eInv.value || 0);
+      c.interest = Number(eInt.value || 0);
+      c.refPct = Number(eRefPct.value || 6);
+      c.stage = eStage.value;
+      VPStore.recalcCustomer(st, c.id);
+      VPStore.save(st);
+      render();
+    }
+
+    function addCustomer() {
+      var name = nName.value.trim(), id = nId.value.trim();
+      if (!name || !id) return;
+      st.customers.push({
+        id: id, name: name, phone: "Pending", stage: "SIGNED_ONLY", signedAt: new Date().toLocaleString(),
+        bank: { holder: name, bankName: nBank.value.trim() || "Bank", acc: nAcc.value.trim() || "0000", ifsc: "IFSC0000", upi: "" },
+        inv: 0, interest: 0, bonus: 0, marginPct: 0, refPct: st.referralCampaign.defaultPct || 6, referrals: [], chats: []
+      });
+      selectedId = id; st.activeCustomerId = id;
+      nName.value = ""; nId.value = ""; nBank.value = ""; nAcc.value = "";
+      VPStore.save(st); render();
+    }
+    render();
+  </script>
+</body>
+</html>
