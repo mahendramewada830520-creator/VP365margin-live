@@ -2,58 +2,96 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VP365 Admin — Control Hub</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body { min-height: 100dvh; color: #111827; padding-bottom: 28px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
-    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
-    .btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 28px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.92); padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .hdr-l { display: flex; align-items: center; gap: 8px; }
+    .bull-sm { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #fff; flex-shrink: 0; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .btn {
+      padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer;
+    }
     .b-del { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
     .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
-    .tile { display: block; padding: 14px; border-radius: 18px; background: rgba(255,255,255,0.78); border: 1.5px solid #fff; text-decoration: none; color: #111827; box-shadow: 0 10px 24px rgba(17,24,39,0.06); }
+    .tile {
+      display: block; padding: 14px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid #fff; text-decoration: none; color: #111827;
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06);
+    }
     .tile strong { font-size: 14px; display: block; }
     .tile span { font-size: 11.5px; color: #4b5563; font-weight: 600; margin-top: 4px; display: block; }
-    .pill { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #141926; color: #f7df9c; }
+    .pill {
+      display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 800; background: #141926; color: #f7df9c;
+    }
   </style>
 </head>
 <body>
   <header>
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div class="hdr-l">
       <a href="../dashboard.html" class="btn">&larr; User View</a>
+      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
       <strong style="font-size:15px;">VP365 Admin Hub</strong>
     </div>
     <button type="button" class="btn b-del" onclick="resetDemo()">Reset Demo</button>
   </header>
+
   <div class="wrap">
     <div class="grid" id="hubGrid"></div>
   </div>
+
   <script src="store.js"></script>
   <script>
     function renderHub() {
       var st = VPStore.load();
-      var pendingAdd = st.addFundRequests.filter(function (r) { return r.status === "PENDING"; }).length;
-      var pendingWd = st.withdrawRequests.filter(function (r) { return r.status === "PENDING"; }).length;
-      var totalRefs = st.customers.reduce(function (a, c) { return a + (c.referrals || []).length; }, 0);
-      var totalMsgs = st.customers.reduce(function (a, c) { return a + (c.chats || []).length; }, 0);
+      var pendingAdd = (st.addFundRequests || []).filter(function (r) { return r.status === "PENDING"; }).length;
+      var pendingWd = (st.withdrawRequests || []).filter(function (r) { return r.status === "PENDING"; }).length;
+      var totalRefs = (st.customers || []).reduce(function (a, c) { return a + (c.referrals || []).length; }, 0);
+      var totalMsgs = (st.customers || []).reduce(function (a, c) { return a + (c.chats || []).length; }, 0);
+      var defaultPct = (st.referralCampaign && st.referralCampaign.defaultPct) || 6;
+      var customCount = (st.menuConfig && st.menuConfig.customLines) ? st.menuConfig.customLines.length : 0;
 
       var tiles = [
-        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: st.customers.length + " Customers" },
+        { href: "totals.html", title: "0. Totals Overview", sub: "Total add fund, withdrawal, referral bonus & net flow", badge: "Live Totals" },
+        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: (st.customers || []).length + " Customers" },
         { href: "add-fund.html", title: "2. Add Fund Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingAdd + " Pending" },
         { href: "withdraw.html", title: "3. Withdraw Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingWd + " Pending" },
-        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign photo", badge: totalRefs + " Refs | " + st.referralCampaign.defaultPct + "%" },
+        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign photo", badge: totalRefs + " Refs | " + defaultPct + "%" },
         { href: "chat.html", title: "5. Live Chat List", sub: "Customer name + ID click karke live chat open", badge: totalMsgs + " Msgs" },
-        { href: "menu.html", title: "6. Three-Line (≡) Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: st.menuConfig.customLines.length + " Custom Lines" }
+        { href: "menu.html", title: "6. Three-Line (≡) Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: customCount + " Custom Lines" }
       ];
 
-      hubGrid.innerHTML = tiles.map(function (t) {
+      document.getElementById("hubGrid").innerHTML = tiles.map(function (t) {
         return '<a class="tile" href="' + t.href + '"><strong>' + t.title + '</strong><span>' + t.sub + '</span><span class="pill">' + t.badge + '</span></a>';
       }).join("");
     }
-    function resetDemo() { VPStore.reset(); renderHub(); }
+
+    function resetDemo() {
+      VPStore.reset();
+      renderHub();
+    }
+
     renderHub();
+    window.addEventListener("storage", function (e) { if (e.key === VPStore.key) renderHub(); });
+    window.addEventListener("focus", renderHub);
   </script>
 </body>
 </html>
