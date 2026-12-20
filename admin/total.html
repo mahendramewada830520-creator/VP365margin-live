@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin — Totals Overview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 32px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.82); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.9); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hdr-l { display: flex; align-items: center; gap: 9px; }
+    .btn {
+      padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer;
+    }
+    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    .card {
+      background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.94); border-radius: 20px; padding: 15px;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.08);
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+    .kpi {
+      padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #cbd5e1;
+    }
+    .kpi-lbl { font-size: 10.5px; font-weight: 800; color: #4b5563; text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-val { font-size: 20px; font-weight: 900; margin-top: 5px; color: #111827; }
+    .kpi-sub { font-size: 11.5px; font-weight: 700; color: #374151; margin-top: 6px; line-height: 1.45; }
+    .ok { color: #047857; }
+    .pen { color: #92400e; }
+    .fail { color: #b91c1c; }
+    .peri { color: #3730a3; }
+
+    .sec-title { font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+    .row {
+      padding: 11px 12px; border-radius: 13px; background: #fff; border: 1px solid #cbd5e1;
+      margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .pill { padding: 3px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #141926; color: #f7df9c; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-l">
+      <a href="index.html" class="btn">&larr; Hub</a>
+      <strong style="font-size:15px;">Totals Overview</strong>
+    </div>
+    <button type="button" class="btn b-dark" onclick="renderTotals()">Refresh</button>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="grid2">
+        <div class="kpi">
+          <div class="kpi-lbl">Total Add Fund (Approved)</div>
+          <div class="kpi-val ok" id="tAddOk">Rs. 0.00</div>
+          <div class="kpi-sub" id="tAddBreak">Pending: Rs. 0.00 | Failed: Rs. 0.00</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-lbl">Total Withdrawal (Approved)</div>
+          <div class="kpi-val peri" id="tWdOk">Rs. 0.00</div>
+          <div class="kpi-sub" id="tWdBreak">Pending: Rs. 0.00 | Failed: Rs. 0.00</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-lbl">Total Referral Bonus</div>
+          <div class="kpi-val ok" id="tRefOk">Rs. 0.00</div>
+          <div class="kpi-sub" id="tRefBreak">Pending: Rs. 0.00 | Count: 0</div>
+        </div>
+
+        <div class="kpi">
+          <div class="kpi-lbl">Total Investment &amp; Interest</div>
+          <div class="kpi-val" id="tInv">Rs. 0.00</div>
+          <div class="kpi-sub" id="tIntBreak">Interest: Rs. 0.00 | Net Flow: Rs. 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">Customer-Wise Totals Breakdown</div>
+      <div id="custBreakdown"></div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script>
+    function sumByStatus(list, cid) {
+      var res = { SUCCESS: 0, PENDING: 0, FAILED: 0 };
+      (list || []).forEach(function (r) {
+        if (cid && r.customerId !== cid) return;
+        var st = r.status || "PENDING";
+        res[st] = (res[st] || 0) + Number(r.amount || 0);
+      });
+      return res;
+    }
+
+    function renderTotals() {
+      var st = VPStore.load();
+      var addAll = sumByStatus(st.addFundRequests);
+      var wdAll = sumByStatus(st.withdrawRequests);
+
+      var refOk = 0, refPen = 0, refCount = 0;
+      var invAll = 0, intAll = 0;
+
+      (st.customers || []).forEach(function (c) {
+        invAll += Number(c.inv || 0);
+        intAll += Number(c.interest || 0);
+        (c.referrals || []).forEach(function (rf) {
+          refCount++;
+          if (rf.status === "SUCCESS") refOk += Number(rf.bonus || 0);
+          else refPen += Number(rf.bonus || 0);
+        });
+      });
+
+      var netFlow = addAll.SUCCESS - wdAll.SUCCESS;
+
+      document.getElementById("tAddOk").textContent = VPStore.fmtRs(addAll.SUCCESS);
+      document.getElementById("tAddBreak").innerHTML =
+        '<span class="pen">Pending: ' + VPStore.fmtRs(addAll.PENDING) + '</span> | ' +
+        '<span class="fail">Failed: ' + VPStore.fmtRs(addAll.FAILED) + '</span>';
+
+      document.getElementById("tWdOk").textContent = VPStore.fmtRs(wdAll.SUCCESS);
+      document.getElementById("tWdBreak").innerHTML =
+        '<span class="pen">Pending: ' + VPStore.fmtRs(wdAll.PENDING) + '</span> | ' +
+        '<span class="fail">Failed: ' + VPStore.fmtRs(wdAll.FAILED) + '</span>';
+
+      document.getElementById("tRefOk").textContent = VPStore.fmtRs(refOk);
+      document.getElementById("tRefBreak").textContent =
+        "Pending: " + VPStore.fmtRs(refPen) + " | Total Refs: " + refCount;
+
+      document.getElementById("tInv").textContent = VPStore.fmtRs(invAll);
+      document.getElementById("tIntBreak").textContent =
+        "Interest: " + VPStore.fmtRs(intAll) + " | Net (Add - WD): " + VPStore.fmtRs(netFlow);
+
+      var box = document.getElementById("custBreakdown");
+      box.innerHTML = (st.customers || []).map(function (c) {
+        var ca = sumByStatus(st.addFundRequests, c.id);
+        var cw = sumByStatus(st.withdrawRequests, c.id);
+        var cr = (c.referrals || []).reduce(function (a, x) { return a + Number(x.bonus || 0); }, 0);
+        return '<div class="row">' +
+          '<div>' +
+            '<strong>' + c.name + ' (' + c.id + ')</strong>' +
+            '<div style="font-size:11.5px;color:#374151;margin-top:3px;">' +
+              'Add OK: ' + VPStore.fmtRs(ca.SUCCESS) + ' (' + VPStore.fmtRs(ca.PENDING) + ' P) | ' +
+              'WD OK: ' + VPStore.fmtRs(cw.SUCCESS) + ' (' + VPStore.fmtRs(cw.PENDING) + ' P) | ' +
+              'Ref: ' + VPStore.fmtRs(cr) +
+            '</div>' +
+          '</div>' +
+          '<span class="pill">Inv ' + VPStore.fmtRs(c.inv) + '</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    renderTotals();
+    window.addEventListener("storage", function (e) { if (e.key === VPStore.key) renderTotals(); });
+    window.addEventListener("focus", renderTotals);
+  </script>
+</body>
+</html>
+
