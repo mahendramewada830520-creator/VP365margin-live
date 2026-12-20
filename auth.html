@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VP365 margin — Sign In / Sign Up</title>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 14px; color: #111827;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 10px; color: #111827;
       background:
         radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.26), transparent 44%),
         radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.20), transparent 46%),
@@ -16,67 +16,70 @@
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
     .card {
-      width: 100%; max-width: 460px; border-radius: 26px; padding: 20px 18px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.52));
+      width: 100%; max-width: 430px; border-radius: 24px; padding: 16px 15px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.80), rgba(255, 255, 255, 0.56));
       backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-      border: 1.5px solid rgba(255, 255, 255, 0.94);
-      box-shadow: 0 20px 46px rgba(17, 24, 39, 0.12);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 40px rgba(17, 24, 39, 0.12);
     }
-    .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 14px; }
+    .logo-wrap { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
     .logo {
-      width: 86px; height: 86px; border-radius: 50%; border: 2px solid #d4af37;
-      overflow: hidden; background: #141926; box-shadow: 0 8px 20px rgba(17, 24, 39, 0.16);
+      width: 68px; height: 68px; border-radius: 50%; border: 2px solid #d4af37;
+      overflow: hidden; background: #141926; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.15);
     }
     .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand { font-size: 22px; font-weight: 900; margin-top: 8px; letter-spacing: 0.4px; }
-    .brand span { font-size: 11px; letter-spacing: 2px; color: #8a641c; text-transform: uppercase; margin-left: 4px; }
+    .brand { font-size: 20px; font-weight: 900; margin-top: 6px; }
+    .brand span { font-size: 10.5px; letter-spacing: 1.8px; color: #8a641c; text-transform: uppercase; margin-left: 4px; }
 
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px;
-      border-radius: 16px; background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.9);
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px;
+      border-radius: 14px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.92);
+      margin-bottom: 10px;
     }
     .tab-btn {
-      padding: 10px; border-radius: 12px; border: none; background: transparent;
-      font-size: 13.5px; font-weight: 800; color: #111827; cursor: pointer;
+      padding: 9px; border-radius: 11px; border: none; background: transparent;
+      font-size: 13px; font-weight: 800; color: #111827; cursor: pointer;
     }
     .tab-btn.active { background: #141926; color: #f7df9c; }
 
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 440px) { .grid2 { grid-template-columns: 1fr; } }
-    .lbl { display: block; font-size: 10.5px; font-weight: 800; color: #4b5563; text-transform: uppercase; margin-top: 10px; letter-spacing: 0.5px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lbl { display: block; font-size: 10px; font-weight: 800; color: #4b5563; text-transform: uppercase; margin-top: 8px; letter-spacing: 0.4px; }
     .inp {
-      width: 100%; margin-top: 5px; padding: 12px 13px; border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.86);
-      font-size: 14px; color: #111827; outline: none;
+      width: 100%; margin-top: 4px; padding: 10px 11px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.88);
+      font-size: 13.5px; color: #111827; outline: none;
     }
-    .otp-row { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+    .otp-row { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
     .otp-row .inp { margin-top: 0; flex: 1; }
     .otp-btn {
-      padding: 12px 14px; border-radius: 14px; border: 1px solid #d4af37;
-      background: #141926; color: #f7df9c; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      padding: 10px 12px; border-radius: 12px; border: 1px solid #d4af37;
+      background: #141926; color: #f7df9c; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
-    .link-row { display: flex; justify-content: flex-end; margin-top: 8px; }
-    .link-btn { background: none; border: none; color: #111827; font-size: 12.5px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    .link-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+    .link-btn { background: none; border: none; color: #111827; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
     .terms-box {
-      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px;
-      padding: 10px 12px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.65); border: 1px solid rgba(255, 255, 255, 0.92);
-      font-size: 12.5px; font-weight: 700; color: #1f2937; line-height: 1.45;
+      display: flex; align-items: center; gap: 8px; margin-top: 9px;
+      padding: 8px 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.94);
+      font-size: 11.5px; font-weight: 700; color: #1f2937; line-height: 1.35;
     }
-    .terms-box input { width: 18px; height: 18px; margin-top: 1px; accent-color: #141926; cursor: pointer; flex-shrink: 0; }
-    .terms-link { color: #8a641c; font-weight: 900; text-decoration: underline; cursor: pointer; background: none; border: none; font-size: 12.5px; }
+    .terms-box input { width: 16px; height: 16px; accent-color: #141926; cursor: pointer; flex-shrink: 0; }
+    .terms-link { color: #8a641c; font-weight: 900; text-decoration: underline; cursor: pointer; background: none; border: none; font-size: 11.5px; }
 
-    .cf-wrap { margin-top: 12px; display: flex; justify-content: center; min-height: 66px; }
+    .cf-box {
+      margin-top: 9px; min-height: 64px; display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .cf-box > div { transform: scale(0.92); transform-origin: center; }
 
     .sub-btn {
-      width: 100%; margin-top: 12px; padding: 13px; border-radius: 16px;
+      width: 100%; margin-top: 9px; padding: 12px; border-radius: 14px;
       border: 1.5px solid #d4af37; background: #141926; color: #f7df9c;
-      font-size: 14.5px; font-weight: 900; cursor: pointer;
+      font-size: 14px; font-weight: 900; cursor: pointer;
     }
-    .msg { margin-top: 9px; font-size: 12.5px; font-weight: 800; text-align: center; min-height: 18px; }
+    .msg { margin-top: 7px; font-size: 12px; font-weight: 800; text-align: center; min-height: 16px; }
     .err { color: #b91c1c; }
     .ok { color: #047857; }
 
@@ -92,7 +95,7 @@
     .modal-top { padding: 13px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
     .close-btn { padding: 6px 11px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
     .modal-body { padding: 15px 16px; overflow-y: auto; font-size: 13px; line-height: 1.65; color: #1f2937; }
-    .modal-foot { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; }
   </style>
 </head>
 <body>
@@ -120,13 +123,7 @@
         <button type="button" class="link-btn" onclick="openTerms()">Forgot Password?</button>
       </div>
 
-      <div class="cf-wrap">
-        <div class="cf-turnstile"
-             data-sitekey="0x4AAAAAAG5VsD51OKY71Zuy"
-             data-callback="onCfVerify"
-             data-expired-callback="onCfExpire"></div>
-      </div>
-
+      <div class="cf-box" id="cfSlotIn"></div>
       <button type="submit" class="sub-btn">Sign In to Dashboard</button>
     </form>
 
@@ -168,13 +165,7 @@
         </span>
       </label>
 
-      <div class="cf-wrap">
-        <div class="cf-turnstile"
-             data-sitekey="0x4AAAAAAG5VsD51OKY71Zuy"
-             data-callback="onCfVerify"
-             data-expired-callback="onCfExpire"></div>
-      </div>
-
+      <div class="cf-box" id="cfSlotUp"></div>
       <button type="submit" class="sub-btn">Verify OTP &amp; Sign Up</button>
     </form>
 
@@ -195,17 +186,37 @@
   </div>
 
   <script>
+    var SITE_KEY = "0x4AAAAAAAG5VsD510KY71Zuy";
     var cfToken = "";
+    var widgetId = null;
     var demoOtp = "";
 
-    function onCfVerify(token) {
-      cfToken = token || "verified";
-      setMsg("", "");
-    }
-    function onCfExpire() {
+    function mountTurnstile(targetId) {
       cfToken = "";
-      setMsg("Cloudflare verification expired. Please verify again.", "err");
+      var inSlot = document.getElementById("cfSlotIn");
+      var upSlot = document.getElementById("cfSlotUp");
+      inSlot.innerHTML = "";
+      upSlot.innerHTML = "";
+      if (!window.turnstile) return;
+      var holder = document.createElement("div");
+      document.getElementById(targetId).appendChild(holder);
+      widgetId = turnstile.render(holder, {
+        sitekey: SITE_KEY,
+        callback: function (token) { cfToken = token || "verified"; setMsg("", ""); },
+        "expired-callback": function () { cfToken = ""; setMsg("Verification expired. Try again.", "err"); },
+        "error-callback": function () { cfToken = ""; setMsg("Turnstile connection error. Check hostname/network.", "err"); }
+      });
     }
+
+    window.addEventListener("load", function () {
+      var timer = setInterval(function () {
+        if (window.turnstile) {
+          clearInterval(timer);
+          mountTurnstile("cfSlotIn");
+        }
+      }, 200);
+      setTimeout(function () { clearInterval(timer); }, 6000);
+    });
 
     function switchTab(mode) {
       var isIn = mode === "in";
@@ -213,11 +224,8 @@
       document.getElementById("tabUp").className = "tab-btn" + (!isIn ? " active" : "");
       document.getElementById("formIn").style.display = isIn ? "block" : "none";
       document.getElementById("formUp").style.display = isIn ? "none" : "block";
-      cfToken = "";
-      if (window.turnstile) {
-        try { turnstile.reset(); } catch (e) {}
-      }
       setMsg("", "");
+      mountTurnstile(isIn ? "cfSlotIn" : "cfSlotUp");
     }
 
     function setMsg(text, type) {
@@ -235,81 +243,46 @@
     }
 
     function openTerms() {
-      document.getElementById("termsText").innerHTML =
-        "<p>" + getTermsFromStore() + "</p>" +
-        "<p style='margin-top:12px;color:#4b5563;'>Scroll down to review all terms before signing up.</p>";
+      document.getElementById("termsText").innerHTML = "<p>" + getTermsFromStore() + "</p>";
       document.getElementById("termsModal").style.display = "flex";
     }
-    function closeTerms() {
-      document.getElementById("termsModal").style.display = "none";
-    }
-    function acceptAndCloseTerms() {
-      document.getElementById("acceptTerms").checked = true;
-      closeTerms();
-    }
+    function closeTerms() { document.getElementById("termsModal").style.display = "none"; }
+    function acceptAndCloseTerms() { document.getElementById("acceptTerms").checked = true; closeTerms(); }
 
     function sendDemoOtp() {
       var phone = document.getElementById("upPhone").value.trim();
-      if (phone.length < 10) {
-        setMsg("Enter valid 10-digit mobile number.", "err");
-        return;
-      }
+      if (phone.length < 10) { setMsg("Enter valid 10-digit mobile number.", "err"); return; }
       demoOtp = String(Math.floor(100000 + Math.random() * 900000));
       setMsg("Demo OTP sent: " + demoOtp, "ok");
     }
 
     function handleSignIn(e) {
       e.preventDefault();
-      if (!cfToken) {
-        setMsg("Please complete Cloudflare verification first.", "err");
-        return;
-      }
+      if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
       window.location.href = "dashboard.html";
     }
 
     function handleSignUp(e) {
       e.preventDefault();
-      if (!document.getElementById("acceptTerms").checked) {
-        setMsg("Please accept Terms & Conditions to continue.", "err");
-        return;
-      }
-      if (!cfToken) {
-        setMsg("Please complete Cloudflare verification first.", "err");
-        return;
-      }
-
+      if (!document.getElementById("acceptTerms").checked) { setMsg("Accept Terms & Conditions first.", "err"); return; }
+      if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
       var name = document.getElementById("upName").value.trim();
       var phone = document.getElementById("upPhone").value.trim();
       var otp = document.getElementById("upOtp").value.trim();
-      if (demoOtp && otp !== demoOtp) {
-        setMsg("Invalid OTP. Check the OTP sent above.", "err");
-        return;
-      }
-
+      if (demoOtp && otp !== demoOtp) { setMsg("Invalid OTP.", "err"); return; }
       try {
         var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
         st.customers = Array.isArray(st.customers) ? st.customers : [];
         var newId = "VP-" + Math.floor(1010 + Math.random() * 8900);
-        var newCust = {
-          id: newId,
-          name: name,
-          phone: phone,
-          stage: "SIGNED_ONLY",
+        st.customers.push({
+          id: newId, name: name, phone: phone, stage: "SIGNED_ONLY",
           signedAt: new Date().toLocaleString(),
           bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
-          inv: 0,
-          interest: 0,
-          bonus: 0,
-          marginPct: 0,
-          refPct: (st.referralCampaign && st.referralCampaign.defaultPct) || 6,
-          referrals: [],
-          chats: []
-        };
-        st.customers.push(newCust);
+          inv: 0, interest: 0, bonus: 0, marginPct: 0, refPct: 6, referrals: [], chats: []
+        });
         st.activeCustomerId = newId;
         localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
       } catch (err) {}
-
       window.location.href = "dashboard.html";
     }
   </script>
