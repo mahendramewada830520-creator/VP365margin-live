@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 Margin - Refer &amp; Earn (6%)</title>
+  <title>VP365 Margin - Refer &amp; Earn</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
@@ -18,8 +18,12 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 8px;
     }
     .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-weight: 700; font-size: 12px; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; flex-shrink: 0; }
+    .bull-sm {
+      width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37;
+      overflow: hidden; flex-shrink: 0; background: #141926; display: flex; align-items: center; justify-content: center;
+    }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bull-fallback { color: #f7df9c; font-size: 11px; font-weight: 900; display: none; }
     .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
     .card { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 15px; }
     .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
@@ -40,8 +44,15 @@
 <body>
   <header>
     <a href="dashboard.html" id="backLink" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-    <strong style="font-size:15px;">Refer &amp; Earn (6%)</strong>
+    <div class="bull-sm">
+      <img
+        src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085"
+        alt="Logo"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      />
+      <span class="bull-fallback">VP</span>
+    </div>
+    <strong id="refHeading" style="font-size:15px;">Refer &amp; Earn (6%)</strong>
   </header>
 
   <div class="wrap">
@@ -67,7 +78,17 @@
     </div>
   </div>
 
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script>
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function cpLink(p) {
       var inp = document.getElementById("refLink");
       if (!inp) return;
@@ -86,7 +107,7 @@
       }
     }
 
-    (function renderReferrals() {
+    function renderReferrals() {
       var st = {};
       try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (e) {}
 
@@ -106,6 +127,13 @@
 
       var list = Array.isArray(st.customers) ? st.customers : [];
       var cust = list.find(function (c) { return c && String(c.id || "") === activeId; }) || null;
+
+      var refPct = (cust && cust.refPct != null)
+        ? Number(cust.refPct)
+        : Number((st.referralCampaign && st.referralCampaign.defaultPct) || 6);
+
+      var headingEl = document.getElementById("refHeading");
+      if (headingEl) headingEl.textContent = "Refer & Earn (" + refPct + "%)";
 
       var refCode = (cust && cust.id ? cust.id : (activeId || "VP-0000")).replace(/[^A-Za-z0-9]/g, "");
       var shareUrl = "https://vp365margin.com/?ref=" + refCode;
@@ -140,7 +168,7 @@
         msgEl.textContent =
           "Instant Bonus Earned: Rs. " +
           earned.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          " (6% per eligible referral | " + successCount + " Success, " + pendingCount + " Pending)";
+          " (" + refPct + "% per eligible referral | " + successCount + " Success, " + pendingCount + " Pending)";
       }
 
       var tbody = document.getElementById("refHistoryBody");
@@ -156,13 +184,24 @@
         var badgeClass = status === "SUCCESS" ? "badge-act" : "badge-pen";
         var amt = Number((r && r.bonus) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         return "<tr>" +
-          "<td><strong>" + (r.id || "-") + "</strong></td>" +
-          "<td>" + (r.name || "-") + "</td>" +
+          "<td><strong>" + escapeHtml(r.id || "-") + "</strong></td>" +
+          "<td>" + escapeHtml(r.name || "-") + "</td>" +
           "<td>Rs. " + amt + "</td>" +
-          '<td><span class="' + badgeClass + '">' + status + "</span></td>" +
+          '<td><span class="' + badgeClass + '">' + escapeHtml(status) + "</span></td>" +
         "</tr>";
       }).join("");
-    })();
+    }
+
+    renderReferrals();
+
+    if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+      Promise.race([
+        VPSupabase.fetchLiveState(),
+        new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2000); })
+      ]).then(function (live) {
+        if (live) renderReferrals();
+      }).catch(function () {});
+    }
   </script>
 </body>
 </html>
