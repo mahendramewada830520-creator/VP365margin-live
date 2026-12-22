@@ -170,6 +170,7 @@
         try {
                 alert("sending: " + c.id + " | chats: " + (c.chats ? c.chats.length : 0));
           var saved = await VPSupabase.upsertCustomer(c);
+          alert("saved: " + (saved ? "OK" : "NULL"));
           if (!saved) {
             alert("Supabase upsert ne empty response diya. RLS/policy check karo.");
             return;
