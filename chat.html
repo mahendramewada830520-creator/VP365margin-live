@@ -98,10 +98,11 @@
 <body>
   <header>
     <div class="bull-sm">
-      <img
-        src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085"
+            <img
+        src="logo.png"
         alt="VP365 Logo"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        data-cld="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.cld;}else{this.style.display='none';this.nextElementSibling.style.display='block';}"
       />
       <span class="bull-fallback">VP</span>
     </div>
