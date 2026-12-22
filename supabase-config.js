@@ -1,6 +1,6 @@
 (function () {
   window.VPSupabaseConfig = {
-    url: "https://YOUR_PROJECT_REF.supabase.co",
+    url: "https://buluvroycngemrcaoqvw.supabase.co",
     anonKey: "sb_publishable_YsDSvhZmCHlQ-nsyBYRy_w_eJuqmm4x"
   };
 })();
