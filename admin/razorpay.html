@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin — Razorpay Gateway</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 32px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.85); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.9); padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .btn {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer;
+    }
+    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 14px; display: grid; gap: 12px; }
+    .card {
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 16px;
+      box-shadow: 0 12px 28px rgba(17, 24, 39, 0.08);
+    }
+    .lbl { display: block; font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; margin-top: 12px; }
+    .inp {
+      width: 100%; margin-top: 5px; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid #cbd5e1; background: #fff; font-size: 13.5px; color: #111827; outline: none;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #141926; color: #f7df9c; }
+    .msg { margin-top: 10px; font-size: 12.5px; font-weight: 800; color: #047857; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="index.html" class="btn">&larr; Hub</a>
+      <strong style="font-size:15px;">Razorpay Gateway</strong>
+    </div>
+    <span class="pill" id="statusPill">Checking...</span>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
+        <div>
+          <strong style="font-size:15px;">Direct Add Fund Connection</strong>
+          <div style="font-size:12px;color:#4b5563;margin-top:2px;">Min Limit: ₹25,000 | Presets: 25k, 50k, 75k, 1L</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;">
+          <input type="checkbox" id="rzpEnabled" style="width:17px;height:17px;" /> Active
+        </label>
+      </div>
+
+      <label class="lbl" for="rzpKey">Razorpay Key ID (Live / Test)</label>
+      <input class="inp" id="rzpKey" type="text" placeholder="rzp_live_xxxxxxxxxxxxxx" />
+
+      <label class="lbl" for="rzpName">Merchant Display Name</label>
+      <input class="inp" id="rzpName" type="text" placeholder="VP365 Margin" />
+
+      <label class="lbl" for="rzpLink">Optional Razorpay Payment Link (Fallback URL)</label>
+      <input class="inp" id="rzpLink" type="url" placeholder="https://rzp.io/l/your-link (optional)" />
+
+      <button type="button" class="btn b-dark" style="width:100%;margin-top:14px;padding:12px;font-size:13.5px;" onclick="saveRzp()">
+        Save &amp; Connect to Add Fund
+      </button>
+      <div class="msg" id="saveMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    var KEY = "vp_admin_state_v1";
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function init() {
+      var st = loadState();
+      var rzp = st.razorpay || { enabled: true, keyId: "", merchantName: "VP365 Margin", paymentLink: "" };
+      document.getElementById("rzpEnabled").checked = rzp.enabled !== false;
+      document.getElementById("rzpKey").value = rzp.keyId || "";
+      document.getElementById("rzpName").value = rzp.merchantName || "VP365 Margin";
+      document.getElementById("rzpLink").value = rzp.paymentLink || "";
+      document.getElementById("statusPill").textContent = (rzp.keyId || rzp.paymentLink) ? "Connected" : "Not Set";
+    }
+    function saveRzp() {
+      var st = loadState();
+      var keyId = document.getElementById("rzpKey").value.trim();
+      var merchantName = document.getElementById("rzpName").value.trim() || "VP365 Margin";
+      var paymentLink = document.getElementById("rzpLink").value.trim();
+      var enabled = document.getElementById("rzpEnabled").checked;
+
+      st.razorpay = { enabled: enabled, keyId: keyId, merchantName: merchantName, paymentLink: paymentLink };
+      localStorage.setItem(KEY, JSON.stringify(st));
+      document.getElementById("statusPill").textContent = (keyId || paymentLink) ? "Connected" : "Not Set";
+      document.getElementById("saveMsg").textContent = "Saved! Add Fund page ab is Razorpay config se connected hai.";
+    }
+    init();
+  </script>
+</body>
+</html>
