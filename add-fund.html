@@ -3,162 +3,223 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Add Funds</title>
+  <title>VP365 margin — Add Fund</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { width: 100%; min-height: 100dvh; overflow-x: clip; color: #111827; padding-bottom: 24px; }
     body {
+      min-height: 100dvh; color: #111827; padding: 14px 14px 32px;
       background:
-        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
-        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 46%),
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.25), transparent 44%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.20), transparent 46%),
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(242, 245, 252, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+    .wrap { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
     }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; flex-shrink: 0; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .back {
+      text-decoration: none; color: #111827; font-size: 13px; font-weight: 800;
+      padding: 7px 12px; border-radius: 11px; background: #fff; border: 1px solid #cbd5e1;
+    }
     .card {
-      background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 15px;
+      border-radius: 24px; padding: 18px 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56));
+      backdrop-filter: blur(22px); border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.10);
     }
-    .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
-    .amt-wrap { position: relative; margin-top: 5px; }
-    .rupee { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; font-weight: 800; color: #4b5563; }
-    input, select { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 15px; color: #111827; margin-top: 5px; }
-    .amt-inp { margin-top: 0; padding-left: 28px; font-size: 18px; font-weight: 800; }
-    .q-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
-    .q-btn { padding: 8px 4px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-    .q-btn.hot { border-color: #2563eb; color: #1d4ed8; }
-    .q-tag { margin-top: 2px; font-size: 8px; background: #2563eb; color: #fff; padding: 1px 4px; border-radius: 4px; }
-    .bank-strip { margin-top: 10px; padding: 9px 11px; border-radius: 11px; background: #dbeafe; border: 1px solid #93c5fd; font-size: 11.5px; font-weight: 700; color: #1e3a8a; }
-    .bank-note { font-size: 11px; color: #dc2626; font-weight: 700; margin-top: 4px; }
-    .pm-box { margin-top: 10px; padding: 11px; border-radius: 12px; background: rgba(255,255,255,0.85); border: 1px solid #cbd5e1; }
-    .pm-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
-    .upi-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
-    .upi-btn { padding: 8px 6px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .bene-row { padding: 7px 0; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .bene-row:last-child { border-bottom: none; }
-    .bene-lbl { font-size: 10.5px; color: #64748b; font-weight: 700; }
-    .bene-val { font-size: 13px; font-weight: 800; color: #111827; margin-top: 2px; }
-    .copy-mini { padding: 5px 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .blue-btn { width: 100%; margin-top: 8px; padding: 10px; border-radius: 11px; border: none; background: #1d4ed8; color: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .status { margin-top: 8px; font-size: 12px; font-weight: 700; color: #047857; }
+    .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; letter-spacing: 0.5px; }
+    .amt-box {
+      margin-top: 8px; display: flex; align-items: center; gap: 8px;
+      padding: 12px 14px; border-radius: 16px; background: #fff;
+      border: 1.5px solid #cbd5e1;
+    }
+    .amt-box span { font-size: 22px; font-weight: 900; color: #8a641c; }
+    .amt-box input {
+      width: 100%; border: none; outline: none; font-size: 22px; font-weight: 900; color: #111827;
+    }
+    .presets {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .chip {
+      padding: 10px 6px; border-radius: 13px; border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.9); color: #111827;
+      font-size: 12.5px; font-weight: 900; cursor: pointer; text-align: center;
+    }
+    .chip.active { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .note {
+      margin-top: 10px; font-size: 12px; font-weight: 700; color: #374151;
+      padding: 9px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.7);
+    }
+    .pay-btn {
+      width: 100%; margin-top: 14px; padding: 14px; border-radius: 16px;
+      border: 1.5px solid #d4af37; background: #141926; color: #f7df9c;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+    .pay-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .msg { margin-top: 10px; font-size: 12.5px; font-weight: 800; text-align: center; min-height: 18px; }
+    .err { color: #b91c1c; }
+    .ok { color: #047857; }
   </style>
 </head>
 <body>
-  <header>
-    <a href="dashboard.html" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-    <strong style="font-size:15px;">Add Funds</strong>
-  </header>
-
   <div class="wrap">
+    <div class="top">
+      <a href="dashboard.html" class="back">&larr; Dashboard</a>
+      <strong style="font-size:15px;">Add Margin Fund</strong>
+      <span style="font-size:11px;font-weight:800;color:#8a641c;">Min ₹25k</span>
+    </div>
+
     <div class="card">
-      <span class="lbl" style="margin-top:0;">Enter Amount</span>
-      <div class="amt-wrap">
-        <span class="rupee">&#8377;</span>
-        <input type="number" id="afAmt" class="amt-inp" value="1000" min="1" />
+      <div class="lbl">Enter Amount (Minimum ₹25,000)</div>
+      <div class="amt-box">
+        <span>₹</span>
+        <input id="amtInput" type="number" min="25000" step="1" value="25000" oninput="validateAmount()" />
       </div>
 
-      <div class="q-grid">
-        <button type="button" class="q-btn" onclick="addA(500)">+ 500</button>
-        <button type="button" class="q-btn hot" onclick="addA(1000)">+ 1000<span class="q-tag">FREQUENTLY ADDED</span></button>
-        <button type="button" class="q-btn" onclick="addA(5000)">+ 5000</button>
-        <button type="button" class="q-btn" onclick="addA(10000)">+ 10000</button>
+      <div class="presets">
+        <button type="button" class="chip active" data-val="25000" onclick="pickPreset(25000)">₹25,000</button>
+        <button type="button" class="chip" data-val="50000" onclick="pickPreset(50000)">₹50,000</button>
+        <button type="button" class="chip" data-val="75000" onclick="pickPreset(75000)">₹75,000</button>
+        <button type="button" class="chip" data-val="100000" onclick="pickPreset(100000)">₹1,00,000</button>
       </div>
 
-      <div class="bank-strip">Bank Name: <span id="selBankTop">HDFC BANK</span> &#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226; 7841</div>
-      <div class="bank-note">* Pay using selected bank only</div>
+      <div class="note" id="rzpStatus">Connecting to Razorpay Gateway...</div>
 
-      <div class="pm-box">
-        <div class="pm-title">Pay by any UPI App / UPI ID</div>
-        <div class="upi-apps">
-          <button type="button" class="upi-btn" onclick="payUpi('GPay')">GPay</button>
-          <button type="button" class="upi-btn" onclick="payUpi('Paytm')">Paytm</button>
-          <button type="button" class="upi-btn" onclick="payUpi('More UPI')">More</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <input type="text" id="upiId" placeholder="xxxxx@upi" style="margin-top:0;flex:1;" />
-          <button type="button" class="blue-btn" style="width:auto;margin-top:0;padding:10px 16px;" onclick="payUpi('UPI ID')">Pay</button>
-        </div>
-        <div class="status" id="upiMsg"></div>
-      </div>
-
-      <div class="pm-box">
-        <div class="pm-title">Net Banking (Direct Bank Details)</div>
-        <span class="lbl" style="margin-top:4px;">Select Net Banking Bank</span>
-        <select id="nbBank" onchange="changeBank()">
-          <option value="HDFC Bank|HDFC0001234|https://netbanking.hdfcbank.com">HDFC Bank (IFSC: HDFC0001234)</option>
-          <option value="ICICI Bank|ICIC0002345|https://www.icicibank.com/personal-banking/insta-banking/internet-banking">ICICI Bank (IFSC: ICIC0002345)</option>
-          <option value="State Bank of India|SBIN0003456|https://retail.onlinesbi.sbi">State Bank of India (IFSC: SBIN0003456)</option>
-          <option value="Axis Bank|UTIB0004567|https://omni.axisbank.co.in">Axis Bank (IFSC: UTIB0004567)</option>
-        </select>
-
-        <div style="margin-top:8px;">
-          <div class="bene-row">
-            <div><div class="bene-lbl">Beneficiary Name</div><div class="bene-val">VP365 Margin Escrow A/C</div></div>
-            <button type="button" class="copy-mini" onclick="cp('VP365 Margin Escrow A/C','Beneficiary Name')">Copy</button>
-          </div>
-          <div class="bene-row">
-            <div><div class="bene-lbl">Unique Beneficiary A/C Number</div><div class="bene-val">VP36559142353</div></div>
-            <button type="button" class="copy-mini" onclick="cp('VP36559142353','Account Number')">Copy</button>
-          </div>
-          <div class="bene-row">
-            <div><div class="bene-lbl">IFSC Code (Note: 5th digit is Zero)</div><div class="bene-val" id="nbIfsc">HDFC0001234</div></div>
-            <button type="button" class="copy-mini" onclick="cp(document.getElementById('nbIfsc').textContent,'IFSC Code')">Copy</button>
-          </div>
-          <div class="bene-row">
-            <div><div class="bene-lbl">Account Type</div><div class="bene-val">Current / Escrow Account</div></div>
-          </div>
-        </div>
-
-        <button type="button" class="blue-btn" onclick="goBank()">Proceed to Bank with Details</button>
-        <div class="status" id="nbMsg"></div>
-      </div>
+      <button type="button" class="pay-btn" id="payBtn" onclick="startRazorpay()">
+        Pay ₹25,000 via Razorpay
+      </button>
+      <div class="msg" id="msgBox"></div>
     </div>
   </div>
 
   <script>
-    function cp(t, lbl) {
-      var done = function () {
-        document.getElementById("nbMsg").textContent = (lbl ? lbl + " copied: " : "Copied: ") + t;
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(t).then(done).catch(done);
-      } else {
-        var ta = document.createElement("textarea");
-        ta.value = t; document.body.appendChild(ta); ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(ta); done();
+    var KEY = "vp_admin_state_v1";
+    var MIN_AMT = 25000;
+
+    function getState() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+    }
+
+    function fmtRs(n) {
+      return "₹" + Number(n || 0).toLocaleString("en-IN");
+    }
+
+    function pickPreset(val) {
+      document.getElementById("amtInput").value = val;
+      validateAmount();
+    }
+
+    function validateAmount() {
+      var raw = Number(document.getElementById("amtInput").value || 0);
+      var btn = document.getElementById("payBtn");
+      var msg = document.getElementById("msgBox");
+
+      document.querySelectorAll(".chip").forEach(function (c) {
+        c.classList.toggle("active", Number(c.getAttribute("data-val")) === raw);
+      });
+
+      if (!raw || raw < MIN_AMT) {
+        btn.disabled = true;
+        btn.textContent = "Minimum ₹25,000 Required";
+        msg.className = "msg err";
+        msg.textContent = "₹25,000 se kam (jaise ₹24,999) add nahi kar sakte.";
+        return false;
       }
+
+      btn.disabled = false;
+      btn.textContent = "Pay " + fmtRs(raw) + " via Razorpay";
+      msg.textContent = "";
+      return true;
     }
-    function addA(v) {
-      var el = document.getElementById("afAmt");
-      el.value = String((parseInt(el.value || "0", 10) || 0) + v);
+
+    function recordFundRequest(amount, paymentId, status) {
+      var st = getState();
+      st.addFundRequests = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
+      var cust = (st.customers || []).find(function (c) { return c.id === st.activeCustomerId; }) || (st.customers && st.customers[0]);
+      st.addFundRequests.unshift({
+        id: "AF-" + Math.floor(10000 + Math.random() * 89999),
+        customerId: cust ? cust.id : "VP-1001",
+        customerName: cust ? cust.name : "User",
+        amount: amount,
+        method: "Razorpay (" + (paymentId || "Gateway") + ")",
+        status: status || "PENDING",
+        createdAt: new Date().toLocaleString()
+      });
+      localStorage.setItem(KEY, JSON.stringify(st));
     }
-    function changeBank() {
-      var p = document.getElementById("nbBank").value.split("|");
-      document.getElementById("selBankTop").textContent = (p[0] || "HDFC BANK").toUpperCase();
-      document.getElementById("nbIfsc").textContent = p[1] || "HDFC0001234";
+
+    function startRazorpay() {
+      if (!validateAmount()) return;
+      var amount = Math.floor(Number(document.getElementById("amtInput").value));
+      if (amount < MIN_AMT) return;
+
+      var st = getState();
+      var rzp = st.razorpay || {};
+      var msg = document.getElementById("msgBox");
+
+      if (rzp.enabled === false) {
+        msg.className = "msg err";
+        msg.textContent = "Razorpay gateway abhi Admin se disabled hai.";
+        return;
+      }
+
+      // 1. Agar Razorpay Key ID set hai toh direct Razorpay Checkout popup khulega
+      if (rzp.keyId && window.Razorpay) {
+        var cust = (st.customers || []).find(function (c) { return c.id === st.activeCustomerId; }) || {};
+        var options = {
+          key: rzp.keyId,
+          amount: amount * 100, // paise mein
+          currency: "INR",
+          name: rzp.merchantName || "VP365 Margin",
+          description: "Add Margin Fund (" + fmtRs(amount) + ")",
+          prefill: {
+            name: cust.name || "",
+            contact: cust.phone || ""
+          },
+          theme: { color: "#141926" },
+          handler: function (response) {
+            recordFundRequest(amount, response.razorpay_payment_id, "PENDING");
+            msg.className = "msg ok";
+            msg.textContent = "Payment Submitted! ID: " + response.razorpay_payment_id;
+          }
+        };
+        var rzpObj = new Razorpay(options);
+        rzpObj.on("payment.failed", function (resp) {
+          msg.className = "msg err";
+          msg.textContent = "Payment Failed: " + (resp.error && resp.error.description ? resp.error.description : "Try again");
+        });
+        rzpObj.open();
+        return;
+      }
+
+      // 2. Agar Payment Link set hai toh direct link pe redirect hoga
+      if (rzp.paymentLink) {
+        recordFundRequest(amount, "PaymentLink", "PENDING");
+        window.location.href = rzp.paymentLink;
+        return;
+      }
+
+      msg.className = "msg err";
+      msg.textContent = "Admin -> Razorpay Gateway mein pehle Razorpay Key ID add karein.";
     }
-    function payUpi(m) {
-      var amt = document.getElementById("afAmt").value || "1000";
-      var u = document.getElementById("upiId").value.trim();
-      if (m === "UPI ID" && !u) { document.getElementById("upiMsg").textContent = "Enter UPI ID first."; return; }
-      document.getElementById("upiMsg").textContent = m + " payment initiated for Rs. " + amt + (u ? " (" + u + ")" : ".");
-    }
-    function goBank() {
-      var p = document.getElementById("nbBank").value.split("|");
-      var amt = document.getElementById("afAmt").value || "1000";
-      cp("Bank: " + p[0] + " | A/C: VP36559142353 | IFSC: " + p[1] + " | Amt: Rs." + amt, p[0] + " Details");
-      window.open(p[2] || "https://netbanking.hdfcbank.com", "_blank", "noopener,noreferrer");
-    }
+
+    (function initStatus() {
+      var st = getState();
+      var rzp = st.razorpay || {};
+      var box = document.getElementById("rzpStatus");
+      if (rzp.keyId) {
+        box.textContent = "Gateway: Razorpay Direct Checkout Connected (" + rzp.keyId.slice(0, 12) + "...)";
+      } else if (rzp.paymentLink) {
+        box.textContent = "Gateway: Razorpay Payment Link Connected";
+      } else {
+        box.textContent = "Gateway Not Configured: Admin Hub -> Razorpay Gateway me Key ID add karein.";
+      }
+      validateAmount();
+    })();
   </script>
 </body>
 </html>
