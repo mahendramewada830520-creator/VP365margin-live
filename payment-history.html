@@ -1,32 +1,171 @@
-(function renderPaymentHistory() {
-  var st = {};
-  try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (e) {}
-  var params = new URLSearchParams(window.location.search);
-  var activeId = (params.get("uid") || localStorage.getItem("vp_active_customer_id") || st.activeCustomerId || "").trim();
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 Margin - Payment History</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body {
+      min-height: 100dvh; color: #111827; padding-bottom: 24px;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    header {
+      position: sticky; top: 0; background: rgba(242, 245, 252, 0.75); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-weight: 700; font-size: 12px; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; flex-shrink: 0; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .card { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 15px; }
+    .sub { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    th, td { text-align: left; padding: 10px 6px; border-bottom: 1px solid #cbd5e1; vertical-align: top; }
+    .badge-ok { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #dcfce7; color: #166534; }
+    .badge-pen { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .badge-rej { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="dashboard.html" id="backLink" class="back-btn">&larr; Back</a>
+    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+    <strong style="font-size:15px;">Payment History</strong>
+  </header>
 
-  var addList = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
-  var wdList = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
+  <div class="wrap">
+    <div class="card">
+      <div class="sub" id="histSub">Account: Loading...</div>
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+        </thead>
+        <tbody id="payHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
 
-  var rows = []
-    .concat(addList.map(function (r) { return Object.assign({ type: "ADD_FUND" }, r); }))
-    .concat(wdList.map(function (r) { return Object.assign({ type: "WITHDRAW_FUND" }, r); }))
-    .filter(function (r) { return r && String(r.customerId || "") === activeId; });
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    function fmtRs(n) {
+      var num = Number(n || 0);
+      return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
 
-  var tbody = document.getElementById("payHistoryBody") || document.querySelector("table tbody");
-  if (!tbody) return;
+    function statusBadge(status) {
+      var s = String(status || "PENDING").toUpperCase();
+      var cls = "badge-pen";
+      if (s === "SUCCESS" || s === "APPROVED" || s === "COMPLETED") cls = "badge-ok";
+      else if (s === "REJECTED" || s === "FAILED") cls = "badge-rej";
+      return '<span class="' + cls + '">' + s + "</span>";
+    }
 
-  if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color:#64748b;">No transactions yet for ' + (activeId || "this account") + '.</td></tr>';
-    return;
-  }
+    async function renderPaymentHistory() {
+      var st = {};
+      try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (e) {}
 
-  tbody.innerHTML = rows.map(function (r) {
-    var amt = Number(r.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return '<tr>' +
-      '<td>' + (r.reqId || "-") + '</td>' +
-      '<td>' + (r.type || r.mode || "-") + '</td>' +
-      '<td>Rs. ' + amt + '</td>' +
-      '<td>' + (r.status || "PENDING") + '</td>' +
-    '</tr>';
-  }).join("");
-})();
+      var params = new URLSearchParams(window.location.search);
+      var activeId = String(
+        params.get("uid") ||
+        (function () { try { return sessionStorage.getItem("vp_active_customer_id") || ""; } catch (e) { return ""; } })() ||
+        localStorage.getItem("vp_active_customer_id") ||
+        st.activeCustomerId ||
+        ""
+      ).trim();
+
+      var backLink = document.getElementById("backLink");
+      if (backLink && activeId) {
+        backLink.href = "dashboard.html?uid=" + encodeURIComponent(activeId);
+      }
+
+      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+        try {
+          var live = await Promise.race([
+            VPSupabase.fetchLiveState(),
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 1800); })
+          ]);
+          if (live && typeof live === "object") {
+            var hasLocalAdd = Array.isArray(st.addFundRequests) && st.addFundRequests.length > 0;
+            var hasLocalWd = Array.isArray(st.withdrawRequests) && st.withdrawRequests.length > 0;
+            if (!hasLocalAdd && Array.isArray(live.addFundRequests)) st.addFundRequests = live.addFundRequests;
+            if (!hasLocalWd && Array.isArray(live.withdrawRequests)) st.withdrawRequests = live.withdrawRequests;
+            if ((!Array.isArray(st.customers) || !st.customers.length) && Array.isArray(live.customers)) {
+              st.customers = live.customers;
+            }
+          }
+        } catch (e) {}
+      }
+
+      var customers = Array.isArray(st.customers) ? st.customers : [];
+      var cust = customers.find(function (c) { return c && String(c.id || "") === activeId; }) || null;
+
+      var subEl = document.getElementById("histSub");
+      if (subEl) {
+        subEl.textContent = cust
+          ? (cust.name + " (" + cust.id + ") — Transactions")
+          : ("Account: " + (activeId || "Not Selected"));
+      }
+
+      var addList = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
+      var wdList = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
+      var txList = Array.isArray(st.transactions) ? st.transactions : [];
+
+      var rows = []
+        .concat(addList.map(function (r) {
+          return {
+            id: r.reqId || r.id || "-",
+            type: "ADD_FUND",
+            amount: r.amount,
+            status: r.status || "PENDING",
+            customerId: r.customerId || r.userId || ""
+          };
+        }))
+        .concat(wdList.map(function (r) {
+          return {
+            id: r.reqId || r.id || "-",
+            type: "WITHDRAW_FUND",
+            amount: r.amount,
+            status: r.status || "PENDING",
+            customerId: r.customerId || r.userId || ""
+          };
+        }))
+        .concat(txList.map(function (r) {
+          return {
+            id: r.reqId || r.id || "-",
+            type: r.type || "TRANSACTION",
+            amount: r.amount,
+            status: r.status || "PENDING",
+            customerId: r.customerId || r.userId || ""
+          };
+        }))
+        .filter(function (r) {
+          return activeId && String(r.customerId || "").trim() === activeId;
+        });
+
+      var tbody = document.getElementById("payHistoryBody");
+      if (!tbody) return;
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:#475569;">No transactions yet for ' + (activeId || "this account") + ".</td></tr>";
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function (r) {
+        return "<tr>" +
+          "<td><strong>" + (r.id || "-") + "</strong></td>" +
+          "<td>" + (r.type || "-") + "</td>" +
+          "<td>" + fmtRs(r.amount) + "</td>" +
+          "<td>" + statusBadge(r.status) + "</td>" +
+        "</tr>";
+      }).join("");
+    }
+
+    renderPaymentHistory();
+  </script>
+</body>
+</html>
