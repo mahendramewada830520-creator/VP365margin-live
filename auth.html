@@ -293,52 +293,71 @@
 }
     async function handleSignUp(e) {
   e.preventDefault();
-  if (!document.getElementById("acceptTerms").checked) { setMsg("Accept Terms & Conditions first.", "err"); return; }
-  if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
-
-  var name = document.getElementById("upName").value.trim();
-  var phone = document.getElementById("upPhone").value.trim();
-  var otp = document.getElementById("upOtp").value.trim();
-  if (demoOtp && otp !== demoOtp) { setMsg("Invalid OTP.", "err"); return; }
-
-  var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
-  var newCustomer = {
-    id: newId,
-    name: name,
-    phone: phone,
-    stage: "SIGNED_ONLY",
-    signedAt: new Date().toLocaleString(),
-    bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
-    inv: 0,
-    interest: 0,
-    bonus: 0,
-    marginPct: 0,
-    refPct: 6,
-    referrals: [],
-    chats: []
-  };
-
   try {
-    var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
+    var acceptEl = document.getElementById("acceptTerms");
+    if (acceptEl && !acceptEl.checked) {
+      setMsg("Accept Terms & Conditions first.", "err");
+      return;
+    }
+    if (!cfToken) {
+      setMsg("Complete Cloudflare verification first.", "err");
+      return;
+    }
+
+    var name = (document.getElementById("upName")?.value || "").trim();
+    var phone = (document.getElementById("upPhone")?.value || "").trim();
+    var otp = (document.getElementById("upOtp")?.value || "").trim();
+    var digits = phone.replace(/\D/g, "");
+
+    if (!name || digits.length < 10) {
+      setMsg("Enter full name and valid 10-digit mobile number.", "err");
+      return;
+    }
+    if (demoOtp && otp !== demoOtp) {
+      setMsg("Invalid OTP.", "err");
+      return;
+    }
+
+    var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
+    var newCustomer = {
+      id: newId,
+      name: name,
+      phone: digits,
+      stage: "SIGNED_ONLY",
+      signedAt: new Date().toLocaleString("en-IN"),
+      bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
+      inv: 0,
+      interest: 0,
+      bonus: 0,
+      marginPct: 0,
+      refPct: 6,
+      referrals: [],
+      chats: []
+    };
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (err) {}
     st.customers = Array.isArray(st.customers) ? st.customers : [];
     st.customers = st.customers.filter(function (c) {
-      return String(c.phone || "").replace(/\D/g, "") !== String(phone || "").replace(/\D/g, "");
+      return String(c.phone || "").replace(/\D/g, "") !== digits;
     });
     st.customers.unshift(newCustomer);
     st.activeCustomerId = newId;
+
     localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
     localStorage.setItem("vp_active_customer_id", newId);
-  } catch (err) {}
 
-  if (window.VPSupabase && VPSupabase.isConfigured()) {
-    try {
-      await VPSupabase.upsertCustomer(newCustomer);
-    } catch (err) {
-      console.warn("Supabase signup sync failed:", err);
+    if (window.VPSupabase && VPSupabase.isConfigured()) {
+      try {
+        await VPSupabase.upsertCustomer(newCustomer);
+      } catch (sbErr) {
+        console.warn("Supabase signup sync failed:", sbErr);
+      }
     }
-  }
 
-  window.location.href = "dashboard.html?uid=" + encodeURIComponent(newId);
+    window.location.href = "dashboard.html?uid=" + encodeURIComponent(newId);
+  } catch (err) {
+    setMsg("Sign up error: " + (err && err.message ? err.message : err), "err");
+  }
 }
   </script>
 </body>
