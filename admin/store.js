@@ -22,8 +22,8 @@
           { id: "VP-1004", name: "Kabir Mehta", bonus: 1000, status: "PENDING" }
         ],
         chats: [
-          { sender: "user", text: "Maine 5000 add kiya hai, kab tak approve hoga?", time: "11:40 PM" },
-          { sender: "admin", text: "Check kar rahe hain, verify hote hi credit ho jayega.", time: "11:42 PM" }
+          { sender: "user", text: "Maine 5000 add kiya hai, kab tak approve hoga?", time: "11:40 AM" },
+          { sender: "admin", text: "Check kar rahe hain, verify hote hi credit ho jayega.", time: "11:42 AM" }
         ]
       },
       {
@@ -32,7 +32,7 @@
         phone: "+91 98261 11002",
         stage: "FUNDED",
         signedAt: "2026-11-19 04:40 PM",
-        bank: { holder: "Ananya Singh", bankName: "ICICI Bank", acc: "004501554419", ifsc: "ICIC0002345", upi: "ananya@icici" },
+        bank: { holder: "Ananya Singh", bankName: "ICICI Bank", acc: "004501556619", ifsc: "ICIC0002345", upi: "ananya@icici" },
         inv: 120000,
         interest: 6400,
         bonus: 3500,
@@ -51,7 +51,7 @@
         phone: "+91 98261 11003",
         stage: "SIGNED_ONLY",
         signedAt: "2026-12-16 02:10 PM",
-        bank: { holder: "Vikram Joshi", bankName: "SBI", acc: "339812009021", ifsc: "SBIN0003456", upi: "vikram@sbi" },
+        bank: { holder: "Vikram Joshi", bankName: "SBI", acc: "339812008021", ifsc: "SBIN0003456", upi: "vikram@sbi" },
         inv: 0,
         interest: 0,
         bonus: 0,
@@ -59,22 +59,29 @@
         refPct: 6,
         referrals: [],
         chats: [
-          { sender: "user", text: "Signup complete ho gaya, bank verify kab hoga?", time: "09:05 PM" }
+          { sender: "user", text: "Signup complete ho gaya, bank verify kab hoga?", time: "09:05 AM" }
         ]
       }
     ],
     addFundRequests: [
-      { reqId: "AF-901", customerId: "VP-1001", amount: 5000, mode: "UPI", utr: "635412987410", status: "PENDING", time: "Today 11:38 PM" },
-      { reqId: "AF-900", customerId: "VP-1002", amount: 25000, mode: "NetBanking", utr: "HDFC99812011", status: "SUCCESS", time: "Yesterday" }
+      { reqId: "AF-901", customerId: "VP-1001", amount: 5000, mode: "UPI", utr: "635412587410", status: "PENDING", time: "Today 11:39 AM" },
+      { reqId: "AF-900", customerId: "VP-1002", amount: 25000, mode: "NetBanking", utr: "HDFC00012011", status: "SUCCESS", time: "Yesterday" }
     ],
     withdrawRequests: [
-      { reqId: "WD-701", customerId: "VP-1001", amount: 8000, mode: "Bank", utr: "-", status: "PENDING", time: "Today 10:50 PM" },
+      { reqId: "WD-701", customerId: "VP-1001", amount: 8000, mode: "Bank", utr: "-", status: "PENDING", time: "Today 10:10 AM" },
       { reqId: "WD-700", customerId: "VP-1002", amount: 4000, mode: "UPI", utr: "UTR774122", status: "FAILED", time: "2 days ago" }
     ],
     referralCampaign: {
       defaultPct: 6,
       photoUrl: "https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085",
-      caption: "Refer & Earn live margin bonus — share your code now!"
+      caption: "Refer & Earn live margin bonus - share your code now!"
+    },
+    razorpay: {
+      enabled: true,
+      keyId: "",
+      merchantName: "VP365 Margin",
+      paymentLink: "",
+      minAmount: 25000
     },
     menuConfig: {
       terms: "All margin allocations are subject to risk disclosures, verification, and platform settlement timelines.",
@@ -100,7 +107,13 @@
           localStorage.setItem(KEY, JSON.stringify(init));
           return init;
         }
-        return JSON.parse(raw);
+        var parsed = JSON.parse(raw);
+        if (!parsed.razorpay) {
+          parsed.razorpay = clone(DEFAULT_STATE.razorpay);
+        } else if (!parsed.razorpay.minAmount) {
+          parsed.razorpay.minAmount = 25000;
+        }
+        return parsed;
       } catch (e) {
         return clone(DEFAULT_STATE);
       }
@@ -141,4 +154,3 @@
     }
   };
 })();
-
