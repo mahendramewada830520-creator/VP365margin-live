@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VP365 margin — Withdrawal Fund</title>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
@@ -50,16 +49,14 @@
       width: 36px; height: 36px; border-radius: 12px; border: 1.5px solid #d4af37;
       background: #141926; color: #f7df9c; font-size: 15px; cursor: pointer; flex-shrink: 0;
     }
-    .empty-bank {
-      display: flex; flex-direction: column; gap: 8px;
-    }
+    .empty-bank { display: flex; flex-direction: column; gap: 8px; }
     .btn-gold {
       padding: 11px 14px; border-radius: 14px; border: 1.5px solid #d4af37;
       background: #141926; color: #f7df9c; font-size: 13.5px; font-weight: 900; cursor: pointer;
     }
     .btn-light {
       padding: 10px 13px; border-radius: 12px; border: 1px solid #cbd5e1;
-      background: #fff; color: #111827; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      background: #fff; color: #111827; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
 
     .lbl { display: block; font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
@@ -76,17 +73,14 @@
     .limits-box strong { color: #8a641c; }
 
     .otp-panel {
-      margin-top: 14px; padding-top: 14px;
-      border-top: 1px dashed rgba(17, 24, 39, 0.16);
+      margin-top: 14px; padding: 13px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.76); border: 1px solid rgba(255, 255, 255, 0.96);
       display: none;
     }
+    .otp-phone { font-size: 12px; font-weight: 800; color: #1f2937; margin-bottom: 8px; }
+    .otp-phone span { color: #8a641c; }
     .otp-row { display: flex; gap: 8px; align-items: center; }
     .otp-row .inp { flex: 1; }
-    .cf-box {
-      margin-top: 12px; min-height: 66px;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .cf-box > div { transform: scale(0.92); transform-origin: center; }
 
     .msg { margin-top: 10px; font-size: 12.5px; font-weight: 800; text-align: center; min-height: 18px; }
     .err { color: #b91c1c; }
@@ -104,7 +98,6 @@
       font-size: 12.5px; font-weight: 800;
     }
 
-    /* Bank Modal */
     .modal-bg {
       position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px;
@@ -129,10 +122,8 @@
       <div class="hdr-title">Withdrawal Fund</div>
     </header>
 
-    <!-- Bank Account Card -->
     <div class="card" id="bankCard"></div>
 
-    <!-- Withdrawal Form -->
     <div class="card">
       <label class="lbl" for="wdAmount">Withdrawal Amount (Rs.)</label>
       <input class="inp" id="wdAmount" type="number" min="500" max="50000" step="1" value="5000" placeholder="Enter amount (500 - 50000)" />
@@ -146,15 +137,14 @@
         Submit Request
       </button>
 
-      <!-- Step 2: OTP + Cloudflare Verification -->
+      <!-- OTP Step placed right after Submit Request -->
       <div class="otp-panel" id="otpPanel">
+        <div class="otp-phone">OTP sent to registered mobile: <span id="maskedPhone">Not available</span></div>
         <label class="lbl" for="wdOtp">OTP Verification</label>
         <div class="otp-row">
           <input class="inp" id="wdOtp" type="text" maxlength="6" placeholder="Enter 6-digit OTP" />
-          <button type="button" class="btn-light" onclick="sendOtp()">Send OTP</button>
+          <button type="button" class="btn-light" onclick="sendOtp()">Resend OTP</button>
         </div>
-
-        <div class="cf-box" id="cfSlot"></div>
 
         <button type="button" class="btn-gold" style="width:100%;margin-top:10px;padding:13px;" onclick="confirmWithdrawal()">
           Verify OTP &amp; Confirm Withdrawal
@@ -171,7 +161,6 @@
     </div>
   </div>
 
-  <!-- Add / Edit Bank Modal -->
   <div class="modal-bg" id="bankModal" onclick="if(event.target===this)closeBankModal()">
     <div class="modal-box">
       <div class="modal-top">
@@ -207,12 +196,10 @@
   <script>
     var KEY = "vp_admin_state_v1";
     var HIST_KEY = "vp_payment_history_v1";
-    var SITE_KEY = "1x00000000000000000000AA"; // Morning mein live key se replace kar lena
     var MIN_WD = 500;
     var MAX_WD = 50000;
 
     var sentOtp = "";
-    var cfToken = "";
     var pendingAmount = 0;
 
     function loadState() {
@@ -237,6 +224,12 @@
       var s = String(acc || "");
       return s.length <= 4 ? s : "•••• " + s.slice(-4);
     }
+    function maskPhone(phone) {
+      var digits = String(phone || "").replace(/\D/g, "");
+      if (!digits) return "Registered Mobile";
+      var last10 = digits.slice(-10);
+      return "+91 ••••• " + last10.slice(-5);
+    }
 
     function renderBankCard() {
       var st = loadState();
@@ -247,7 +240,7 @@
         el.innerHTML =
           '<div class="empty-bank">' +
             '<div class="lbl-sm">Bank Account Required</div>' +
-            '<div class="bank-sub">Withdrawal ke liye pehle apni bank details add karein.</div>' +
+            '<div class="bank-sub">Please add your bank account details before requesting a withdrawal.</div>' +
             '<button type="button" class="btn-gold" onclick="openBankModal()">+ Add Bank Details</button>' +
           '</div>';
         return;
@@ -288,7 +281,7 @@
       var upi = document.getElementById("bUpi").value.trim();
 
       if (!holder || !bankName || acc.length < 4) {
-        setMsg("Holder name, bank name aur valid account number zaroori hai.", "err");
+        setMsg("Please enter account holder name, bank name, and valid account number.", "err");
         return;
       }
 
@@ -304,7 +297,7 @@
       saveState(st);
       closeBankModal();
       renderBankCard();
-      setMsg("Bank details saved.", "ok");
+      setMsg("Bank details saved successfully.", "ok");
     }
 
     function setMsg(text, type) {
@@ -313,64 +306,47 @@
       el.className = "msg " + (type || "");
     }
 
-    function mountTurnstile() {
-      cfToken = "";
-      var slot = document.getElementById("cfSlot");
-      slot.innerHTML = "";
-      if (!window.turnstile) return;
-      var holder = document.createElement("div");
-      slot.appendChild(holder);
-      turnstile.render(holder, {
-        sitekey: SITE_KEY,
-        callback: function (token) { cfToken = token || "verified"; setMsg("", ""); },
-        "expired-callback": function () { cfToken = ""; setMsg("Verification expired. Try again.", "err"); },
-        "error-callback": function () { cfToken = ""; setMsg("Cloudflare verification error.", "err"); }
-      });
-    }
-
     function openOtpStep() {
       var st = loadState();
       var c = getCustomer(st);
       if (!hasBank(c)) {
-        setMsg("Pehle bank details add karein.", "err");
+        setMsg("Please add your bank details first.", "err");
         openBankModal();
         return;
       }
       var amt = Number(document.getElementById("wdAmount").value || 0);
       if (!amt || amt < MIN_WD || amt > MAX_WD) {
-        setMsg("Withdrawal amount Rs. 500 se Rs. 50,000 ke beech hona chahiye.", "err");
+        setMsg("Withdrawal amount must be between Rs. 500 and Rs. 50,000.", "err");
         return;
       }
       pendingAmount = amt;
+      document.getElementById("maskedPhone").textContent = maskPhone(c && c.phone);
       document.getElementById("successBox").style.display = "none";
       document.getElementById("otpPanel").style.display = "block";
       sendOtp();
-      setTimeout(mountTurnstile, 150);
     }
 
     function sendOtp() {
+      var st = loadState();
+      var c = getCustomer(st);
       sentOtp = String(Math.floor(100000 + Math.random() * 900000));
-      setMsg("OTP sent (Demo): " + sentOtp, "ok");
+      setMsg("OTP sent to " + maskPhone(c && c.phone) + " (Demo: " + sentOtp + ")", "ok");
     }
 
     function confirmWithdrawal() {
       var otp = document.getElementById("wdOtp").value.trim();
       if (!sentOtp || otp !== sentOtp) {
-        setMsg("Sahi 6-digit OTP enter karein.", "err");
-        return;
-      }
-      if (!cfToken) {
-        setMsg("Cloudflare verification complete karein.", "err");
+        setMsg("Please enter a valid 6-digit OTP.", "err");
         return;
       }
 
       var st = loadState();
-      var c = getCustomer(st) || { id: "VP-1001", name: "User", bank: {} };
+      var c = getCustomer(st) || { id: "VP-1001", name: "User", phone: "", bank: {} };
       var reqId = "WD-" + Math.floor(1000 + Math.random() * 8999);
       var nowStr = new Date().toLocaleString("en-IN");
 
       st.withdrawRequests = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
-      var entry = {
+      st.withdrawRequests.unshift({
         reqId: reqId,
         customerId: c.id,
         customerName: c.name || "User",
@@ -379,11 +355,9 @@
         utr: "-",
         status: "PENDING",
         time: nowStr
-      };
-      st.withdrawRequests.unshift(entry);
+      });
       saveState(st);
 
-      // Separate payment history sync (agar payment-history.html is key ko bhi padhta ho)
       try {
         var hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
         hist.unshift({
@@ -391,6 +365,7 @@
           type: "WITHDRAWAL",
           amount: pendingAmount,
           status: "PENDING",
+          phone: maskPhone(c.phone),
           bank: maskAcc(c.bank && c.bank.acc),
           settlement: "24-48h (Mon-Sat)",
           createdAt: nowStr
@@ -401,11 +376,10 @@
       document.getElementById("otpPanel").style.display = "none";
       document.getElementById("wdOtp").value = "";
       sentOtp = "";
-      cfToken = "";
       setMsg("", "");
 
       document.getElementById("successMeta").textContent =
-        "ID: " + reqId + " • Amount: Rs. " + pendingAmount.toLocaleString("en-IN") + " • Status: PENDING";
+        "ID: " + reqId + " • Mobile: " + maskPhone(c.phone) + " • Amount: Rs. " + pendingAmount.toLocaleString("en-IN") + " • Status: PENDING";
       document.getElementById("successBox").style.display = "block";
     }
 
