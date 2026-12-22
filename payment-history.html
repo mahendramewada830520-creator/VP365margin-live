@@ -18,8 +18,12 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 8px;
     }
     .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-weight: 700; font-size: 12px; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; flex-shrink: 0; }
+    .bull-sm {
+      width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37;
+      overflow: hidden; flex-shrink: 0; background: #141926; display: flex; align-items: center; justify-content: center;
+    }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bull-fallback { color: #f7df9c; font-size: 11px; font-weight: 900; display: none; }
     .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
     .card { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 15px; }
     .sub { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 8px; }
@@ -33,7 +37,14 @@
 <body>
   <header>
     <a href="dashboard.html" id="backLink" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+    <div class="bull-sm">
+      <img
+        src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085"
+        alt="Logo"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      />
+      <span class="bull-fallback">VP</span>
+    </div>
     <strong style="font-size:15px;">Payment History</strong>
   </header>
 
@@ -52,6 +63,14 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script>
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function fmtRs(n) {
       var num = Number(n || 0);
       return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -62,7 +81,22 @@
       var cls = "badge-pen";
       if (s === "SUCCESS" || s === "APPROVED" || s === "COMPLETED") cls = "badge-ok";
       else if (s === "REJECTED" || s === "FAILED") cls = "badge-rej";
-      return '<span class="' + cls + '">' + s + "</span>";
+      return '<span class="' + cls + '">' + escapeHtml(s) + "</span>";
+    }
+
+    function mergeByReqId(localList, liveList) {
+      var map = {};
+      (Array.isArray(localList) ? localList : []).forEach(function (r) {
+        if (!r) return;
+        var k = String(r.reqId || r.id || Math.random());
+        map[k] = Object.assign({}, r);
+      });
+      (Array.isArray(liveList) ? liveList : []).forEach(function (r) {
+        if (!r) return;
+        var k = String(r.reqId || r.id || Math.random());
+        map[k] = Object.assign({}, map[k] || {}, r);
+      });
+      return Object.values(map);
     }
 
     async function renderPaymentHistory() {
@@ -90,11 +124,9 @@
             new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 1800); })
           ]);
           if (live && typeof live === "object") {
-            var hasLocalAdd = Array.isArray(st.addFundRequests) && st.addFundRequests.length > 0;
-            var hasLocalWd = Array.isArray(st.withdrawRequests) && st.withdrawRequests.length > 0;
-            if (!hasLocalAdd && Array.isArray(live.addFundRequests)) st.addFundRequests = live.addFundRequests;
-            if (!hasLocalWd && Array.isArray(live.withdrawRequests)) st.withdrawRequests = live.withdrawRequests;
-            if ((!Array.isArray(st.customers) || !st.customers.length) && Array.isArray(live.customers)) {
+            st.addFundRequests = mergeByReqId(st.addFundRequests, live.addFundRequests);
+            st.withdrawRequests = mergeByReqId(st.withdrawRequests, live.withdrawRequests);
+            if (Array.isArray(live.customers) && live.customers.length) {
               st.customers = live.customers;
             }
           }
@@ -115,6 +147,7 @@
       var wdList = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
       var txList = Array.isArray(st.transactions) ? st.transactions : [];
 
+      var seen = {};
       var rows = []
         .concat(addList.map(function (r) {
           return {
@@ -144,21 +177,25 @@
           };
         }))
         .filter(function (r) {
-          return activeId && String(r.customerId || "").trim() === activeId;
+          if (!activeId || String(r.customerId || "").trim() !== activeId) return false;
+          var key = r.id + "|" + r.type;
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
         });
 
       var tbody = document.getElementById("payHistoryBody");
       if (!tbody) return;
 
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:#475569;">No transactions yet for ' + (activeId || "this account") + ".</td></tr>";
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:18px;color:#475569;">No transactions yet for ' + escapeHtml(activeId || "this account") + ".</td></tr>";
         return;
       }
 
       tbody.innerHTML = rows.map(function (r) {
         return "<tr>" +
-          "<td><strong>" + (r.id || "-") + "</strong></td>" +
-          "<td>" + (r.type || "-") + "</td>" +
+          "<td><strong>" + escapeHtml(r.id || "-") + "</strong></td>" +
+          "<td>" + escapeHtml(r.type || "-") + "</td>" +
           "<td>" + fmtRs(r.amount) + "</td>" +
           "<td>" + statusBadge(r.status) + "</td>" +
         "</tr>";
