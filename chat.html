@@ -3,106 +3,357 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Support Chat</title>
+  <title>VP365 Margin - Support Chat</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
-      height: 100dvh; display: flex; flex-direction: column; color: #111827;
+      min-height: 100dvh; display: flex; flex-direction: column; color: #111827;
       background:
         radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
         radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
-    .top {
-      background: rgba(242,245,252,0.8); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.9); padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.82); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.88);
+      padding: 9px 12px; display: flex; align-items: center; gap: 9px;
     }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; margin-right: 8px; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .on { font-size: 11px; color: #047857; font-weight: 700; }
-    .chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .m-admin { align-self: flex-start; max-width: 85%; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,0.82); border: 1px solid #fff; font-size: 13px; line-height: 1.45; }
-    .m-user { align-self: flex-end; max-width: 85%; padding: 10px 13px; border-radius: 14px; background: #121622; border: 1px solid #e5c168; color: #fff; font-size: 13px; font-weight: 600; }
-    .lang-row { display: flex; gap: 8px; margin-top: 8px; }
-    .lang-btn { padding: 7px 14px; border-radius: 10px; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid #121622; background: #121622; color: #f7df9c; }
-    .lang-btn-alt { background: #fff; color: #111827; }
-    .m-img { display: block; max-width: 190px; max-height: 150px; border-radius: 8px; margin-top: 6px; }
-    .foot {
-      background: rgba(242,245,252,0.85); backdrop-filter: blur(20px);
-      border-top: 1px solid #fff; padding: 9px 10px; display: flex; gap: 6px; align-items: center;
+    .bull-sm {
+      width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #d4af37;
+      overflow: hidden; flex-shrink: 0;
     }
-    .in { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 16px; }
-    .att { padding: 9px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .snd { padding: 9px 15px; border-radius: 11px; border: 1px solid #e5c168; background: #121622; color: #f7df9c; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .h-meta { flex: 1; min-width: 0; }
+    .h-title { font-size: 14px; font-weight: 800; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .h-sub { font-size: 11px; font-weight: 700; color: #047857; display: flex; align-items: center; gap: 6px; }
+    .h-uid { color: #475569; font-weight: 700; }
+    .close-btn {
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.9); color: #111827; font-weight: 800; font-size: 14px;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .msgs {
+      flex: 1; overflow-y: auto; padding: 14px 12px 18px;
+      display: flex; flex-direction: column; gap: 10px;
+      max-width: 640px; width: 100%; margin: 0 auto;
+    }
+    .bubble {
+      max-width: 84%; padding: 11px 13px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 20px rgba(17, 24, 39, 0.06);
+      font-size: 13px; line-height: 1.45; word-break: break-word;
+    }
+    .bubble.user {
+      align-self: flex-end;
+      background: #141926; color: #f8fafc; border-color: rgba(212, 175, 55, 0.55);
+    }
+    .sender { font-size: 11px; font-weight: 800; margin-bottom: 4px; color: #111827; }
+    .bubble.user .sender { color: #f7df9c; }
+    .time { font-size: 10px; opacity: 0.7; margin-top: 5px; text-align: right; }
+    .att-img { margin-top: 6px; max-width: 220px; border-radius: 10px; display: block; border: 1px solid rgba(0, 0, 0, 0.12); }
+    .att-file {
+      margin-top: 6px; padding: 6px 9px; border-radius: 9px; font-size: 11px; font-weight: 700;
+      background: rgba(148, 163, 184, 0.2); display: inline-block;
+    }
+    .att-bar {
+      display: none; max-width: 640px; width: 100%; margin: 0 auto;
+      padding: 6px 12px; font-size: 11px; font-weight: 700; color: #111827;
+      background: rgba(255, 255, 255, 0.85); border-top: 1px solid #cbd5e1;
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .att-bar.show { display: flex; }
+    .att-clear { border: none; background: #fee2e2; color: #991b1b; font-weight: 800; padding: 3px 8px; border-radius: 7px; cursor: pointer; }
+    .composer {
+      position: sticky; bottom: 0; z-index: 20;
+      background: rgba(242, 245, 252, 0.88); backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+      padding: 9px 10px;
+    }
+    .composer-inner {
+      max-width: 640px; margin: 0 auto;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .attach-btn {
+      width: 42px; height: 42px; border-radius: 13px;
+      border: 1px solid #cbd5e1; background: #fff; color: #111827;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .inp {
+      flex: 1; min-width: 0; height: 42px; padding: 0 13px;
+      border-radius: 13px; border: 1px solid #cbd5e1;
+      background: rgba(255, 255, 255, 0.95); font-size: 13px; color: #111827; outline: none;
+    }
+    .send-btn {
+      height: 42px; padding: 0 16px; border-radius: 13px;
+      border: 1px solid #d4af37; background: #141926; color: #f7df9c;
+      font-size: 13px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div style="display:flex;align-items:center;">
-      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-      <div>
-        <div style="font-size:14px;font-weight:800;">vp365margin support team</div>
-        <div class="on">Online</div>
+  <header>
+    <div class="bull-sm">
+      <img src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" />
+    </div>
+    <div class="h-meta">
+      <div class="h-title">vp365margin support team</div>
+      <div class="h-sub">
+        <span>Online</span>
+        <span class="h-uid" id="chatUserMeta"></span>
       </div>
     </div>
-    <a href="dashboard.html" class="back-btn">X</a>
+    <a href="dashboard.html" id="closeChatBtn" class="close-btn" aria-label="Close Chat">&times;</a>
+  </header>
+
+  <div class="msgs" id="msgs"></div>
+
+  <div class="att-bar" id="attBar">
+    <span id="attLabel">Attachment ready</span>
+    <button type="button" class="att-clear" onclick="clearAttachment()">Remove</button>
   </div>
 
-  <div class="chat-body" id="cBox">
-    <div class="m-admin">
-      <strong>vp365margin support team</strong><br />
-      Hello Aarav! A very warm welcome to you. How may I help you today?
+  <form class="composer" onsubmit="sendMessage(event)">
+    <div class="composer-inner">
+      <input type="file" id="attachInput" style="display:none;" onchange="handleFileSelect(event)" />
+      <button type="button" class="attach-btn" title="Attach file" aria-label="Attach file" onclick="document.getElementById('attachInput').click()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+        </svg>
+      </button>
+      <input type="text" id="msgInput" class="inp" placeholder="Ask me anything" autocomplete="off" />
+      <button type="submit" class="send-btn">Send</button>
     </div>
-  </div>
+  </form>
 
-  <input type="file" id="cFile" accept="image/*" style="display:none;" onchange="sendPhoto(this)" />
-  <div class="foot">
-    <label for="cFile" class="att">Photo</label>
-    <input type="text" id="cTxt" class="in" placeholder="Ask me anything" onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg();}" />
-    <button type="button" class="snd" onclick="sendMsg()">Send</button>
-  </div>
-
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script>
-    var stg = "first", lng = "English";
-    function scrollB() { var b = document.getElementById("cBox"); b.scrollTop = b.scrollHeight; }
-    function addA(t) {
-      var b = document.getElementById("cBox"), d = document.createElement("div");
-      d.className = "m-admin"; d.innerHTML = "<strong>vp365margin support team</strong><br />" + t;
-      b.appendChild(d); scrollB(); return d;
-    }
-    function addU(t, img) {
-      var b = document.getElementById("cBox"), d = document.createElement("div");
-      d.className = "m-user"; d.textContent = t; if (img) d.appendChild(img);
-      b.appendChild(d); scrollB();
-    }
-    function setLang(l) {
-      if (stg !== "lang") return;
-      lng = l; stg = "done"; addU(l);
-      addA(l === "Hindi" ? "Dhanyavaad! Main aapke concern ke related Supervisor Team ko transfer kar rahi hoon." : "Thank you! I am transferring you to our Supervisor Team.");
-    }
-    function sendMsg() {
-      var inp = document.getElementById("cTxt"), v = inp.value.trim();
-      if (!v) return; addU(v); inp.value = "";
-      if (stg === "first") {
-        stg = "lang";
-        var d = addA("Please select your preferred language (Hindi or English):");
-        var r = document.createElement("div"); r.className = "lang-row";
-        r.innerHTML = '<button type="button" class="lang-btn" onclick="setLang(\'Hindi\')">Hindi</button><button type="button" class="lang-btn lang-btn-alt" onclick="setLang(\'English\')">English</button>';
-        d.appendChild(r); scrollB(); return;
+    var STATE_KEY = "vp_admin_state_v1";
+    var pendingAttachment = null;
+    var activeCtx = { id: "", name: "Member", firstName: "Member" };
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STATE_KEY);
+        var st = raw ? JSON.parse(raw) : {};
+        return (st && typeof st === "object") ? st : {};
+      } catch (e) {
+        return {};
       }
-      addA(lng === "Hindi" ? "Aapka message Supervisor Team ko bhej diya gaya hai." : "Your message has been shared with our Supervisor Team.");
     }
-    function sendPhoto(inp) {
-      var f = inp.files && inp.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function (ev) {
-        var img = document.createElement("img"); img.className = "m-img"; img.src = ev.target.result;
-        addU("Photo: " + f.name, img);
-        addA('Photo "' + f.name + '" Supervisor Team ko bhej di gayi hai.');
+
+    function saveState(st) {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function resolveCustomer(st) {
+      var params = new URLSearchParams(window.location.search);
+      var uid = String(
+        params.get("uid") ||
+        (function () { try { return sessionStorage.getItem("vp_active_customer_id") || ""; } catch (e) { return ""; } })() ||
+        localStorage.getItem("vp_active_customer_id") ||
+        st.activeCustomerId ||
+        ""
+      ).trim();
+
+      var list = Array.isArray(st.customers) ? st.customers : [];
+      var cust = list.find(function (c) { return c && String(c.id || "") === uid; }) || null;
+      var name = cust && cust.name ? String(cust.name).trim() : "Member";
+      var firstName = name.split(/\s+/)[0] || "Member";
+      var id = cust && cust.id ? String(cust.id) : uid;
+
+      activeCtx = { id: id, name: name, firstName: firstName };
+
+      var closeBtn = document.getElementById("closeChatBtn");
+      if (closeBtn && id) closeBtn.href = "dashboard.html?uid=" + encodeURIComponent(id);
+
+      var metaEl = document.getElementById("chatUserMeta");
+      if (metaEl) metaEl.textContent = id ? ("• " + name + " (" + id + ")") : "";
+
+      return cust;
+    }
+
+    function getThreadMessages(st, cust) {
+      var id = activeCtx.id;
+      var fromCust = (cust && Array.isArray(cust.chats)) ? cust.chats : [];
+      var threads = (st && typeof st.supportThreads === "object" && st.supportThreads) ? st.supportThreads : {};
+      var fromThread = (id && Array.isArray(threads[id])) ? threads[id] : [];
+
+      var merged = [];
+      var seen = {};
+      fromCust.concat(fromThread).forEach(function (m, idx) {
+        if (!m) return;
+        var key = m.id || (String(m.from || "") + "|" + String(m.time || "") + "|" + String(m.text || "") + "|" + idx);
+        if (seen[key]) return;
+        seen[key] = true;
+        merged.push(m);
+      });
+      return merged;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMessages() {
+      var st = loadState();
+      var cust = resolveCustomer(st);
+      var msgsEl = document.getElementById("msgs");
+      if (!msgsEl) return;
+
+      var greeting = {
+        from: "admin",
+        sender: "vp365margin support team",
+        text: "Hello " + activeCtx.firstName + "! A very warm welcome to you. How may I help you today?",
+        time: "Online"
       };
-      r.readAsDataURL(f); inp.value = "";
+
+      var items = [greeting].concat(getThreadMessages(st, cust));
+
+      msgsEl.innerHTML = items.map(function (m) {
+        var isUser = m.from === "user" || m.from === "customer";
+        var sender = isUser ? activeCtx.name : (m.sender || "vp365margin support team");
+        var attHtml = "";
+        if (m.attachment && m.attachment.dataUrl && String(m.attachment.mime || "").indexOf("image/") === 0) {
+          attHtml = '<img class="att-img" src="' + m.attachment.dataUrl + '" alt="' + escapeHtml(m.attachment.name || "attachment") + '" />';
+        } else if (m.attachment && m.attachment.name) {
+          attHtml = '<div class="att-file">Attachment: ' + escapeHtml(m.attachment.name) + "</div>";
+        }
+        return '<div class="bubble ' + (isUser ? "user" : "") + '">' +
+          '<div class="sender">' + escapeHtml(sender) + "</div>" +
+          (m.text ? "<div>" + escapeHtml(m.text) + "</div>" : "") +
+          attHtml +
+          '<div class="time">' + escapeHtml(m.time || "") + "</div>" +
+        "</div>";
+      }).join("");
+
+      msgsEl.scrollTop = msgsEl.scrollHeight;
     }
+
+    function handleFileSelect(e) {
+      var file = e && e.target && e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 1500000) {
+        alert("File size 1.5MB se kam rakho.");
+        e.target.value = "";
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        pendingAttachment = {
+          name: file.name,
+          mime: file.type || "application/octet-stream",
+          dataUrl: String(reader.result || "")
+        };
+        var bar = document.getElementById("attBar");
+        var lbl = document.getElementById("attLabel");
+        if (lbl) lbl.textContent = "Attached: " + file.name;
+        if (bar) bar.classList.add("show");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAttachment() {
+      pendingAttachment = null;
+      var inp = document.getElementById("attachInput");
+      if (inp) inp.value = "";
+      var bar = document.getElementById("attBar");
+      if (bar) bar.classList.remove("show");
+    }
+
+    async function syncFromSupabase() {
+      if (!window.VPSupabase || typeof VPSupabase.fetchLiveState !== "function") return;
+      if (typeof VPSupabase.isConfigured === "function" && !VPSupabase.isConfigured()) return;
+      try {
+        var live = await VPSupabase.fetchLiveState();
+        if (!live || typeof live !== "object") return;
+        var st = loadState();
+        if (live.supportThreads && typeof live.supportThreads === "object") {
+          st.supportThreads = Object.assign({}, st.supportThreads || {}, live.supportThreads);
+        }
+        if (Array.isArray(live.customers) && live.customers.length) {
+          var localMap = {};
+          (Array.isArray(st.customers) ? st.customers : []).forEach(function (c) {
+            if (c && c.id) localMap[c.id] = c;
+          });
+          live.customers.forEach(function (lc) {
+            if (!lc || !lc.id) return;
+            var prev = localMap[lc.id] || {};
+            var liveChats = Array.isArray(lc.chats) ? lc.chats : [];
+            var prevChats = Array.isArray(prev.chats) ? prev.chats : [];
+            lc.chats = liveChats.length >= prevChats.length ? liveChats : prevChats;
+            localMap[lc.id] = Object.assign({}, prev, lc);
+          });
+          st.customers = Object.values(localMap);
+        }
+        saveState(st);
+        renderMessages();
+      } catch (e) {}
+    }
+
+    async function sendMessage(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      var inp = document.getElementById("msgInput");
+      var text = inp ? String(inp.value || "").trim() : "";
+      if (!text && !pendingAttachment) return;
+
+      var st = loadState();
+      var cust = resolveCustomer(st);
+      var id = activeCtx.id || "GUEST";
+
+      var msg = {
+        id: "MSG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        customerId: id,
+        customerName: activeCtx.name,
+        from: "user",
+        sender: activeCtx.name,
+        text: text,
+        attachment: pendingAttachment,
+        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        createdAt: new Date().toISOString()
+      };
+
+      if (!st.supportThreads || typeof st.supportThreads !== "object") st.supportThreads = {};
+      if (!Array.isArray(st.supportThreads[id])) st.supportThreads[id] = [];
+      st.supportThreads[id].push(msg);
+
+      if (cust) {
+        if (!Array.isArray(cust.chats)) cust.chats = [];
+        cust.chats.push(msg);
+      }
+
+      if (!Array.isArray(st.supportQueue)) st.supportQueue = [];
+      st.supportQueue.unshift(msg);
+
+      saveState(st);
+      if (inp) inp.value = "";
+      clearAttachment();
+      renderMessages();
+
+      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+        try {
+          if (typeof VPSupabase.sendSupportMessage === "function") {
+            await VPSupabase.sendSupportMessage(msg);
+          } else if (cust && typeof VPSupabase.upsertCustomer === "function") {
+            await VPSupabase.upsertCustomer(cust);
+          }
+        } catch (err) {}
+      }
+    }
+
+    renderMessages();
+    syncFromSupabase();
+    setInterval(syncFromSupabase, 4000);
+    window.addEventListener("storage", function (e) {
+      if (e.key === STATE_KEY || e.key === "vp_active_customer_id") renderMessages();
+    });
   </script>
 </body>
 </html>
