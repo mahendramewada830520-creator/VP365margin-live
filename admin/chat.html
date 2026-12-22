@@ -129,7 +129,7 @@
         async function sendReply() {
       var v = msgInp.value.trim();
       if (!v) return;
-
+            alert("clicked");
       var latest = VPStore.load();
       var c = VPStore.findCustomer(latest, activeId);
       if (!c) {
