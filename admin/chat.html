@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { min-height: 100dvh; color: #111827; padding-bottom: 24px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
-    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
     .btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; color: #111827; }
     .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
     .wrap { max-width: 820px; margin: 0 auto; padding: 12px; display: grid; grid-template-columns: 260px 1fr; gap: 12px; }
@@ -38,21 +38,24 @@
       <div class="log" id="logBox" style="margin-top:8px;"></div>
       <div class="foot">
         <input id="msgInp" placeholder="Reply to customer..." onkeydown="if(event.key==='Enter')sendReply()" />
-        <button class="btn b-dark" onclick="sendReply()">Send</button>
+        <button id="sendBtn" class="btn b-dark" type="button" onclick="sendReply()">Send</button>
       </div>
     </div>
   </div>
+
   <script src="store.js"></script>
   <script src="../supabase-config.js"></script>
   <script src="../supabase-client.js"></script>
   <script>
-    var st = VPStore.load();
+    var st = VPStore.load() || { customers: [], supportThreads: {} };
     var qCid = new URLSearchParams(location.search).get("cid");
-    var activeId = qCid || st.activeCustomerId || (st.customers[0] && st.customers[0].id) || "";
+    var activeId = qCid || st.activeCustomerId || (st.customers && st.customers[0] && st.customers[0].id) || "";
     var cList = document.getElementById("cList");
     var chatHdr = document.getElementById("chatHdr");
     var logBox = document.getElementById("logBox");
     var msgInp = document.getElementById("msgInp");
+    var sendBtn = document.getElementById("sendBtn");
+    var sendingLock = false;
 
     function escapeHtml(str) {
       return String(str || "")
@@ -73,13 +76,18 @@
       ].join("|");
     }
 
-    function mergeChats(a, b) {
+    function mergeChats() {
       var map = {};
-      [].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []).forEach(function (m, i) {
-        if (!m) return;
-        var k = msgKey(m, i);
-        map[k] = Object.assign({}, map[k] || {}, m);
-      });
+      for (var i = 0; i < arguments.length; i++) {
+        var arr = arguments[i];
+        if (!Array.isArray(arr)) continue;
+        for (var j = 0; j < arr.length; j++) {
+          var m = arr[j];
+          if (!m) continue;
+          var k = msgKey(m, j);
+          map[k] = Object.assign({}, map[k] || {}, m);
+        }
+      }
       return Object.values(map).sort(function (x, y) {
         var tx = Date.parse(x.createdAt || 0) || 0;
         var ty = Date.parse(y.createdAt || 0) || 0;
@@ -96,7 +104,7 @@
       cList.innerHTML = customers.map(function (c) {
         var thread = mergeChats(c.chats, st.supportThreads && st.supportThreads[c.id]);
         var last = thread.slice(-1)[0];
-        return '<button class="c-item ' + (c.id === activeId ? "active" : "") + '" onclick="openChat(\'' + escapeHtml(c.id) + '\')">' +
+        return '<button type="button" class="c-item ' + (c.id === activeId ? "active" : "") + '" onclick="openChat(\'' + escapeHtml(c.id) + '\')">' +
           '<div style="font-size:12.5px;font-weight:800;">' + escapeHtml(c.name) + ' • ' + escapeHtml(c.id) + '</div>' +
           '<div style="font-size:11px;opacity:0.8;margin-top:2px;">' + escapeHtml(last ? (last.text || (last.attachment && last.attachment.name) || "Attachment") : "No chat") + '</div></button>';
       }).join("");
@@ -126,82 +134,96 @@
       logBox.scrollTop = logBox.scrollHeight;
     }
 
-        async function sendReply() {
+    async function sendReply() {
+      if (sendingLock) return;
       var v = msgInp.value.trim();
       if (!v) return;
-            alert("clicked");
-                var latest;
-      try {
-        latest = VPStore.load();
-      } catch (err) {
-        alert("VPStore error: " + (err && err.message ? err.message : err));
-        return;
-      }
-      var latest = VPStore.load();
-          alert("c: " + (activeId || "none") + " | v: " + v);
+
+      var latest = VPStore.load() || { customers: [], supportThreads: {} };
       var c = VPStore.findCustomer(latest, activeId);
       if (!c) {
         alert("Customer select nahi hua.");
         return;
       }
 
-      var reply = {
-        id: "ADM-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
-        customerId: c.id,
-        from: "admin",
-        sender: "admin",
-        text: v,
-        time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
-        createdAt: new Date().toISOString()
-      };
+      sendingLock = true;
+      if (sendBtn) sendBtn.disabled = true;
 
-      latest.supportThreads = latest.supportThreads || {};
-      var merged = mergeChats(c.chats, latest.supportThreads[c.id], [reply]);
-      latest.supportThreads[c.id] = merged;
-      c.chats = merged;
+      try {
+        var reply = {
+          id: "ADM-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          customerId: c.id,
+          from: "admin",
+          sender: "admin",
+          text: v,
+          time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+          createdAt: new Date().toISOString()
+        };
 
-      st = latest;
-      msgInp.value = "";
-      VPStore.save(st);
-      renderList();
-      renderLog();
+        latest.supportThreads = latest.supportThreads || {};
+        var merged = mergeChats(c.chats, latest.supportThreads[c.id], [reply]);
+        latest.supportThreads[c.id] = merged;
+        c.chats = merged;
 
-      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
-        try {
-                alert("sending: " + c.id + " | chats: " + (c.chats ? c.chats.length : 0));
+        st = latest;
+        msgInp.value = "";
+        VPStore.save(st);
+        renderList();
+        renderLog();
+
+        if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
           var saved = await VPSupabase.upsertCustomer(c);
-          alert("saved: " + (saved ? "OK" : "NULL"));
           if (!saved) {
             alert("Supabase upsert ne empty response diya. RLS/policy check karo.");
             return;
           }
-          await syncLive();
-        } catch (e) {
-          alert("Reply DB Sync Error: " + (e && e.message ? e.message : e));
+          await syncLive(reply.id);
         }
+      } catch (e) {
+        alert("Reply DB Sync Error: " + (e && e.message ? e.message : e));
+      } finally {
+        sendingLock = false;
+        if (sendBtn) sendBtn.disabled = false;
       }
     }
 
-    async function syncLive() {
+    async function syncLive(mustKeepId) {
       if (!window.VPSupabase || typeof VPSupabase.isConfigured !== "function" || !VPSupabase.isConfigured()) return;
       try {
         var live = await Promise.race([
           VPSupabase.fetchLiveState(),
-          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2000); })
+          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 4000); })
         ]);
-        if (live && Array.isArray(live.customers)) {
-          st = Object.assign({}, st, live);
-          if (!activeId && st.customers[0]) activeId = st.customers[0].id;
-          renderList();
-          renderLog();
+        if (!live || !Array.isArray(live.customers)) return;
+
+        var current = VPStore.load() || st;
+        var mergedState = Object.assign({}, current, live);
+        mergedState.supportThreads = Object.assign({}, current.supportThreads || {}, live.supportThreads || {});
+
+        if (mustKeepId && activeId) {
+          var curCust = VPStore.findCustomer(current, activeId);
+          var liveCust = VPStore.findCustomer(mergedState, activeId);
+          if (curCust && liveCust) {
+            liveCust.chats = mergeChats(liveCust.chats, curCust.chats);
+            mergedState.supportThreads[activeId] = mergeChats(
+              mergedState.supportThreads[activeId],
+              current.supportThreads && current.supportThreads[activeId]
+            );
+          }
         }
+
+        st = mergedState;
+        if (!activeId && st.customers[0]) activeId = st.customers[0].id;
+        VPStore.save(st);
+        renderList();
+        renderLog();
       } catch (e) {}
     }
 
     renderList();
     renderLog();
     syncLive();
-    setInterval(syncLive, 4000);
+    setInterval(syncLive, 5000);
   </script>
 </body>
 </html>
