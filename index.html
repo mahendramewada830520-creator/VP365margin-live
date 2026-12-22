@@ -202,9 +202,9 @@
     <!-- SIGN IN -->
     <div class="panel active" id="panelIn">
       <span class="lbl lbl-first">Mobile Number / User ID</span>
-      <input type="text" id="inUser" value="9876543210" placeholder="Enter Mobile Number or VP-1001" />
+      <input type="text" id="inUser" placeholder="Enter Mobile Number or User ID" autocomplete="username" />
       <span class="lbl">Password</span>
-      <input type="password" id="inPass" value="123456" placeholder="Enter Password" />
+      <input type="password" id="inPass" placeholder="Enter Password" autocomplete="current-password" />
       <div class="link-row">
         <button type="button" class="link-btn" onclick="switchPanel('fp')">Forgot Password?</button>
       </div>
@@ -221,7 +221,7 @@
         </div>
         <div>
           <span class="lbl">Referral (Opt.)</span>
-          <input type="text" id="upRef" placeholder="e.g. VP1001" />
+          <input type="text" id="upRef" placeholder="Referral Code" />
         </div>
       </div>
 
@@ -276,8 +276,48 @@
     </div>
   </div>
 
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
   <script>
+    var STATE_KEY = "vp_admin_state_v1";
     var otpStore = { up: "", fp: "" };
+
+    function onlyDigits(val) {
+      var d = String(val || "").replace(/\D/g, "");
+      return d.length > 10 ? d.slice(-10) : d;
+    }
+
+    function loadState() {
+      try {
+        var raw = localStorage.getItem(STATE_KEY);
+        var st = raw ? JSON.parse(raw) : {};
+        if (!st || typeof st !== "object") st = {};
+        if (!Array.isArray(st.customers)) st.customers = [];
+        return st;
+      } catch (e) {
+        return { customers: [] };
+      }
+    }
+
+    function saveState(st) {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function setActiveSession(cust, st, isNewSignup) {
+      st.activeCustomerId = cust.id;
+      st.currentUser = cust;
+      st.isLoggedIn = true;
+      saveState(st);
+
+      try { localStorage.setItem("vp_active_customer_id", cust.id); } catch (e) {}
+      try { sessionStorage.setItem("vp_active_customer_id", cust.id); } catch (e) {}
+      try {
+        if (isNewSignup) sessionStorage.setItem("vp_signup_just_done", cust.id);
+        else sessionStorage.removeItem("vp_signup_just_done");
+      } catch (e) {}
+
+      window.location.replace("dashboard.html?uid=" + encodeURIComponent(cust.id));
+    }
 
     function switchPanel(mode) {
       document.getElementById("panelIn").className = mode === "in" ? "panel active" : "panel";
@@ -294,7 +334,7 @@
       var mobEl = document.getElementById(type === "up" ? "upMobile" : "fpMobile");
       var hintEl = document.getElementById(type === "up" ? "hintUp" : "hintFp");
       var errEl = document.getElementById(type === "up" ? "errUp" : "errFp");
-      var mob = (mobEl.value || "").trim();
+      var mob = onlyDigits(mobEl.value);
       if (mob.length < 10) {
         errEl.textContent = "Please enter valid 10-digit mobile number.";
         return;
@@ -305,31 +345,71 @@
       hintEl.textContent = "OTP sent to +91 " + mob + " (Demo OTP: " + code + ")";
     }
 
-    function goDashboard(name, id) {
+    async function tryFetchSupabaseState(st) {
+      if (!window.VPSupabase || typeof VPSupabase.isConfigured !== "function" || !VPSupabase.isConfigured()) {
+        return st;
+      }
       try {
-        localStorage.setItem("vp_user_name", name || "Aarav Sharma");
-        localStorage.setItem("vp_user_id", id || "VP-1001");
+        var live = await Promise.race([
+          VPSupabase.fetchLiveState(),
+          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 1800); })
+        ]);
+        if (live && Array.isArray(live.customers) && live.customers.length) {
+          var map = {};
+          st.customers.forEach(function (c) { if (c && c.id) map[c.id] = c; });
+          live.customers.forEach(function (lc) {
+            if (!lc || !lc.id) return;
+            map[lc.id] = Object.assign({}, map[lc.id] || {}, lc);
+          });
+          st.customers = Object.values(map);
+          saveState(st);
+        }
       } catch (e) {}
-      window.location.assign("dashboard.html");
+      return st;
     }
 
-    function handleSignIn() {
-      var u = (document.getElementById("inUser").value || "").trim();
-      var p = (document.getElementById("inPass").value || "").trim();
+    async function handleSignIn() {
+      var u = String(document.getElementById("inUser").value || "").trim();
+      var p = String(document.getElementById("inPass").value || "").trim();
+      var errEl = document.getElementById("errIn");
       if (!u || !p) {
-        document.getElementById("errIn").textContent = "Please enter Mobile Number / User ID and Password.";
+        errEl.textContent = "Please enter Mobile Number / User ID and Password.";
         return;
       }
-      var id = u.toUpperCase().indexOf("VP-") === 0 ? u.toUpperCase() : "VP-1001";
-      goDashboard("Aarav Sharma", id);
+      errEl.textContent = "";
+
+      var st = await tryFetchSupabaseState(loadState());
+      var digits = onlyDigits(u);
+      var uLower = u.toLowerCase();
+
+      var match = st.customers.find(function (c) {
+        if (!c) return false;
+        var idMatch = String(c.id || "").toLowerCase() === uLower;
+        var phoneMatch = digits.length >= 10 && onlyDigits(c.phone) === digits;
+        return idMatch || phoneMatch;
+      });
+
+      if (!match) {
+        errEl.textContent = "Account not found. Please Sign Up first or check User ID / Mobile.";
+        return;
+      }
+
+      if (match.password && String(match.password) !== p) {
+        errEl.textContent = "Incorrect password.";
+        return;
+      }
+
+      setActiveSession(match, st, false);
     }
 
     function handleSignUp() {
-      var name = (document.getElementById("upName").value || "").trim();
-      var mob = (document.getElementById("upMobile").value || "").trim();
-      var otp = (document.getElementById("upOtp").value || "").trim();
-      var pass = (document.getElementById("upPass").value || "").trim();
+      var name = String(document.getElementById("upName").value || "").trim();
+      var refCode = String(document.getElementById("upRef").value || "").trim();
+      var mob = onlyDigits(document.getElementById("upMobile").value);
+      var otp = String(document.getElementById("upOtp").value || "").trim();
+      var pass = String(document.getElementById("upPass").value || "").trim();
       var errEl = document.getElementById("errUp");
+
       if (!name || mob.length < 10 || !pass) {
         errEl.textContent = "Please enter Name, 10-digit Mobile, and Password.";
         return;
@@ -338,15 +418,46 @@
         errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
         return;
       }
-      var newId = "VP-" + Math.floor(1005 + Math.random() * 8990);
-      goDashboard(name, newId);
+      errEl.textContent = "";
+
+      var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
+      var newCustomer = {
+        id: newId,
+        name: name,
+        phone: mob,
+        password: pass,
+        referralBy: refCode,
+        stage: "SIGNED_ONLY",
+        signedAt: new Date().toLocaleString("en-IN"),
+        bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
+        inv: 0,
+        interest: 0,
+        bonus: 0,
+        marginPct: 0,
+        refPct: 6,
+        referrals: [],
+        chats: []
+      };
+
+      var st = loadState();
+      st.customers = st.customers.filter(function (c) {
+        return c && onlyDigits(c.phone) !== mob;
+      });
+      st.customers.unshift(newCustomer);
+
+      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+        try { VPSupabase.upsertCustomer(newCustomer); } catch (e) {}
+      }
+
+      setActiveSession(newCustomer, st, true);
     }
 
-    function handleReset() {
-      var mob = (document.getElementById("fpMobile").value || "").trim();
-      var otp = (document.getElementById("fpOtp").value || "").trim();
-      var pass = (document.getElementById("fpPass").value || "").trim();
+    async function handleReset() {
+      var mob = onlyDigits(document.getElementById("fpMobile").value);
+      var otp = String(document.getElementById("fpOtp").value || "").trim();
+      var pass = String(document.getElementById("fpPass").value || "").trim();
       var errEl = document.getElementById("errFp");
+
       if (mob.length < 10 || !pass) {
         errEl.textContent = "Please enter Mobile Number and New Password.";
         return;
@@ -355,7 +466,24 @@
         errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
         return;
       }
-      goDashboard("Aarav Sharma", "VP-1001");
+      errEl.textContent = "";
+
+      var st = await tryFetchSupabaseState(loadState());
+      var match = st.customers.find(function (c) {
+        return c && onlyDigits(c.phone) === mob;
+      });
+
+      if (!match) {
+        errEl.textContent = "No account found with this mobile number.";
+        return;
+      }
+
+      match.password = pass;
+      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+        try { VPSupabase.upsertCustomer(match); } catch (e) {}
+      }
+
+      setActiveSession(match, st, false);
     }
   </script>
 </body>
