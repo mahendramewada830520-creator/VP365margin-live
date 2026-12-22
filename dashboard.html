@@ -219,32 +219,62 @@
     async function syncDashboard() {
   try {
     var params = new URLSearchParams(window.location.search);
-    var urlUid = (params.get("uid") || "").trim();
-    var savedUid = (localStorage.getItem("vp_active_customer_id") || "").trim();
+    var urlUid = String(params.get("uid") || "").trim();
+    var sessionUid = "";
+    try { sessionUid = String(sessionStorage.getItem("vp_active_customer_id") || "").trim(); } catch (e) {}
+    var savedUid = String(localStorage.getItem("vp_active_customer_id") || "").trim();
+    var targetId = urlUid || sessionUid || savedUid;
 
-    var st = {};
-    var raw = localStorage.getItem("vp_admin_state_v1");
-    if (raw) st = JSON.parse(raw);
-
-    if (window.VPSupabase && VPSupabase.isConfigured()) {
-      try {
-        var live = await VPSupabase.fetchLiveState();
-        if (live && Array.isArray(live.customers)) st = live;
-      } catch (e) {}
+    var localSt = {};
+    try {
+      var raw = localStorage.getItem("vp_admin_state_v1");
+      if (raw) localSt = JSON.parse(raw) || {};
+    } catch (e) {
+      localSt = {};
     }
 
-    var list = Array.isArray(st.customers) ? st.customers : [];
-    var targetId = urlUid || savedUid || st.activeCustomerId || "";
-    var cust = list.find(function (c) { return c.id === targetId; }) || null;
+    var st = localSt;
+    if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+      try {
+        var live = await Promise.race([
+          VPSupabase.fetchLiveState(),
+          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2000); })
+        ]);
+        if (live && Array.isArray(live.customers) && live.customers.length > 0) {
+          st = live;
+        }
+      } catch (e) {
+        st = localSt;
+      }
+    }
+
+    var localList = Array.isArray(localSt.customers) ? localSt.customers : [];
+    var liveList = Array.isArray(st.customers) ? st.customers : [];
+
+    var cust =
+      (targetId && localList.find(function (c) { return c && c.id === targetId; })) ||
+      (targetId && liveList.find(function (c) { return c && c.id === targetId; })) ||
+      (localSt.activeCustomerId && localList.find(function (c) { return c && c.id === localSt.activeCustomerId; })) ||
+      null;
 
     if (!cust) {
-      window.location.replace("auth.html");
+      document.documentElement.classList.remove("vp-loading");
+      if (!targetId && window.location.pathname.indexOf("auth.html") === -1) {
+        window.location.replace("auth.html");
+      }
       return;
     }
 
-    st.activeCustomerId = cust.id;
-    localStorage.setItem("vp_active_customer_id", cust.id);
-    localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
+    localSt.activeCustomerId = cust.id;
+    if (!localList.some(function (c) { return c && c.id === cust.id; })) {
+      localList.unshift(cust);
+      localSt.customers = localList;
+    }
+    try {
+      localStorage.setItem("vp_admin_state_v1", JSON.stringify(localSt));
+      localStorage.setItem("vp_active_customer_id", cust.id);
+      sessionStorage.setItem("vp_active_customer_id", cust.id);
+    } catch (e) {}
 
     var name = cust.name || "Member";
     var id = cust.id || "";
@@ -259,24 +289,37 @@
     var marginPct = inv > 0 ? Number(((interest / inv) * 100).toFixed(2)) : 0;
     var statusText = "Stage: " + (cust.stage || "SIGNED_ONLY") + " | VP365 Margin";
 
-    document.getElementById("hdrSub").textContent = name + " | ID: " + id;
-    document.getElementById("cardTitle").textContent = name + " (" + id + ")";
-    document.getElementById("dashBank").textContent = bankText;
-    document.getElementById("dashRefPct").textContent = refPct + "%";
-    document.getElementById("refBtn").textContent = "Refer & Earn (" + refPct + "%)";
-    document.getElementById("dashMargin").textContent = marginPct + "%";
+    var setText = function (elId, val) {
+      var el = document.getElementById(elId);
+      if (el) el.textContent = val;
+    };
 
-    document.getElementById("valInv").textContent = fatRs(inv);
-    document.getElementById("valInt").textContent = fatRs(interest);
-    document.getElementById("valBon").textContent = fatRs(bonus);
-    document.getElementById("dashStatus").textContent = "Status: " + statusText;
-  } catch (e) {}
+    setText("hdrSub", name + " | ID: " + id);
+    setText("cardTitle", name + " (" + id + ")");
+    setText("dashBank", bankText);
+    setText("dashRefPct", refPct + "%");
+    setText("refBtn", "Refer & Earn (" + refPct + "%)");
+    setText("dashMargin", marginPct + "%");
+    setText("valInv", fmtRs(inv));
+    setText("valInt", fmtRs(interest));
+    setText("valBon", fmtRs(bonus));
+    setText("dashStatus", "Status: " + statusText);
+
+    document.documentElement.classList.remove("vp-loading");
+  } catch (e) {
+    document.documentElement.classList.remove("vp-loading");
+  }
 }
 
 syncDashboard();
-window.addEventListener("storage", function (e) { if (e.key === "vp_admin_state_v1" || e.key === "vp_active_customer_id") syncDashboard(); });
+window.addEventListener("storage", function (e) {
+  if (e.key === "vp_admin_state_v1" || e.key === "vp_active_customer_id") syncDashboard();
+});
 window.addEventListener("focus", syncDashboard);
-document.addEventListener("visibilitychange", function () { if (!document.hidden) syncDashboard(); });
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) syncDashboard();
+});
+
     function openAdminAuth() {
       document.getElementById("admErr").textContent = "";
       document.getElementById("admPass").value = "";
