@@ -27,10 +27,11 @@
     }
     .ham span { width: 16px; height: 2px; background: #111827; display: block; }
     .bull-sm {
-      width: 42px; height: 42px; border-radius: 50%; background: rgba(246, 241, 228, 0.85);
+      width: 42px; height: 42px; border-radius: 50%; background: #141926;
       border: 1.5px solid #d4af37; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0; flex-shrink: 0;
     }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 50%; }
+    .bull-fallback { color: #f7df9c; font-size: 11px; font-weight: 900; display: none; }
     .btitle { font-size: 15px; font-weight: 900; color: #111827; }
     .btitle span { font-size: 9.5px; letter-spacing: 1.4px; color: #8a641c; margin-left: 4px; text-transform: uppercase; }
     .bsub { font-size: 11px; color: #374151; font-weight: 600; }
@@ -121,41 +122,46 @@
 </head>
 <body>
   <style>html.vp-loading body { opacity: 0; }</style>
-<script>document.documentElement.classList.add("vp-loading");</script>
+  <script>document.documentElement.classList.add("vp-loading");</script>
   <input type="checkbox" id="h1" class="ctrl" />
   <input type="checkbox" id="h2" class="ctrl" />
   <input type="checkbox" id="h3" class="ctrl" />
 
   <header>
-    <a href="menu.html" class="ham" aria-label="Menu"><span></span><span></span><span></span></a>
+    <a href="menu.html" id="menuLink" class="ham" aria-label="Menu"><span></span><span></span><span></span></a>
     <div class="bull-sm">
-      <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" />
+      <img
+        src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085"
+        alt="VP365 Logo"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      />
+      <span class="bull-fallback">VP</span>
     </div>
     <div>
       <div class="btitle">VP365<span>margin</span></div>
-      <div class="bsub" id="hdrSub">Aarav Sharma | ID: VP-1001</div>
+      <div class="bsub" id="hdrSub">Loading...</div>
     </div>
   </header>
 
   <div class="wrap">
     <div class="card">
-      <div class="title" id="cardTitle">Aarav Sharma (VP-1001)</div>
+      <div class="title" id="cardTitle">Loading...</div>
       <div class="sub">
         Refer &amp; Earn: <strong class="peri" id="dashRefPct">6%</strong> |
-        Margin: <strong class="ok" id="dashMargin">5.7%</strong> |
-        Bank: <span id="dashBank">HDFC Bank • 50100482917841</span>
+        Margin: <strong class="ok" id="dashMargin">0%</strong> |
+        Bank: <span id="dashBank">Not Linked</span>
       </div>
       <div class="row">
-        <a href="add-fund.html" class="btn b-add">Add Fund</a>
-        <a href="withdraw.html" class="btn b-wd">Withdrawal Fund</a>
-        <a href="payment-history.html" class="btn">Payment History</a>
-        <a href="refer-earn.html" class="btn" id="refBtn">Refer &amp; Earn (6%)</a>
+        <a href="add-fund.html" id="addFundLink" class="btn b-add">Add Fund</a>
+        <a href="withdraw.html" id="withdrawLink" class="btn b-wd">Withdrawal Fund</a>
+        <a href="payment-history.html" id="payHistLink" class="btn">Payment History</a>
+        <a href="refer-earn.html" id="refBtn" class="btn">Refer &amp; Earn (6%)</a>
       </div>
 
       <div class="mbox">
         <div>
           <span class="lbl">Investment Amount</span>
-          <div class="val v1-real" id="valInv">Rs. 2,50,000.00</div>
+          <div class="val v1-real" id="valInv">Rs. 0.00</div>
           <div class="val mask-val v1-mask">Rs. ******</div>
         </div>
         <label for="h1" class="btn"><span class="lbl-hide e1-hide">Hide</span><span class="lbl-show e1-show">Show</span></label>
@@ -164,7 +170,7 @@
       <div class="mbox">
         <div>
           <span class="lbl">Interest Amount</span>
-          <div class="val ok v2-real" id="valInt">Rs. 14,250.00</div>
+          <div class="val ok v2-real" id="valInt">Rs. 0.00</div>
           <div class="val ok mask-val v2-mask">Rs. ******</div>
         </div>
         <label for="h2" class="btn"><span class="lbl-hide e2-hide">Hide</span><span class="lbl-show e2-show">Show</span></label>
@@ -173,15 +179,15 @@
       <div class="mbox">
         <div>
           <span class="lbl">Instant Bonus</span>
-          <div class="val peri v3-real" id="valBon">Rs. 7,500.00</div>
+          <div class="val peri v3-real" id="valBon">Rs. 0.00</div>
           <div class="val peri mask-val v3-mask">Rs. ******</div>
         </div>
         <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
       </div>
 
       <div class="bottom-bar">
-        <div class="st" id="dashStatus">Status: VP365 Margin session active | Razorpay Protected</div>
-        <a href="chat.html" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
+        <div class="st" id="dashStatus">Status: Loading...</div>
+        <a href="chat.html" id="chatLink" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
           <span class="bubble-shape"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>
         </a>
       </div>
@@ -207,121 +213,157 @@
       <button type="button" class="auth-sub" onclick="verifyAdminAuth()">Open Admin</button>
     </div>
   </div>
+
   <script src="supabase-config.js"></script>
-<script src="supabase-client.js"></script>
-  
+  <script src="supabase-client.js"></script>
   <script>
     function fmtRs(n) {
       var num = Number(n || 0);
       return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
+    function bindUidLinks(uid) {
+      if (!uid) return;
+      var q = "?uid=" + encodeURIComponent(uid);
+      var ids = ["menuLink", "addFundLink", "withdrawLink", "payHistLink", "refBtn", "chatLink"];
+      ids.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        var base = (el.getAttribute("href") || "").split("?")[0];
+        if (base) el.setAttribute("href", base + q);
+      });
+    }
+
+    function mergeCustomers(localList, liveList) {
+      var map = {};
+      (Array.isArray(liveList) ? liveList : []).forEach(function (c) {
+        if (c && c.id) map[c.id] = Object.assign({}, c);
+      });
+      (Array.isArray(localList) ? localList : []).forEach(function (c) {
+        if (!c || !c.id) return;
+        var prev = map[c.id] || {};
+        map[c.id] = Object.assign({}, prev, c);
+      });
+      return Object.values(map);
+    }
+
     async function syncDashboard() {
-  try {
-    var params = new URLSearchParams(window.location.search);
-    var urlUid = String(params.get("uid") || "").trim();
-    var sessionUid = "";
-    try { sessionUid = String(sessionStorage.getItem("vp_active_customer_id") || "").trim(); } catch (e) {}
-    var savedUid = String(localStorage.getItem("vp_active_customer_id") || "").trim();
-    var targetId = urlUid || sessionUid || savedUid;
-
-    var localSt = {};
-    try {
-      var raw = localStorage.getItem("vp_admin_state_v1");
-      if (raw) localSt = JSON.parse(raw) || {};
-    } catch (e) {
-      localSt = {};
-    }
-
-    var st = localSt;
-    if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
       try {
-        var live = await Promise.race([
-          VPSupabase.fetchLiveState(),
-          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2000); })
-        ]);
-        if (live && Array.isArray(live.customers) && live.customers.length > 0) {
-          st = live;
+        var params = new URLSearchParams(window.location.search);
+        var urlUid = String(params.get("uid") || "").trim();
+        var sessionUid = "";
+        try { sessionUid = String(sessionStorage.getItem("vp_active_customer_id") || "").trim(); } catch (e) {}
+        var savedUid = String(localStorage.getItem("vp_active_customer_id") || "").trim();
+
+        var localSt = {};
+        try {
+          var raw = localStorage.getItem("vp_admin_state_v1");
+          if (raw) localSt = JSON.parse(raw) || {};
+        } catch (e) {
+          localSt = {};
         }
+
+        // URL uid always wins over tab/local state to prevent cross-account flicker
+        var targetId = urlUid || sessionUid || savedUid || String(localSt.activeCustomerId || "").trim();
+        var justSignedUpUid = "";
+        try { justSignedUpUid = String(sessionStorage.getItem("vp_signup_just_done") || "").trim(); } catch (e) {}
+
+        var liveSt = null;
+        if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+          try {
+            liveSt = await Promise.race([
+              VPSupabase.fetchLiveState(),
+              new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2000); })
+            ]);
+          } catch (e) {
+            liveSt = null;
+          }
+        }
+
+        var localList = Array.isArray(localSt.customers) ? localSt.customers : [];
+        var liveList = (liveSt && Array.isArray(liveSt.customers)) ? liveSt.customers : [];
+        var mergedList = mergeCustomers(localList, liveList);
+
+        var cust =
+          (targetId && mergedList.find(function (c) { return c && c.id === targetId; })) ||
+          null;
+
+        if (!cust) {
+          document.documentElement.classList.remove("vp-loading");
+          if (!targetId && window.location.pathname.indexOf("auth.html") === -1) {
+            window.location.replace("auth.html");
+          }
+          return;
+        }
+
+        // Keep active session locked to the resolved customer
+        localSt.customers = mergedList;
+        localSt.activeCustomerId = cust.id;
+        localSt.currentUser = cust;
+        localSt.isLoggedIn = true;
+        if (liveSt && liveSt.referralCampaign) localSt.referralCampaign = liveSt.referralCampaign;
+
+        try {
+          localStorage.setItem("vp_admin_state_v1", JSON.stringify(localSt));
+          localStorage.setItem("vp_active_customer_id", cust.id);
+          sessionStorage.setItem("vp_active_customer_id", cust.id);
+          if (justSignedUpUid && justSignedUpUid === cust.id) {
+            sessionStorage.removeItem("vp_signup_just_done");
+          }
+        } catch (e) {}
+
+        bindUidLinks(cust.id);
+
+        var name = cust.name || "Member";
+        var id = cust.id || "";
+        var bank = cust.bank || {};
+        var hasBank = bank.acc && bank.acc !== "0000" && bank.bankName && bank.bankName !== "Pending Link";
+        var bankText = hasBank ? (bank.bankName + " • " + bank.acc) : "Not Linked";
+
+        var inv = Number(cust.inv || 0);
+        var interest = Number(cust.interest || 0);
+        var bonus = Number(cust.bonus || 0);
+        var refPct = (cust.refPct != null) ? cust.refPct : ((localSt.referralCampaign && localSt.referralCampaign.defaultPct) || 6);
+        var marginPct = inv > 0 ? Number(((interest / inv) * 100).toFixed(2)) : 0;
+        var statusText = "Stage: " + (cust.stage || "SIGNED_ONLY") + " | VP365 Margin";
+
+        var setText = function (elId, val) {
+          var el = document.getElementById(elId);
+          if (el) el.textContent = val;
+        };
+
+        setText("hdrSub", name + " | ID: " + id);
+        setText("cardTitle", name + " (" + id + ")");
+        setText("dashBank", bankText);
+        setText("dashRefPct", refPct + "%");
+        setText("refBtn", "Refer & Earn (" + refPct + "%)");
+        setText("dashMargin", marginPct + "%");
+        setText("valInv", fmtRs(inv));
+        setText("valInt", fmtRs(interest));
+        setText("valBon", fmtRs(bonus));
+        setText("dashStatus", "Status: " + statusText);
+
+        document.documentElement.classList.remove("vp-loading");
       } catch (e) {
-        st = localSt;
+        document.documentElement.classList.remove("vp-loading");
       }
     }
 
-    var localList = Array.isArray(localSt.customers) ? localSt.customers : [];
-    var liveList = Array.isArray(st.customers) ? st.customers : [];
-
-    var cust =
-      (targetId && localList.find(function (c) { return c && c.id === targetId; })) ||
-      (targetId && liveList.find(function (c) { return c && c.id === targetId; })) ||
-      (localSt.activeCustomerId && localList.find(function (c) { return c && c.id === localSt.activeCustomerId; })) ||
-      null;
-
-    if (!cust) {
-      document.documentElement.classList.remove("vp-loading");
-      if (!targetId && window.location.pathname.indexOf("auth.html") === -1) {
-        window.location.replace("auth.html");
+    syncDashboard();
+    window.addEventListener("storage", function (e) {
+      if (e.key === "vp_admin_state_v1" || e.key === "vp_active_customer_id") syncDashboard();
+    });
+    window.addEventListener("focus", syncDashboard);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) syncDashboard();
+    });
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) {
+        syncDashboard();
+      } else {
+        syncDashboard();
       }
-      return;
-    }
-
-    localSt.activeCustomerId = cust.id;
-    if (!localList.some(function (c) { return c && c.id === cust.id; })) {
-      localList.unshift(cust);
-      localSt.customers = localList;
-    }
-    try {
-      localStorage.setItem("vp_admin_state_v1", JSON.stringify(localSt));
-      localStorage.setItem("vp_active_customer_id", cust.id);
-      sessionStorage.setItem("vp_active_customer_id", cust.id);
-    } catch (e) {}
-
-    var name = cust.name || "Member";
-    var id = cust.id || "";
-    var bank = cust.bank || {};
-    var hasBank = bank.acc && bank.acc !== "0000" && bank.bankName && bank.bankName !== "Pending Link";
-    var bankText = hasBank ? (bank.bankName + " • " + bank.acc) : "Not Linked";
-
-    var inv = Number(cust.inv || 0);
-    var interest = Number(cust.interest || 0);
-    var bonus = Number(cust.bonus || 0);
-    var refPct = (cust.refPct != null) ? cust.refPct : ((st.referralCampaign && st.referralCampaign.defaultPct) || 6);
-    var marginPct = inv > 0 ? Number(((interest / inv) * 100).toFixed(2)) : 0;
-    var statusText = "Stage: " + (cust.stage || "SIGNED_ONLY") + " | VP365 Margin";
-
-    var setText = function (elId, val) {
-      var el = document.getElementById(elId);
-      if (el) el.textContent = val;
-    };
-
-    setText("hdrSub", name + " | ID: " + id);
-    setText("cardTitle", name + " (" + id + ")");
-    setText("dashBank", bankText);
-    setText("dashRefPct", refPct + "%");
-    setText("refBtn", "Refer & Earn (" + refPct + "%)");
-    setText("dashMargin", marginPct + "%");
-    setText("valInv", fmtRs(inv));
-    setText("valInt", fmtRs(interest));
-    setText("valBon", fmtRs(bonus));
-    setText("dashStatus", "Status: " + statusText);
-
-    document.documentElement.classList.remove("vp-loading");
-  } catch (e) {
-    document.documentElement.classList.remove("vp-loading");
-  }
-}
-
-syncDashboard();
-window.addEventListener("storage", function (e) {
-  if (e.key === "vp_admin_state_v1" || e.key === "vp_active_customer_id") syncDashboard();
-});
-window.addEventListener("focus", syncDashboard);
-document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) syncDashboard();
-});window.addEventListener("pageshow", function () {
-  syncDashboard();
-});
-    
+    });
 
     function openAdminAuth() {
       document.getElementById("admErr").textContent = "";
