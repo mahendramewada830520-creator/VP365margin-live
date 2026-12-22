@@ -20,8 +20,12 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .hdr-l { display: flex; align-items: center; gap: 8px; }
-    .bull-sm { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #141926; }
+    .bull-sm {
+      width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #d4af37;
+      overflow: hidden; background: #141926; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bull-fallback { color: #f7df9c; font-size: 10px; font-weight: 900; display: none; }
     .btn {
       padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
       background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer;
@@ -47,8 +51,15 @@
 <body>
   <header>
     <div class="hdr-l">
-      <a href="../dashboard.html" class="btn">&larr; User View</a>
-      <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+      <a href="../dashboard.html" id="userViewLink" class="btn">&larr; User View</a>
+      <div class="bull-sm">
+        <img
+          src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085"
+          alt="Logo"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+        />
+        <span class="bull-fallback">VP</span>
+      </div>
       <strong style="font-size:15px;">VP365 Admin Hub</strong>
     </div>
     <button type="button" class="btn b-del" onclick="resetDemo()">Reset Demo</button>
@@ -60,8 +71,34 @@
 
   <script src="store.js"></script>
   <script>
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getActiveUid(st) {
+      try {
+        var s = sessionStorage.getItem("vp_active_customer_id");
+        if (s) return String(s).trim();
+      } catch (e) {}
+      try {
+        var l = localStorage.getItem("vp_active_customer_id");
+        if (l) return String(l).trim();
+      } catch (e) {}
+      return (st && st.activeCustomerId) ? String(st.activeCustomerId).trim() : "";
+    }
+
     function renderHub() {
       var st = VPStore.load();
+      var uid = getActiveUid(st);
+      var userLink = document.getElementById("userViewLink");
+      if (userLink && uid) {
+        userLink.href = "../dashboard.html?uid=" + encodeURIComponent(uid);
+      }
+
       var pendingAdd = (st.addFundRequests || []).filter(function (r) { return r.status === "PENDING"; }).length;
       var pendingWd = (st.withdrawRequests || []).filter(function (r) { return r.status === "PENDING"; }).length;
       var totalRefs = (st.customers || []).reduce(function (a, c) { return a + (c.referrals || []).length; }, 0);
@@ -82,12 +119,24 @@
       ];
 
       document.getElementById("hubGrid").innerHTML = tiles.map(function (t) {
-        return '<a class="tile" href="' + t.href + '"><strong>' + t.title + '</strong><span>' + t.sub + '</span><span class="pill">' + t.badge + '</span></a>';
+        return '<a class="tile" href="' + escapeHtml(t.href) + '">' +
+          '<strong>' + escapeHtml(t.title) + '</strong>' +
+          '<span>' + escapeHtml(t.sub) + '</span>' +
+          '<span class="pill">' + escapeHtml(t.badge) + '</span>' +
+        '</a>';
       }).join("");
     }
 
     function resetDemo() {
+      if (!confirm("Reset local demo state? (Active user session will be preserved if possible.)")) return;
+      var keepUid = getActiveUid(VPStore.load());
       VPStore.reset();
+      if (keepUid) {
+        try {
+          localStorage.setItem("vp_active_customer_id", keepUid);
+          sessionStorage.setItem("vp_active_customer_id", keepUid);
+        } catch (e) {}
+      }
       renderHub();
     }
 
