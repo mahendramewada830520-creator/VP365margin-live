@@ -4,45 +4,412 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VP365 margin — Withdrawal Fund</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      min-height: 100dvh; color: #111827; padding-bottom: 24px;
+      min-height: 100dvh; color: #111827; padding: 12px 12px 36px;
       background:
-        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.25), transparent 44%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.20), transparent 46%),
+        radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.16), transparent 48%),
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
+    .wrap { max-width: 470px; margin: 0 auto; display: grid; gap: 12px; }
     header {
-      position: sticky; top: 0; background: rgba(242,245,252,0.75); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 18px;
+      background: rgba(242, 245, 252, 0.85); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 10px 24px rgba(17, 24, 39, 0.08);
     }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
-    .card { background: rgba(255,255,255,0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.9); border-radius: 22px; padding: 16px; }
-    .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
-    input { width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 15px; }
-    .wd-btn { width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px; border: 1px solid #d9aeb8; background: #ebd0d6; color: #6b1d2f; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .msg { margin-top: 10px; font-size: 12px; font-weight: 700; color: #047857; }
+    .back {
+      text-decoration: none; color: #111827; font-size: 12.5px; font-weight: 800;
+      padding: 7px 11px; border-radius: 11px; background: #fff; border: 1px solid #cbd5e1; white-space: nowrap;
+    }
+    .logo {
+      width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37;
+      overflow: hidden; background: #141926; flex-shrink: 0;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hdr-title { font-size: 16px; font-weight: 900; }
+
+    .card {
+      border-radius: 22px; padding: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.58));
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 16px 36px rgba(17, 24, 39, 0.09);
+    }
+    .bank-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .lbl-sm { font-size: 10.5px; font-weight: 800; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    .bank-name { font-size: 15px; font-weight: 900; margin-top: 3px; color: #111827; }
+    .bank-sub { font-size: 12.5px; font-weight: 700; color: #374151; margin-top: 3px; }
+    .edit-btn {
+      width: 36px; height: 36px; border-radius: 12px; border: 1.5px solid #d4af37;
+      background: #141926; color: #f7df9c; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
+    .empty-bank {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .btn-gold {
+      padding: 11px 14px; border-radius: 14px; border: 1.5px solid #d4af37;
+      background: #141926; color: #f7df9c; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+    .btn-light {
+      padding: 10px 13px; border-radius: 12px; border: 1px solid #cbd5e1;
+      background: #fff; color: #111827; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+
+    .lbl { display: block; font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .inp {
+      width: 100%; padding: 12px 13px; border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.9);
+      font-size: 15px; font-weight: 800; color: #111827; outline: none;
+    }
+    .limits-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.95);
+      font-size: 12px; line-height: 1.5; color: #1f2937; font-weight: 700;
+    }
+    .limits-box strong { color: #8a641c; }
+
+    .otp-panel {
+      margin-top: 14px; padding-top: 14px;
+      border-top: 1px dashed rgba(17, 24, 39, 0.16);
+      display: none;
+    }
+    .otp-row { display: flex; gap: 8px; align-items: center; }
+    .otp-row .inp { flex: 1; }
+    .cf-box {
+      margin-top: 12px; min-height: 66px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .cf-box > div { transform: scale(0.92); transform-origin: center; }
+
+    .msg { margin-top: 10px; font-size: 12.5px; font-weight: 800; text-align: center; min-height: 18px; }
+    .err { color: #b91c1c; }
+    .ok { color: #047857; }
+
+    .success-box {
+      display: none; margin-top: 12px; padding: 14px; border-radius: 16px;
+      background: rgba(16, 185, 129, 0.14); border: 1.5px solid #10b981;
+      text-align: center;
+    }
+    .success-box strong { display: block; font-size: 14px; color: #065f46; }
+    .success-box a {
+      display: inline-block; margin-top: 9px; text-decoration: none;
+      padding: 8px 14px; border-radius: 11px; background: #141926; color: #f7df9c;
+      font-size: 12.5px; font-weight: 800;
+    }
+
+    /* Bank Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-box {
+      width: 100%; max-width: 440px; border-radius: 22px; padding: 16px;
+      background: rgba(248, 250, 255, 0.97); border: 1.5px solid #fff;
+      box-shadow: 0 22px 54px rgba(17, 24, 39, 0.25);
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .field { margin-top: 9px; }
+    .field .inp { font-size: 13.5px; font-weight: 700; padding: 10px 12px; }
   </style>
 </head>
 <body>
-  <header>
-    <a href="dashboard.html" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-    <strong style="font-size:15px;">Withdrawal Fund</strong>
-  </header>
   <div class="wrap">
+    <header>
+      <a href="dashboard.html" class="back">&larr; Back</a>
+      <div class="logo">
+        <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" />
+      </div>
+      <div class="hdr-title">Withdrawal Fund</div>
+    </header>
+
+    <!-- Bank Account Card -->
+    <div class="card" id="bankCard"></div>
+
+    <!-- Withdrawal Form -->
     <div class="card">
-      <span class="lbl" style="margin-top:0;">Withdrawal Amount (Rs.)</span>
-      <input type="number" id="amt" value="5000" />
-      <span class="lbl">OTP Verification</span>
-      <input type="password" id="otp" value="123456" maxlength="6" />
-      <button type="button" class="wd-btn" onclick="document.getElementById('msg').textContent='Withdrawal request of Rs. ' + (document.getElementById('amt').value||'5000') + ' submitted (PENDING).'">Submit Withdrawal</button>
-      <div class="msg" id="msg"></div>
+      <label class="lbl" for="wdAmount">Withdrawal Amount (Rs.)</label>
+      <input class="inp" id="wdAmount" type="number" min="500" max="50000" step="1" value="5000" placeholder="Enter amount (500 - 50000)" />
+
+      <div class="limits-box">
+        <div>Minimum Withdrawal Limit: <strong>Rs. 500</strong> &bull; Maximum Limit: <strong>Rs. 50,000</strong></div>
+        <div style="margin-top:3px;">Settlement Time: <strong>24–48 hours</strong> on <strong>Monday to Saturday</strong> (bank working days).</div>
+      </div>
+
+      <button type="button" class="btn-gold" id="btnSubmitReq" style="width:100%;margin-top:12px;padding:13px;" onclick="openOtpStep()">
+        Submit Request
+      </button>
+
+      <!-- Step 2: OTP + Cloudflare Verification -->
+      <div class="otp-panel" id="otpPanel">
+        <label class="lbl" for="wdOtp">OTP Verification</label>
+        <div class="otp-row">
+          <input class="inp" id="wdOtp" type="text" maxlength="6" placeholder="Enter 6-digit OTP" />
+          <button type="button" class="btn-light" onclick="sendOtp()">Send OTP</button>
+        </div>
+
+        <div class="cf-box" id="cfSlot"></div>
+
+        <button type="button" class="btn-gold" style="width:100%;margin-top:10px;padding:13px;" onclick="confirmWithdrawal()">
+          Verify OTP &amp; Confirm Withdrawal
+        </button>
+      </div>
+
+      <div class="msg" id="msgBox"></div>
+
+      <div class="success-box" id="successBox">
+        <strong>Request has been submitted successfully.</strong>
+        <div style="font-size:12px;color:#065f46;margin-top:4px;" id="successMeta"></div>
+        <a href="payment-history.html">View in Payment History</a>
+      </div>
     </div>
   </div>
+
+  <!-- Add / Edit Bank Modal -->
+  <div class="modal-bg" id="bankModal" onclick="if(event.target===this)closeBankModal()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong style="font-size:15px;" id="bankModalTitle">Bank Details</strong>
+        <button type="button" class="btn-light" onclick="closeBankModal()">Close</button>
+      </div>
+      <div class="field">
+        <label class="lbl">Account Holder Name</label>
+        <input class="inp" id="bHolder" type="text" placeholder="Full Name" />
+      </div>
+      <div class="field">
+        <label class="lbl">Bank Name</label>
+        <input class="inp" id="bName" type="text" placeholder="e.g. HDFC Bank" />
+      </div>
+      <div class="field">
+        <label class="lbl">Account Number</label>
+        <input class="inp" id="bAcc" type="text" placeholder="Account Number" />
+      </div>
+      <div class="field">
+        <label class="lbl">IFSC Code</label>
+        <input class="inp" id="bIfsc" type="text" placeholder="e.g. HDFC0001234" />
+      </div>
+      <div class="field">
+        <label class="lbl">UPI ID (Optional)</label>
+        <input class="inp" id="bUpi" type="text" placeholder="name@upi" />
+      </div>
+      <button type="button" class="btn-gold" style="width:100%;margin-top:14px;" onclick="saveBankDetails()">
+        Save Bank Details
+      </button>
+    </div>
+  </div>
+
+  <script>
+    var KEY = "vp_admin_state_v1";
+    var HIST_KEY = "vp_payment_history_v1";
+    var SITE_KEY = "1x00000000000000000000AA"; // Morning mein live key se replace kar lena
+    var MIN_WD = 500;
+    var MAX_WD = 50000;
+
+    var sentOtp = "";
+    var cfToken = "";
+    var pendingAmount = 0;
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveState(st) {
+      localStorage.setItem(KEY, JSON.stringify(st));
+    }
+    function getCustomer(st) {
+      st.customers = Array.isArray(st.customers) ? st.customers : [];
+      var c = st.customers.find(function (x) { return x.id === st.activeCustomerId; });
+      if (!c && st.customers.length) c = st.customers[0];
+      return c;
+    }
+    function hasBank(c) {
+      if (!c || !c.bank) return false;
+      var acc = String(c.bank.acc || "").trim();
+      var bankName = String(c.bank.bankName || "").trim();
+      return acc.length >= 4 && acc !== "0000" && bankName && bankName.toLowerCase() !== "pending link";
+    }
+    function maskAcc(acc) {
+      var s = String(acc || "");
+      return s.length <= 4 ? s : "•••• " + s.slice(-4);
+    }
+
+    function renderBankCard() {
+      var st = loadState();
+      var c = getCustomer(st);
+      var el = document.getElementById("bankCard");
+
+      if (!hasBank(c)) {
+        el.innerHTML =
+          '<div class="empty-bank">' +
+            '<div class="lbl-sm">Bank Account Required</div>' +
+            '<div class="bank-sub">Withdrawal ke liye pehle apni bank details add karein.</div>' +
+            '<button type="button" class="btn-gold" onclick="openBankModal()">+ Add Bank Details</button>' +
+          '</div>';
+        return;
+      }
+
+      var b = c.bank;
+      el.innerHTML =
+        '<div class="bank-top">' +
+          '<div>' +
+            '<div class="lbl-sm">Linked Bank Account</div>' +
+            '<div class="bank-name">' + (b.bankName || "Bank") + ' &bull; ' + maskAcc(b.acc) + '</div>' +
+            '<div class="bank-sub">' + (b.holder || c.name || "") + (b.ifsc ? ' &bull; IFSC: ' + b.ifsc : '') + '</div>' +
+          '</div>' +
+          '<button type="button" class="edit-btn" title="Edit Bank Details" onclick="openBankModal()">&#9998;</button>' +
+        '</div>';
+    }
+
+    function openBankModal() {
+      var st = loadState();
+      var c = getCustomer(st) || {};
+      var b = c.bank || {};
+      document.getElementById("bankModalTitle").textContent = hasBank(c) ? "Edit Bank Details" : "Add Bank Details";
+      document.getElementById("bHolder").value = b.holder || c.name || "";
+      document.getElementById("bName").value = (b.bankName && b.bankName !== "Pending Link") ? b.bankName : "";
+      document.getElementById("bAcc").value = (b.acc && b.acc !== "0000") ? b.acc : "";
+      document.getElementById("bIfsc").value = (b.ifsc && b.ifsc !== "IFSC0000") ? b.ifsc : "";
+      document.getElementById("bUpi").value = b.upi || "";
+      document.getElementById("bankModal").style.display = "flex";
+    }
+    function closeBankModal() {
+      document.getElementById("bankModal").style.display = "none";
+    }
+    function saveBankDetails() {
+      var holder = document.getElementById("bHolder").value.trim();
+      var bankName = document.getElementById("bName").value.trim();
+      var acc = document.getElementById("bAcc").value.trim();
+      var ifsc = document.getElementById("bIfsc").value.trim().toUpperCase();
+      var upi = document.getElementById("bUpi").value.trim();
+
+      if (!holder || !bankName || acc.length < 4) {
+        setMsg("Holder name, bank name aur valid account number zaroori hai.", "err");
+        return;
+      }
+
+      var st = loadState();
+      st.customers = Array.isArray(st.customers) ? st.customers : [];
+      var c = getCustomer(st);
+      if (!c) {
+        c = { id: "VP-1001", name: holder, phone: "", stage: "SIGNED_ONLY", referrals: [], chats: [] };
+        st.customers.push(c);
+        st.activeCustomerId = c.id;
+      }
+      c.bank = { holder: holder, bankName: bankName, acc: acc, ifsc: ifsc, upi: upi };
+      saveState(st);
+      closeBankModal();
+      renderBankCard();
+      setMsg("Bank details saved.", "ok");
+    }
+
+    function setMsg(text, type) {
+      var el = document.getElementById("msgBox");
+      el.textContent = text;
+      el.className = "msg " + (type || "");
+    }
+
+    function mountTurnstile() {
+      cfToken = "";
+      var slot = document.getElementById("cfSlot");
+      slot.innerHTML = "";
+      if (!window.turnstile) return;
+      var holder = document.createElement("div");
+      slot.appendChild(holder);
+      turnstile.render(holder, {
+        sitekey: SITE_KEY,
+        callback: function (token) { cfToken = token || "verified"; setMsg("", ""); },
+        "expired-callback": function () { cfToken = ""; setMsg("Verification expired. Try again.", "err"); },
+        "error-callback": function () { cfToken = ""; setMsg("Cloudflare verification error.", "err"); }
+      });
+    }
+
+    function openOtpStep() {
+      var st = loadState();
+      var c = getCustomer(st);
+      if (!hasBank(c)) {
+        setMsg("Pehle bank details add karein.", "err");
+        openBankModal();
+        return;
+      }
+      var amt = Number(document.getElementById("wdAmount").value || 0);
+      if (!amt || amt < MIN_WD || amt > MAX_WD) {
+        setMsg("Withdrawal amount Rs. 500 se Rs. 50,000 ke beech hona chahiye.", "err");
+        return;
+      }
+      pendingAmount = amt;
+      document.getElementById("successBox").style.display = "none";
+      document.getElementById("otpPanel").style.display = "block";
+      sendOtp();
+      setTimeout(mountTurnstile, 150);
+    }
+
+    function sendOtp() {
+      sentOtp = String(Math.floor(100000 + Math.random() * 900000));
+      setMsg("OTP sent (Demo): " + sentOtp, "ok");
+    }
+
+    function confirmWithdrawal() {
+      var otp = document.getElementById("wdOtp").value.trim();
+      if (!sentOtp || otp !== sentOtp) {
+        setMsg("Sahi 6-digit OTP enter karein.", "err");
+        return;
+      }
+      if (!cfToken) {
+        setMsg("Cloudflare verification complete karein.", "err");
+        return;
+      }
+
+      var st = loadState();
+      var c = getCustomer(st) || { id: "VP-1001", name: "User", bank: {} };
+      var reqId = "WD-" + Math.floor(1000 + Math.random() * 8999);
+      var nowStr = new Date().toLocaleString("en-IN");
+
+      st.withdrawRequests = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
+      var entry = {
+        reqId: reqId,
+        customerId: c.id,
+        customerName: c.name || "User",
+        amount: pendingAmount,
+        mode: "Bank (" + (c.bank && c.bank.bankName ? c.bank.bankName : "Account") + ")",
+        utr: "-",
+        status: "PENDING",
+        time: nowStr
+      };
+      st.withdrawRequests.unshift(entry);
+      saveState(st);
+
+      // Separate payment history sync (agar payment-history.html is key ko bhi padhta ho)
+      try {
+        var hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+        hist.unshift({
+          id: reqId,
+          type: "WITHDRAWAL",
+          amount: pendingAmount,
+          status: "PENDING",
+          bank: maskAcc(c.bank && c.bank.acc),
+          settlement: "24-48h (Mon-Sat)",
+          createdAt: nowStr
+        });
+        localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+      } catch (e) {}
+
+      document.getElementById("otpPanel").style.display = "none";
+      document.getElementById("wdOtp").value = "";
+      sentOtp = "";
+      cfToken = "";
+      setMsg("", "");
+
+      document.getElementById("successMeta").textContent =
+        "ID: " + reqId + " • Amount: Rs. " + pendingAmount.toLocaleString("en-IN") + " • Status: PENDING";
+      document.getElementById("successBox").style.display = "block";
+    }
+
+    renderBankCard();
+  </script>
 </body>
 </html>
