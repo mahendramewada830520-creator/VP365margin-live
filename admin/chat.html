@@ -131,6 +131,7 @@
       if (!v) return;
             alert("clicked");
       var latest = VPStore.load();
+          alert("c: " + (activeId || "none") + " | v: " + v);
       var c = VPStore.findCustomer(latest, activeId);
       if (!c) {
         alert("Customer select nahi hua.");
