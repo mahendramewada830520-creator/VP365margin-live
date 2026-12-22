@@ -318,7 +318,10 @@ window.addEventListener("storage", function (e) {
 window.addEventListener("focus", syncDashboard);
 document.addEventListener("visibilitychange", function () {
   if (!document.hidden) syncDashboard();
+});window.addEventListener("pageshow", function () {
+  syncDashboard();
 });
+    
 
     function openAdminAuth() {
       document.getElementById("admErr").textContent = "";
