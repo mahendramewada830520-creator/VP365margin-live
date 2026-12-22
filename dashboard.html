@@ -205,56 +205,76 @@
       <button type="button" class="auth-sub" onclick="verifyAdminAuth()">Open Admin</button>
     </div>
   </div>
-
+  <script src="supabase-config.js"></script>
+<script src="supabase-client.js"></script>
+  
   <script>
     function fmtRs(n) {
       var num = Number(n || 0);
       return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    function syncDashboard() {
+    async function syncDashboard() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var urlUid = (params.get("uid") || "").trim();
+    var savedUid = (localStorage.getItem("vp_active_customer_id") || "").trim();
+
+    var st = {};
+    var raw = localStorage.getItem("vp_admin_state_v1");
+    if (raw) st = JSON.parse(raw);
+
+    if (window.VPSupabase && VPSupabase.isConfigured()) {
       try {
-        var raw = localStorage.getItem("vp_admin_state_v1");
-        if (!raw) return;
-        var st = JSON.parse(raw);
-
-        var cust = null;
-        if (Array.isArray(st.customers) && st.customers.length) {
-          cust = st.customers.find(function (c) { return c.id === st.activeCustomerId; }) || st.customers[0];
-        }
-
-        var name = cust ? cust.name : (st.user && st.user.name) || "Aarav Sharma";
-        var id = cust ? cust.id : (st.user && st.user.id) || "VP-1001";
-        var bankText = cust && cust.bank
-          ? (cust.bank.bankName + " • " + cust.bank.acc)
-          : ((st.user && st.user.bank) || "HDFC BANK **** 7841");
-
-        var inv = cust ? cust.inv : (st.user && st.user.inv);
-        var interest = cust ? cust.interest : (st.user && st.user.intAmt);
-        var bonus = cust ? cust.bonus : (st.user && st.user.bon);
-        var refPct = (cust && cust.refPct != null ? cust.refPct : (st.referralCampaign && st.referralCampaign.defaultPct)) || 6;
-        var marginPct = cust && cust.marginPct != null ? cust.marginPct : 0;
-        var statusText = (st.user && st.user.status) || ("Stage: " + (cust ? cust.stage : "FUNDED") + " | VP365 Margin active");
-
-        document.getElementById("hdrSub").textContent = name + " | ID: " + id;
-        document.getElementById("cardTitle").textContent = name + " (" + id + ")";
-        document.getElementById("dashBank").textContent = bankText;
-        document.getElementById("dashRefPct").textContent = refPct + "%";
-        document.getElementById("refBtn").textContent = "Refer & Earn (" + refPct + "%)";
-        document.getElementById("dashMargin").textContent = marginPct + "%";
-
-        document.getElementById("valInv").textContent = typeof inv === "number" ? fmtRs(inv) : (inv || "Rs. 0.00");
-        document.getElementById("valInt").textContent = typeof interest === "number" ? fmtRs(interest) : (interest || "Rs. 0.00");
-        document.getElementById("valBon").textContent = typeof bonus === "number" ? fmtRs(bonus) : (bonus || "Rs. 0.00");
-        document.getElementById("dashStatus").textContent = "Status: " + statusText;
+        var live = await VPSupabase.fetchLiveState();
+        if (live && Array.isArray(live.customers)) st = live;
       } catch (e) {}
     }
 
-    syncDashboard();
-    window.addEventListener("storage", function (e) { if (e.key === "vp_admin_state_v1") syncDashboard(); });
-    window.addEventListener("focus", syncDashboard);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) syncDashboard(); });
+    var list = Array.isArray(st.customers) ? st.customers : [];
+    var targetId = urlUid || savedUid || st.activeCustomerId || "";
+    var cust = list.find(function (c) { return c.id === targetId; }) || null;
 
+    if (!cust) {
+      window.location.replace("auth.html");
+      return;
+    }
+
+    st.activeCustomerId = cust.id;
+    localStorage.setItem("vp_active_customer_id", cust.id);
+    localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
+
+    var name = cust.name || "Member";
+    var id = cust.id || "";
+    var bank = cust.bank || {};
+    var hasBank = bank.acc && bank.acc !== "0000" && bank.bankName && bank.bankName !== "Pending Link";
+    var bankText = hasBank ? (bank.bankName + " • " + bank.acc) : "Not Linked";
+
+    var inv = Number(cust.inv || 0);
+    var interest = Number(cust.interest || 0);
+    var bonus = Number(cust.bonus || 0);
+    var refPct = (cust.refPct != null) ? cust.refPct : ((st.referralCampaign && st.referralCampaign.defaultPct) || 6);
+    var marginPct = inv > 0 ? Number(((interest / inv) * 100).toFixed(2)) : 0;
+    var statusText = "Stage: " + (cust.stage || "SIGNED_ONLY") + " | VP365 Margin";
+
+    document.getElementById("hdrSub").textContent = name + " | ID: " + id;
+    document.getElementById("cardTitle").textContent = name + " (" + id + ")";
+    document.getElementById("dashBank").textContent = bankText;
+    document.getElementById("dashRefPct").textContent = refPct + "%";
+    document.getElementById("refBtn").textContent = "Refer & Earn (" + refPct + "%)";
+    document.getElementById("dashMargin").textContent = marginPct + "%";
+
+    document.getElementById("valInv").textContent = fatRs(inv);
+    document.getElementById("valInt").textContent = fatRs(interest);
+    document.getElementById("valBon").textContent = fatRs(bonus);
+    document.getElementById("dashStatus").textContent = "Status: " + statusText;
+  } catch (e) {}
+}
+
+syncDashboard();
+window.addEventListener("storage", function (e) { if (e.key === "vp_admin_state_v1" || e.key === "vp_active_customer_id") syncDashboard(); });
+window.addEventListener("focus", syncDashboard);
+document.addEventListener("visibilitychange", function () { if (!document.hidden) syncDashboard(); });
     function openAdminAuth() {
       document.getElementById("admErr").textContent = "";
       document.getElementById("admPass").value = "";
