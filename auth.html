@@ -256,35 +256,90 @@
       setMsg("Demo OTP sent: " + demoOtp, "ok");
     }
 
-    function handleSignIn(e) {
-      e.preventDefault();
-      if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
-      window.location.href = "dashboard.html";
-    }
+    async function handleSignIn(e) {
+  e.preventDefault();
+  if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
 
-    function handleSignUp(e) {
-      e.preventDefault();
-      if (!document.getElementById("acceptTerms").checked) { setMsg("Accept Terms & Conditions first.", "err"); return; }
-      if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
-      var name = document.getElementById("upName").value.trim();
-      var phone = document.getElementById("upPhone").value.trim();
-      var otp = document.getElementById("upOtp").value.trim();
-      if (demoOtp && otp !== demoOtp) { setMsg("Invalid OTP.", "err"); return; }
-      try {
-        var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
-        st.customers = Array.isArray(st.customers) ? st.customers : [];
-        var newId = "VP-" + Math.floor(1010 + Math.random() * 8900);
-        st.customers.push({
-          id: newId, name: name, phone: phone, stage: "SIGNED_ONLY",
-          signedAt: new Date().toLocaleString(),
-          bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
-          inv: 0, interest: 0, bonus: 0, marginPct: 0, refPct: 6, referrals: [], chats: []
-        });
-        st.activeCustomerId = newId;
-        localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
-      } catch (err) {}
-      window.location.href = "dashboard.html";
+  var idInput = (document.getElementById("inId") ? document.getElementById("inId").value : "").trim();
+  var digitsInput = idInput.replace(/\D/g, "");
+
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (err) {}
+
+  if (window.VPSupabase && VPSupabase.isConfigured()) {
+    try {
+      st = await VPSupabase.fetchLiveState();
+    } catch (err) {
+      console.warn("Supabase signin fetch failed:", err);
     }
+  }
+
+  var customers = Array.isArray(st.customers) ? st.customers : [];
+  var match = customers.find(function (c) {
+    var idMatch = String(c.id || "").toLowerCase() === idInput.toLowerCase();
+    var cDigits = String(c.phone || "").replace(/\D/g, "");
+    var phoneMatch = digitsInput.length >= 6 && (cDigits === digitsInput || cDigits.endsWith(digitsInput.slice(-10)));
+    return idMatch || phoneMatch;
+  });
+  if (!match) {
+    setMsg("Account not found. Check User ID / Mobile or Sign Up.", "err");
+    return;
+  }
+  st.activeCustomerId = match.id;
+  localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
+  localStorage.setItem("vp_active_customer_id", match.id);
+
+  window.location.href = "dashboard.html?uid=" + encodeURIComponent(match.id);
+}
+    async function handleSignUp(e) {
+  e.preventDefault();
+  if (!document.getElementById("acceptTerms").checked) { setMsg("Accept Terms & Conditions first.", "err"); return; }
+  if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
+
+  var name = document.getElementById("upName").value.trim();
+  var phone = document.getElementById("upPhone").value.trim();
+  var otp = document.getElementById("upOtp").value.trim();
+  if (demoOtp && otp !== demoOtp) { setMsg("Invalid OTP.", "err"); return; }
+
+  var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
+  var newCustomer = {
+    id: newId,
+    name: name,
+    phone: phone,
+    stage: "SIGNED_ONLY",
+    signedAt: new Date().toLocaleString(),
+    bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
+    inv: 0,
+    interest: 0,
+    bonus: 0,
+    marginPct: 0,
+    refPct: 6,
+    referrals: [],
+    chats: []
+  };
+
+  try {
+    var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
+    st.customers = Array.isArray(st.customers) ? st.customers : [];
+    st.customers = st.customers.filter(function (c) {
+      return String(c.phone || "").replace(/\D/g, "") !== String(phone || "").replace(/\D/g, "");
+    });
+    st.customers.unshift(newCustomer);
+    st.activeCustomerId = newId;
+    localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
+    localStorage.setItem("vp_active_customer_id", newId);
+  } catch (err) {}
+
+  if (window.VPSupabase && VPSupabase.isConfigured()) {
+    try {
+      await VPSupabase.upsertCustomer(newCustomer);
+    } catch (err) {
+      console.warn("Supabase signup sync failed:", err);
+    }
+  }
+
+  window.location.href = "dashboard.html?uid=" + encodeURIComponent(newId);
+}
   </script>
 </body>
 </html>
