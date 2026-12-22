@@ -1,49 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Payment History</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-    body {
-      min-height: 100dvh; color: #111827; padding-bottom: 24px;
-      background:
-        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.24), transparent 42%),
-        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.18), transparent 44%),
-        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
-    }
-    header {
-      position: sticky; top: 0; background: rgba(242,245,252,0.75); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
-    }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
-    .card { background: rgba(255,255,255,0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.9); border-radius: 22px; padding: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
-    th, td { text-align: left; padding: 9px 4px; border-bottom: 1px solid #cbd5e1; }
-    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
-    .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
-  </style>
-</head>
-<body>
-  <header>
-    <a href="dashboard.html" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
-    <strong style="font-size:15px;">Payment History</strong>
-  </header>
-  <div class="wrap">
-    <div class="card">
-      <table>
-        <thead><tr><th>ID</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td>PAY-501</td><td>ADD_FUND</td><td>Rs. 2,50,000.00</td><td><span class="badge-act">SUCCESS</span></td></tr>
-          <tr><td>PAY-504</td><td>WITHDRAW_FUND</td><td>Rs. 8,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</body>
-</html>
+(function renderPaymentHistory() {
+  var st = {};
+  try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (e) {}
+  var params = new URLSearchParams(window.location.search);
+  var activeId = (params.get("uid") || localStorage.getItem("vp_active_customer_id") || st.activeCustomerId || "").trim();
+
+  var addList = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
+  var wdList = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
+
+  var rows = []
+    .concat(addList.map(function (r) { return Object.assign({ type: "ADD_FUND" }, r); }))
+    .concat(wdList.map(function (r) { return Object.assign({ type: "WITHDRAW_FUND" }, r); }))
+    .filter(function (r) { return r && String(r.customerId || "") === activeId; });
+
+  var tbody = document.getElementById("payHistoryBody") || document.querySelector("table tbody");
+  if (!tbody) return;
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:16px;color:#64748b;">No transactions yet for ' + (activeId || "this account") + '.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(function (r) {
+    var amt = Number(r.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return '<tr>' +
+      '<td>' + (r.reqId || "-") + '</td>' +
+      '<td>' + (r.type || r.mode || "-") + '</td>' +
+      '<td>Rs. ' + amt + '</td>' +
+      '<td>' + (r.status || "PENDING") + '</td>' +
+    '</tr>';
+  }).join("");
+})();
