@@ -168,6 +168,7 @@
 
       if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
         try {
+                alert("sending: " + c.id + " | chats: " + (c.chats ? c.chats.length : 0));
           var saved = await VPSupabase.upsertCustomer(c);
           if (!saved) {
             alert("Supabase upsert ne empty response diya. RLS/policy check karo.");
