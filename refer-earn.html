@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Refer &amp; Earn (6%)</title>
+  <title>VP365 Margin - Refer &amp; Earn (6%)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body {
@@ -14,18 +14,18 @@
         linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
     }
     header {
-      position: sticky; top: 0; background: rgba(242,245,252,0.75); backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(255,255,255,0.85); padding: 9px 12px; display: flex; align-items: center; gap: 9px;
+      position: sticky; top: 0; background: rgba(242, 245, 252, 0.75); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85); padding: 9px 12px; display: flex; align-items: center; gap: 8px;
     }
-    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; }
-    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; }
-    .bull-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .back-btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-weight: 700; font-size: 12px; text-decoration: none; }
+    .bull-sm { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; flex-shrink: 0; }
+    .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .wrap { max-width: 540px; margin: 0 auto; padding: 12px; }
-    .card { background: rgba(255,255,255,0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255,255,255,0.9); border-radius: 22px; padding: 16px; }
+    .card { background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(22px); border: 1.5px solid rgba(255, 255, 255, 0.9); border-radius: 22px; padding: 15px; }
     .lbl { font-size: 11px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 10px; }
-    input { width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; font-size: 14px; }
+    input { width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 12px; border: 1px solid #cbd5e1; background: rgba(255, 255, 255, 0.9); font-size: 12px; color: #111827; }
     .row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
-    .btn { padding: 8px 12px; border-radius: 11px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none; color: #fff; }
+    .btn { padding: 8px 12px; border-radius: 11px; border: none; font-size: 12px; font-weight: 800; cursor: pointer; text-decoration: none; color: #fff; display: inline-flex; align-items: center; }
     .b-cp { background: #141926; color: #f7df9c; border: 1px solid #d4af37; }
     .b-wa { background: #15803d; }
     .b-tg { background: #0369a1; }
@@ -33,45 +33,50 @@
     .msg { margin-top: 8px; font-size: 12px; font-weight: 700; color: #047857; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid #cbd5e1; }
-    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #d1fae5; color: #065f46; }
+    .badge-act { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #dcfce7; color: #166534; }
     .badge-pen { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #fef3c7; color: #92400e; }
   </style>
 </head>
 <body>
   <header>
-    <a href="dashboard.html" class="back-btn">&larr; Back</a>
-    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
+    <a href="dashboard.html" id="backLink" class="back-btn">&larr; Back</a>
+    <div class="bull-sm"><img src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085" alt="Logo" /></div>
     <strong style="font-size:15px;">Refer &amp; Earn (6%)</strong>
   </header>
+
   <div class="wrap">
     <div class="card">
       <span class="lbl" style="margin-top:0;">Your Referral Link</span>
-      <input type="text" id="refLink" value="https://vp365margin.com/?ref=VP1001" />
+      <input type="text" id="refLink" value="https://vp365margin.com/?ref=VP0000" readonly />
       <div class="row">
         <button type="button" class="btn b-cp" onclick="cpLink('')">Copy Link</button>
-        <a class="btn b-wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">WhatsApp</a>
-        <a class="btn b-tg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP1001">Telegram</a>
+        <a class="btn b-wa" id="shareWa" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP0000">WhatsApp</a>
+        <a class="btn b-tg" id="shareTg" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url=https%3A%2F%2Fvp365margin.com%2F%3Fref%3DVP0000">Telegram</a>
         <button type="button" class="btn b-ig" onclick="cpLink('Instagram')">Instagram</button>
       </div>
-      <div class="msg" id="msg">Instant Bonus Earned: Rs. 7,500.00 (6% per eligible referral | 2 Success, 1 Pending)</div>
+
+      <div class="msg" id="msg">Instant Bonus Earned: Rs. 0.00 (6% per eligible referral | 0 Success, 0 Pending)</div>
 
       <span class="lbl" style="margin-top:14px;">Referral History (Pending / Success)</span>
       <table>
-        <thead><tr><th>ID</th><th>Referred User</th><th>Bonus</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td><strong>VP-1002</strong></td><td>Ananya Singh</td><td>Rs. 3,500.00</td><td><span class="badge-act">SUCCESS</span></td></tr>
-          <tr><td><strong>VP-1003</strong></td><td>Vikram Joshi</td><td>Rs. 3,000.00</td><td><span class="badge-act">SUCCESS</span></td></tr>
-          <tr><td><strong>VP-1004</strong></td><td>Kabir Mehta</td><td>Rs. 1,000.00</td><td><span class="badge-pen">PENDING</span></td></tr>
-        </tbody>
+        <thead>
+          <tr><th>ID</th><th>Referred User</th><th>Bonus</th><th>Status</th></tr>
+        </thead>
+        <tbody id="refHistoryBody"></tbody>
       </table>
     </div>
   </div>
+
   <script>
     function cpLink(p) {
       var inp = document.getElementById("refLink");
-      var v = inp.value; inp.focus(); inp.select();
+      if (!inp) return;
+      var v = inp.value;
+      inp.focus();
+      inp.select();
       var done = function () {
-        document.getElementById("msg").textContent = (p ? p + " link copied: " : "Copied: ") + v;
+        var msg = document.getElementById("msg");
+        if (msg) msg.textContent = (p ? p + " link copied: " : "Copied: ") + v;
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(v).then(done).catch(done);
@@ -80,6 +85,84 @@
         done();
       }
     }
+
+    (function renderReferrals() {
+      var st = {};
+      try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (e) {}
+
+      var params = new URLSearchParams(window.location.search);
+      var activeId = String(
+        params.get("uid") ||
+        (function () { try { return sessionStorage.getItem("vp_active_customer_id") || ""; } catch (e) { return ""; } })() ||
+        localStorage.getItem("vp_active_customer_id") ||
+        st.activeCustomerId ||
+        ""
+      ).trim();
+
+      var backLink = document.getElementById("backLink");
+      if (backLink && activeId) {
+        backLink.href = "dashboard.html?uid=" + encodeURIComponent(activeId);
+      }
+
+      var list = Array.isArray(st.customers) ? st.customers : [];
+      var cust = list.find(function (c) { return c && String(c.id || "") === activeId; }) || null;
+
+      var refCode = (cust && cust.id ? cust.id : (activeId || "VP-0000")).replace(/[^A-Za-z0-9]/g, "");
+      var shareUrl = "https://vp365margin.com/?ref=" + refCode;
+
+      var inp = document.getElementById("refLink");
+      if (inp) inp.value = shareUrl;
+
+      var wa = document.getElementById("shareWa");
+      if (wa) wa.href = "https://wa.me/?text=" + encodeURIComponent(shareUrl);
+
+      var tg = document.getElementById("shareTg");
+      if (tg) tg.href = "https://t.me/share/url?url=" + encodeURIComponent(shareUrl);
+
+      var refs = (cust && Array.isArray(cust.referrals)) ? cust.referrals : [];
+      var successCount = 0;
+      var pendingCount = 0;
+      var earned = 0;
+
+      refs.forEach(function (r) {
+        var status = String((r && r.status) || "PENDING").toUpperCase();
+        var bonus = Number((r && r.bonus) || 0);
+        if (status === "SUCCESS") {
+          successCount += 1;
+          earned += bonus;
+        } else {
+          pendingCount += 1;
+        }
+      });
+
+      var msgEl = document.getElementById("msg");
+      if (msgEl) {
+        msgEl.textContent =
+          "Instant Bonus Earned: Rs. " +
+          earned.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+          " (6% per eligible referral | " + successCount + " Success, " + pendingCount + " Pending)";
+      }
+
+      var tbody = document.getElementById("refHistoryBody");
+      if (!tbody) return;
+
+      if (!refs.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:14px;color:#475569;">No referrals yet. Share your link to earn.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = refs.map(function (r) {
+        var status = String((r && r.status) || "PENDING").toUpperCase();
+        var badgeClass = status === "SUCCESS" ? "badge-act" : "badge-pen";
+        var amt = Number((r && r.bonus) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return "<tr>" +
+          "<td><strong>" + (r.id || "-") + "</strong></td>" +
+          "<td>" + (r.name || "-") + "</td>" +
+          "<td>Rs. " + amt + "</td>" +
+          '<td><span class="' + badgeClass + '">' + status + "</span></td>" +
+        "</tr>";
+      }).join("");
+    })();
   </script>
 </body>
 </html>
