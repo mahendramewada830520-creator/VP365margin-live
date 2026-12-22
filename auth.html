@@ -365,19 +365,11 @@
     localStorage.setItem("vp_active_customer_id", newId);
     try { sessionStorage.setItem("vp_active_customer_id", newId); } catch (err) {}
 
-    if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
-      try {
-        await Promise.race([
-          VPSupabase.upsertCustomer(newCustomer),
-          new Promise(function (resolve) { setTimeout(resolve, 1800); })
-        ]);
-      } catch (sbErr) {
-        console.warn("Supabase signup sync skipped:", sbErr);
-      }
-    }
-
-    var targetUrl = "dashboard.html?uid=" + encodeURIComponent(newId);
-    window.location.assign(targetUrl);
+    try { sessionStorage.setItem("vp_signup_just_done", newId); } catch (e) {}
+if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+  try { VPSupabase.upsertCustomer(newCustomer); } catch (sbErr) {}
+}
+window.location.replace("dashboard.html?uid=" + encodeURIComponent(newId));
   } catch (err) {
     setMsg("Sign up failed: " + (err && err.message ? err.message : String(err)), "err");
   }
