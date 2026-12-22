@@ -126,13 +126,17 @@
       logBox.scrollTop = logBox.scrollHeight;
     }
 
-    async function sendReply() {
+        async function sendReply() {
       var v = msgInp.value.trim();
       if (!v) return;
-      var c = VPStore.findCustomer(st, activeId);
-      if (!c) return;
 
-      var nowIso = new Date().toISOString();
+      var latest = VPStore.load();
+      var c = VPStore.findCustomer(latest, activeId);
+      if (!c) {
+        alert("Customer select nahi hua.");
+        return;
+      }
+
       var reply = {
         id: "ADM-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
         customerId: c.id,
@@ -140,13 +144,15 @@
         sender: "admin",
         text: v,
         time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
-        createdAt: nowIso
+        createdAt: new Date().toISOString()
       };
 
-      if (!st.supportThreads || typeof st.supportThreads !== "object") st.supportThreads = {};
-      st.supportThreads[c.id] = mergeChats(st.supportThreads[c.id], c.chats, [reply]);
-      c.chats = st.supportThreads[c.id];
+      latest.supportThreads = latest.supportThreads || {};
+      var merged = mergeChats(c.chats, latest.supportThreads[c.id], [reply]);
+      latest.supportThreads[c.id] = merged;
+      c.chats = merged;
 
+      st = latest;
       msgInp.value = "";
       VPStore.save(st);
       renderList();
@@ -154,8 +160,15 @@
 
       if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
         try {
-          await VPSupabase.upsertCustomer(c);
-        } catch (e) {}
+          var saved = await VPSupabase.upsertCustomer(c);
+          if (!saved) {
+            alert("Supabase upsert ne empty response diya. RLS/policy check karo.");
+            return;
+          }
+          await syncLive();
+        } catch (e) {
+          alert("Reply DB Sync Error: " + (e && e.message ? e.message : e));
+        }
       }
     }
 
