@@ -197,13 +197,21 @@
     return merged;
   }
 
-  async function upsertCustomer(customer) {
+    async function upsertCustomer(customer) {
     if (!isConfigured() || !customer || !customer.id) return null;
+
+    var localSt = readLocalState();
+    var localThreads = (localSt.supportThreads && typeof localSt.supportThreads === "object")
+      ? localSt.supportThreads
+      : {};
+    var mergedChats = mergeChats(customer.chats, localThreads[customer.id]);
 
     var payload = {
       id: customer.id,
       name: customer.name || "User",
       phone: customer.phone || "",
+      password: customer.password || "",
+      referral_by: customer.referralBy || customer.referral_by || "",
       stage: customer.stage || "SIGNED_ONLY",
       signed_at: customer.signedAt || new Date().toLocaleString("en-IN"),
       bank: customer.bank || { holder: "", bankName: "", acc: "", ifsc: "", upi: "" },
@@ -213,7 +221,7 @@
       margin_pct: Number(customer.marginPct || 0),
       ref_pct: Number(customer.refPct || 6),
       referrals: Array.isArray(customer.referrals) ? customer.referrals : [],
-      chats: Array.isArray(customer.chats) ? customer.chats : [],
+      chats: mergedChats,
       updated_at: new Date().toISOString()
     };
 
