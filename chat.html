@@ -21,13 +21,15 @@
     }
     .bull-sm {
       width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid #d4af37;
-      overflow: hidden; flex-shrink: 0;
+      overflow: hidden; flex-shrink: 0; background: #141926;
+      display: flex; align-items: center; justify-content: center;
     }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bull-fallback { color: #f7df9c; font-size: 11px; font-weight: 900; letter-spacing: 0.5px; display: none; }
     .h-meta { flex: 1; min-width: 0; }
     .h-title { font-size: 14px; font-weight: 800; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .h-sub { font-size: 11px; font-weight: 700; color: #047857; display: flex; align-items: center; gap: 6px; }
-    .h-uid { color: #475569; font-weight: 700; }
+    .h-uid { color: #475569; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .close-btn {
       width: 34px; height: 34px; border-radius: 10px; border: 1px solid #cbd5e1;
       background: rgba(255, 255, 255, 0.9); color: #111827; font-weight: 800; font-size: 14px;
@@ -96,7 +98,12 @@
 <body>
   <header>
     <div class="bull-sm">
-      <img src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" />
+      <img
+        src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085"
+        alt="VP365 Logo"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      />
+      <span class="bull-fallback">VP</span>
     </div>
     <div class="h-meta">
       <div class="h-title">vp365margin support team</div>
@@ -134,6 +141,8 @@
     var STATE_KEY = "vp_admin_state_v1";
     var pendingAttachment = null;
     var activeCtx = { id: "", name: "Member", firstName: "Member" };
+    var lastRenderedCount = -1;
+    var isSyncing = false;
 
     function loadState() {
       try {
@@ -176,22 +185,37 @@
       return cust;
     }
 
+    function msgKey(m, idx) {
+      if (m && m.id) return String(m.id);
+      return [
+        String((m && (m.from || m.sender)) || ""),
+        String((m && (m.createdAt || m.time)) || ""),
+        String((m && m.text) || ""),
+        String((m && m.attachment && m.attachment.name) || ""),
+        String(idx || 0)
+      ].join("|");
+    }
+
+    function mergeMsgArrays(a, b) {
+      var map = {};
+      [].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []).forEach(function (m, i) {
+        if (!m) return;
+        var k = msgKey(m, i);
+        map[k] = Object.assign({}, map[k] || {}, m);
+      });
+      return Object.values(map).sort(function (x, y) {
+        var tx = Date.parse(x.createdAt || 0) || 0;
+        var ty = Date.parse(y.createdAt || 0) || 0;
+        return tx - ty;
+      });
+    }
+
     function getThreadMessages(st, cust) {
       var id = activeCtx.id;
       var fromCust = (cust && Array.isArray(cust.chats)) ? cust.chats : [];
       var threads = (st && typeof st.supportThreads === "object" && st.supportThreads) ? st.supportThreads : {};
       var fromThread = (id && Array.isArray(threads[id])) ? threads[id] : [];
-
-      var merged = [];
-      var seen = {};
-      fromCust.concat(fromThread).forEach(function (m, idx) {
-        if (!m) return;
-        var key = m.id || (String(m.from || "") + "|" + String(m.time || "") + "|" + String(m.text || "") + "|" + idx);
-        if (seen[key]) return;
-        seen[key] = true;
-        merged.push(m);
-      });
-      return merged;
+      return mergeMsgArrays(fromCust, fromThread);
     }
 
     function escapeHtml(str) {
@@ -202,11 +226,13 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderMessages() {
+    function renderMessages(forceScroll) {
       var st = loadState();
       var cust = resolveCustomer(st);
       var msgsEl = document.getElementById("msgs");
       if (!msgsEl) return;
+
+      var wasNearBottom = (msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight) < 90;
 
       var greeting = {
         from: "admin",
@@ -215,7 +241,8 @@
         time: "Online"
       };
 
-      var items = [greeting].concat(getThreadMessages(st, cust));
+      var thread = getThreadMessages(st, cust);
+      var items = [greeting].concat(thread);
 
       msgsEl.innerHTML = items.map(function (m) {
         var isUser = m.from === "user" || m.from === "customer";
@@ -234,7 +261,10 @@
         "</div>";
       }).join("");
 
-      msgsEl.scrollTop = msgsEl.scrollHeight;
+      if (forceScroll || lastRenderedCount === -1 || items.length !== lastRenderedCount || wasNearBottom) {
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+      }
+      lastRenderedCount = items.length;
     }
 
     function handleFileSelect(e) {
@@ -269,15 +299,28 @@
     }
 
     async function syncFromSupabase() {
+      if (isSyncing) return;
       if (!window.VPSupabase || typeof VPSupabase.fetchLiveState !== "function") return;
       if (typeof VPSupabase.isConfigured === "function" && !VPSupabase.isConfigured()) return;
+      isSyncing = true;
       try {
-        var live = await VPSupabase.fetchLiveState();
+        var live = await Promise.race([
+          VPSupabase.fetchLiveState(),
+          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2000); })
+        ]);
         if (!live || typeof live !== "object") return;
+
         var st = loadState();
+        var lockedUid = activeCtx.id;
+
+        var nextThreads = Object.assign({}, st.supportThreads || {});
         if (live.supportThreads && typeof live.supportThreads === "object") {
-          st.supportThreads = Object.assign({}, st.supportThreads || {}, live.supportThreads);
+          Object.keys(live.supportThreads).forEach(function (uid) {
+            nextThreads[uid] = mergeMsgArrays(nextThreads[uid], live.supportThreads[uid]);
+          });
         }
+        st.supportThreads = nextThreads;
+
         if (Array.isArray(live.customers) && live.customers.length) {
           var localMap = {};
           (Array.isArray(st.customers) ? st.customers : []).forEach(function (c) {
@@ -286,16 +329,20 @@
           live.customers.forEach(function (lc) {
             if (!lc || !lc.id) return;
             var prev = localMap[lc.id] || {};
-            var liveChats = Array.isArray(lc.chats) ? lc.chats : [];
-            var prevChats = Array.isArray(prev.chats) ? prev.chats : [];
-            lc.chats = liveChats.length >= prevChats.length ? liveChats : prevChats;
-            localMap[lc.id] = Object.assign({}, prev, lc);
+            var mergedChats = mergeMsgArrays(prev.chats, lc.chats);
+            localMap[lc.id] = Object.assign({}, prev, lc, { chats: mergedChats });
+            if (nextThreads[lc.id]) {
+              nextThreads[lc.id] = mergeMsgArrays(nextThreads[lc.id], mergedChats);
+            }
           });
           st.customers = Object.values(localMap);
         }
+
+        if (lockedUid) st.activeCustomerId = lockedUid;
         saveState(st);
-        renderMessages();
+        renderMessages(false);
       } catch (e) {}
+      finally { isSyncing = false; }
     }
 
     async function sendMessage(e) {
@@ -321,21 +368,20 @@
       };
 
       if (!st.supportThreads || typeof st.supportThreads !== "object") st.supportThreads = {};
-      if (!Array.isArray(st.supportThreads[id])) st.supportThreads[id] = [];
-      st.supportThreads[id].push(msg);
+      st.supportThreads[id] = mergeMsgArrays(st.supportThreads[id], [msg]);
 
       if (cust) {
-        if (!Array.isArray(cust.chats)) cust.chats = [];
-        cust.chats.push(msg);
+        cust.chats = mergeMsgArrays(cust.chats, [msg]);
       }
 
       if (!Array.isArray(st.supportQueue)) st.supportQueue = [];
       st.supportQueue.unshift(msg);
+      if (id !== "GUEST") st.activeCustomerId = id;
 
       saveState(st);
       if (inp) inp.value = "";
       clearAttachment();
-      renderMessages();
+      renderMessages(true);
 
       if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
         try {
@@ -348,11 +394,11 @@
       }
     }
 
-    renderMessages();
+    renderMessages(true);
     syncFromSupabase();
     setInterval(syncFromSupabase, 4000);
     window.addEventListener("storage", function (e) {
-      if (e.key === STATE_KEY || e.key === "vp_active_customer_id") renderMessages();
+      if (e.key === STATE_KEY || e.key === "vp_active_customer_id") renderMessages(false);
     });
   </script>
 </body>
