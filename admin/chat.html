@@ -130,6 +130,13 @@
       var v = msgInp.value.trim();
       if (!v) return;
             alert("clicked");
+                var latest;
+      try {
+        latest = VPStore.load();
+      } catch (err) {
+        alert("VPStore error: " + (err && err.message ? err.message : err));
+        return;
+      }
       var latest = VPStore.load();
           alert("c: " + (activeId || "none") + " | v: " + v);
       var c = VPStore.findCustomer(latest, activeId);
