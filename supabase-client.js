@@ -55,12 +55,39 @@
     } catch (e) {}
   }
 
+  function msgKey(m, idx) {
+    if (m && m.id) return String(m.id);
+    return [
+      String((m && (m.from || m.sender)) || ""),
+      String((m && (m.createdAt || m.time)) || ""),
+      String((m && m.text) || ""),
+      String((m && m.attachment && m.attachment.name) || ""),
+      String(idx || 0)
+    ].join("|");
+  }
+
+  function mergeChats(a, b) {
+    var map = {};
+    [].concat(Array.isArray(a) ? a : [], Array.isArray(b) ? b : []).forEach(function (m, i) {
+      if (!m) return;
+      var k = msgKey(m, i);
+      map[k] = Object.assign({}, map[k] || {}, m);
+    });
+    return Object.values(map).sort(function (x, y) {
+      var tx = Date.parse(x.createdAt || 0) || 0;
+      var ty = Date.parse(y.createdAt || 0) || 0;
+      return tx - ty;
+    });
+  }
+
   function mapCustomerFromDb(row) {
     var bank = row.bank && typeof row.bank === "object" ? row.bank : {};
     return {
       id: row.id,
       name: row.name || "",
       phone: row.phone || "",
+      password: row.password || "",
+      referralBy: row.referral_by || row.referralBy || "",
       stage: row.stage || "SIGNED_ONLY",
       signedAt: row.signed_at || "",
       bank: {
@@ -94,7 +121,39 @@
     var txRows = Array.isArray(results[1]) ? results[1] : [];
     var setRow = (Array.isArray(results[2]) && results[2][0]) ? results[2][0] : {};
 
-    var customers = custRows.map(mapCustomerFromDb);
+    var dbCustomers = custRows.map(mapCustomerFromDb);
+    var localCustomers = Array.isArray(localSt.customers) ? localSt.customers : [];
+    var localThreads = (localSt.supportThreads && typeof localSt.supportThreads === "object")
+      ? localSt.supportThreads
+      : {};
+
+    // Union merge customers & preserve chats/threads without wiping local/admin replies
+    var custMap = {};
+    var mergedThreads = Object.assign({}, localThreads);
+
+    dbCustomers.forEach(function (dc) {
+      if (!dc || !dc.id) return;
+      custMap[dc.id] = Object.assign({}, dc);
+      if (Array.isArray(dc.chats) && dc.chats.length) {
+        mergedThreads[dc.id] = mergeChats(mergedThreads[dc.id], dc.chats);
+      }
+    });
+
+    localCustomers.forEach(function (lc) {
+      if (!lc || !lc.id) return;
+      var prev = custMap[lc.id] || {};
+      var combinedChats = mergeChats(prev.chats, lc.chats);
+      if (mergedThreads[lc.id]) {
+        combinedChats = mergeChats(combinedChats, mergedThreads[lc.id]);
+      }
+      custMap[lc.id] = Object.assign({}, prev, lc, { chats: combinedChats });
+      if (combinedChats.length) {
+        mergedThreads[lc.id] = combinedChats;
+      }
+    });
+
+    var customers = Object.values(custMap);
+
     var addFundRequests = [];
     var withdrawRequests = [];
 
@@ -113,14 +172,17 @@
       else withdrawRequests.push(item);
     });
 
-    var activeId = localSt.activeCustomerId || (customers[0] && customers[0].id) || "";
-    if (activeId && !customers.some(function (c) { return c.id === activeId; })) {
-      activeId = (customers[0] && customers[0].id) || "";
-    }
+    // Respect session/local activeCustomerId; never hijack to customers[0]
+    var sessionUid = "";
+    try { sessionUid = String(sessionStorage.getItem("vp_active_customer_id") || "").trim(); } catch (e) {}
+    var savedUid = "";
+    try { savedUid = String(localStorage.getItem("vp_active_customer_id") || "").trim(); } catch (e) {}
+    var activeId = sessionUid || savedUid || String(localSt.activeCustomerId || "").trim();
 
     var merged = Object.assign({}, localSt, {
       activeCustomerId: activeId,
       customers: customers,
+      supportThreads: mergedThreads,
       addFundRequests: addFundRequests,
       withdrawRequests: withdrawRequests,
       razorpay: Object.assign(
@@ -162,6 +224,24 @@
       },
       body: JSON.stringify(payload)
     });
+  }
+
+  async function sendSupportMessage(msg) {
+    if (!isConfigured() || !msg || !msg.customerId) return null;
+    var localSt = readLocalState();
+    var cust = (Array.isArray(localSt.customers) ? localSt.customers : []).find(function (c) {
+      return c && c.id === msg.customerId;
+    });
+    var threads = (localSt.supportThreads && typeof localSt.supportThreads === "object")
+      ? localSt.supportThreads
+      : {};
+    var threadChats = mergeChats(cust && cust.chats, threads[msg.customerId]);
+    threadChats = mergeChats(threadChats, [msg]);
+
+    if (cust) {
+      return upsertCustomer(Object.assign({}, cust, { chats: threadChats }));
+    }
+    return null;
   }
 
   async function insertTransaction(tx) {
@@ -211,9 +291,9 @@
     isConfigured: isConfigured,
     fetchLiveState: fetchLiveState,
     upsertCustomer: upsertCustomer,
+    sendSupportMessage: sendSupportMessage,
     insertTransaction: insertTransaction,
     updateTransactionStatus: updateTransactionStatus,
     saveRazorpaySettings: saveRazorpaySettings
   };
 })();
-
