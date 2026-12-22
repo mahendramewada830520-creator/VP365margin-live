@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>VP365 margin — Sign In / Sign Up</title>
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
@@ -68,14 +67,8 @@
     .terms-box input { width: 16px; height: 16px; accent-color: #141926; cursor: pointer; flex-shrink: 0; }
     .terms-link { color: #8a641c; font-weight: 900; text-decoration: underline; cursor: pointer; background: none; border: none; font-size: 11.5px; }
 
-    .cf-box {
-      margin-top: 9px; min-height: 64px; display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
-    .cf-box > div { transform: scale(0.92); transform-origin: center; }
-
     .sub-btn {
-      width: 100%; margin-top: 9px; padding: 12px; border-radius: 14px;
+      width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px;
       border: 1.5px solid #d4af37; background: #141926; color: #f7df9c;
       font-size: 14px; font-weight: 900; cursor: pointer;
     }
@@ -123,7 +116,6 @@
         <button type="button" class="link-btn" onclick="openTerms()">Terms &amp; Info</button>
       </div>
 
-      <div class="cf-box" id="cfSlotIn"></div>
       <button type="submit" class="sub-btn">Sign In to Dashboard</button>
     </form>
 
@@ -165,7 +157,6 @@
         </span>
       </label>
 
-      <div class="cf-box" id="cfSlotUp"></div>
       <button type="submit" class="sub-btn">Verify OTP &amp; Sign Up</button>
     </form>
 
@@ -188,37 +179,16 @@
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script>
-    var SITE_KEY = "1x00000000000000000000AA";
-    var cfToken = "";
-    var widgetId = null;
     var demoOtp = "";
+    var DEFAULT_TERMS = "All margin allocations are subject to verification, risk disclosures, and platform settlement timelines.";
 
-    function mountTurnstile(targetId) {
-      cfToken = "";
-      var inSlot = document.getElementById("cfSlotIn");
-      var upSlot = document.getElementById("cfSlotUp");
-      inSlot.innerHTML = "";
-      upSlot.innerHTML = "";
-      if (!window.turnstile) return;
-      var holder = document.createElement("div");
-      document.getElementById(targetId).appendChild(holder);
-      widgetId = turnstile.render(holder, {
-        sitekey: SITE_KEY,
-        callback: function (token) { cfToken = token || "verified"; setMsg("", ""); },
-        "expired-callback": function () { cfToken = ""; setMsg("Verification expired. Try again.", "err"); },
-        "error-callback": function () { cfToken = ""; setMsg("Turnstile connection error. Check hostname/network.", "err"); }
-      });
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-
-    window.addEventListener("load", function () {
-      var timer = setInterval(function () {
-        if (window.turnstile) {
-          clearInterval(timer);
-          mountTurnstile("cfSlotIn");
-        }
-      }, 200);
-      setTimeout(function () { clearInterval(timer); }, 6000);
-    });
 
     function switchTab(mode) {
       var isIn = mode === "in";
@@ -227,7 +197,6 @@
       document.getElementById("formIn").style.display = isIn ? "block" : "none";
       document.getElementById("formUp").style.display = isIn ? "none" : "block";
       setMsg("", "");
-      mountTurnstile(isIn ? "cfSlotIn" : "cfSlotUp");
     }
 
     function setMsg(text, type) {
@@ -236,20 +205,91 @@
       el.className = "msg " + (type || "");
     }
 
-    function getTermsFromStore() {
+    function readLocalState() {
       try {
         var st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
-        if (st.menuConfig && st.menuConfig.terms) return st.menuConfig.terms;
-      } catch (e) {}
-      return "All margin allocations are subject to verification, risk disclosures, and platform settlement timelines.";
+        return st && typeof st === "object" ? st : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function getTermsFromStore() {
+      var st = readLocalState();
+      if (st.menuConfig && typeof st.menuConfig.terms === "string" && st.menuConfig.terms.trim()) {
+        return st.menuConfig.terms;
+      }
+      if (typeof st.termsAndConditions === "string" && st.termsAndConditions.trim()) {
+        return st.termsAndConditions;
+      }
+      return DEFAULT_TERMS;
+    }
+
+    function renderTermsModalBody(text) {
+      var el = document.getElementById("termsText");
+      if (!el) return;
+      el.innerHTML = '<div style="white-space:pre-wrap;word-break:break-word;">' + escapeHtml(text || DEFAULT_TERMS) + "</div>";
+    }
+
+    async function refreshTermsLive(forceRender) {
+      var current = getTermsFromStore();
+      if (forceRender) renderTermsModalBody(current);
+
+      if (!window.VPSupabase || typeof VPSupabase.isConfigured !== "function" || !VPSupabase.isConfigured()) {
+        return current;
+      }
+
+      try {
+        var liveTerms = null;
+        if (typeof VPSupabase.fetchMenuConfig === "function") {
+          var cfg = await Promise.race([
+            VPSupabase.fetchMenuConfig(),
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
+          ]);
+          if (cfg && typeof cfg.terms === "string") liveTerms = cfg.terms;
+        }
+        if (liveTerms === null && typeof VPSupabase.fetchLiveState === "function") {
+          var live = await Promise.race([
+            VPSupabase.fetchLiveState(),
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
+          ]);
+          if (live && live.menuConfig && typeof live.menuConfig.terms === "string") {
+            liveTerms = live.menuConfig.terms;
+          }
+        }
+
+        if (typeof liveTerms === "string" && liveTerms.trim() && liveTerms !== current) {
+          var st = readLocalState();
+          st.menuConfig = Object.assign({}, st.menuConfig || {}, { terms: liveTerms });
+          try { localStorage.setItem("vp_admin_state_v1", JSON.stringify(st)); } catch (e) {}
+          if (forceRender || document.getElementById("termsModal").style.display === "flex") {
+            renderTermsModalBody(liveTerms);
+          }
+          return liveTerms;
+        }
+      } catch (err) {}
+
+      return current;
     }
 
     function openTerms() {
-      document.getElementById("termsText").innerHTML = "<p>" + getTermsFromStore() + "</p>";
+      renderTermsModalBody(getTermsFromStore());
       document.getElementById("termsModal").style.display = "flex";
+      refreshTermsLive(true);
     }
+
     function closeTerms() { document.getElementById("termsModal").style.display = "none"; }
     function acceptAndCloseTerms() { document.getElementById("acceptTerms").checked = true; closeTerms(); }
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === "vp_admin_state_v1" && document.getElementById("termsModal").style.display === "flex") {
+        renderTermsModalBody(getTermsFromStore());
+      }
+    });
+
+    window.addEventListener("load", function () {
+      refreshTermsLive(false);
+    });
 
     function sendDemoOtp() {
       var phone = document.getElementById("upPhone").value.trim();
@@ -260,15 +300,12 @@
 
     async function handleSignIn(e) {
       e.preventDefault();
-      if (!cfToken) { setMsg("Complete Cloudflare verification first.", "err"); return; }
 
       var idInput = (document.getElementById("inId") ? document.getElementById("inId").value : "").trim();
       var passInput = (document.getElementById("inPass") ? document.getElementById("inPass").value : "").trim();
       var digitsInput = idInput.replace(/\D/g, "");
 
-      var st = {};
-      try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (err) {}
-      if (!st || typeof st !== "object") st = {};
+      var st = readLocalState();
       var localCustomers = Array.isArray(st.customers) ? st.customers : [];
 
       if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
@@ -282,6 +319,9 @@
             localCustomers.forEach(function (c) { if (c && c.id) map[c.id] = c; });
             live.customers.forEach(function (lc) { if (lc && lc.id) map[lc.id] = Object.assign({}, map[lc.id] || {}, lc); });
             st.customers = Object.values(map);
+          }
+          if (live && live.menuConfig && typeof live.menuConfig.terms === "string" && live.menuConfig.terms.trim()) {
+            st.menuConfig = Object.assign({}, st.menuConfig || {}, live.menuConfig);
           }
         } catch (err) {
           console.warn("Supabase signin fetch failed:", err);
@@ -321,10 +361,6 @@
         var acceptEl = document.getElementById("acceptTerms");
         if (acceptEl && !acceptEl.checked) {
           setMsg("Accept Terms & Conditions first.", "err");
-          return;
-        }
-        if (typeof cfToken !== "undefined" && !cfToken) {
-          setMsg("Complete Cloudflare verification first.", "err");
           return;
         }
 
@@ -370,13 +406,7 @@
           chats: []
         };
 
-        var st = {};
-        try {
-          st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
-        } catch (err) {
-          st = {};
-        }
-        if (!st || typeof st !== "object") st = {};
+        var st = readLocalState();
         st.customers = Array.isArray(st.customers) ? st.customers : [];
         st.customers = st.customers.filter(function (c) {
           var cp = String((c && c.phone) || "").replace(/\D/g, "");
