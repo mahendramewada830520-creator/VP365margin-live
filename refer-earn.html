@@ -45,12 +45,14 @@
   <header>
     <a href="dashboard.html" id="backLink" class="back-btn">&larr; Back</a>
     <div class="bull-sm">
-      <img
-        src="https://res.cloudinary.com/hiphwfg/image/upload/f_auto,q_auto/93085"
-        alt="Logo"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+            <img
+        src="logo.png"
+        alt="VP365 Logo"
+        data-cld="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085"
+        onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.cld;}else{this.style.display='none';this.nextElementSibling.style.display='block';}"
       />
       <span class="bull-fallback">VP</span>
+
     </div>
     <strong id="refHeading" style="font-size:15px;">Refer &amp; Earn (6%)</strong>
   </header>
