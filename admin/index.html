@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 Admin — Control Hub</title>
+  <title>VP365 Admin - Control Hub</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
@@ -20,13 +20,13 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .hdr-l { display: flex; align-items: center; gap: 8px; }
-    .bull-sm { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #fff; flex-shrink: 0; }
+    .bull-sm { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #d4af37; overflow: hidden; background: #141926; }
     .bull-sm img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .btn {
       padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
       background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer;
     }
-    .b-del { background: #ebd0d6; color: #6b1d2f; border-color: #d9aeb8; }
+    .b-del { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
     .wrap { max-width: 720px; margin: 0 auto; padding: 12px; display: grid; gap: 10px; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
@@ -37,7 +37,7 @@
       box-shadow: 0 10px 24px rgba(17, 24, 39, 0.06);
     }
     .tile strong { font-size: 14px; display: block; }
-    .tile span { font-size: 11.5px; color: #4b5563; font-weight: 600; margin-top: 4px; display: block; }
+    .tile span { font-size: 11.5px; color: #4b5563; font-weight: 500; margin-top: 4px; display: block; }
     .pill {
       display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px;
       font-size: 10.5px; font-weight: 800; background: #141926; color: #f7df9c;
@@ -68,15 +68,17 @@
       var totalMsgs = (st.customers || []).reduce(function (a, c) { return a + (c.chats || []).length; }, 0);
       var defaultPct = (st.referralCampaign && st.referralCampaign.defaultPct) || 6;
       var customCount = (st.menuConfig && st.menuConfig.customLines) ? st.menuConfig.customLines.length : 0;
+      var rzpConnected = !!(st.razorpay && (st.razorpay.keyId || st.razorpay.paymentLink));
 
       var tiles = [
         { href: "totals.html", title: "0. Totals Overview", sub: "Total add fund, withdrawal, referral bonus & net flow", badge: "Live Totals" },
-        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: (st.customers || []).length + " Customers" },
+        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: (st.customers || []).length + " Users" },
         { href: "add-fund.html", title: "2. Add Fund Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingAdd + " Pending" },
         { href: "withdraw.html", title: "3. Withdraw Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingWd + " Pending" },
-        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign photo", badge: totalRefs + " Refs | " + defaultPct + "%" },
+        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign", badge: totalRefs + " Refs (" + defaultPct + "%)" },
         { href: "chat.html", title: "5. Live Chat List", sub: "Customer name + ID click karke live chat open", badge: totalMsgs + " Msgs" },
-        { href: "menu.html", title: "6. Three-Line (≡) Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: customCount + " Custom Lines" }
+        { href: "menu.html", title: "6. Three-Line Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: customCount + " Custom" },
+        { href: "razorpay.html", title: "7. Razorpay Gateway", sub: "Razorpay Key ID & direct Add Fund payment connect", badge: rzpConnected ? "Connected" : "Setup Key" }
       ];
 
       document.getElementById("hubGrid").innerHTML = tiles.map(function (t) {
