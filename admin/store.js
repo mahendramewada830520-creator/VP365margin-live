@@ -2,75 +2,12 @@
   var KEY = "vp_admin_state_v1";
 
   var DEFAULT_STATE = {
-    activeCustomerId: "VP-1001",
-    customers: [
-      {
-        id: "VP-1001",
-        name: "Aarav Sharma",
-        phone: "+91 98261 11001",
-        stage: "FUNDED",
-        signedAt: "2026-11-12 10:15 AM",
-        bank: { holder: "Aarav Sharma", bankName: "HDFC Bank", acc: "50100482917841", ifsc: "HDFC0001234", upi: "aarav@okhdfc" },
-        inv: 250000,
-        interest: 14250,
-        bonus: 7500,
-        marginPct: 5.7,
-        refPct: 6,
-        referrals: [
-          { id: "VP-1002", name: "Ananya Singh", bonus: 3500, status: "SUCCESS" },
-          { id: "VP-1003", name: "Vikram Joshi", bonus: 3000, status: "SUCCESS" },
-          { id: "VP-1004", name: "Kabir Mehta", bonus: 1000, status: "PENDING" }
-        ],
-        chats: [
-          { sender: "user", text: "Maine 5000 add kiya hai, kab tak approve hoga?", time: "11:40 AM" },
-          { sender: "admin", text: "Check kar rahe hain, verify hote hi credit ho jayega.", time: "11:42 AM" }
-        ]
-      },
-      {
-        id: "VP-1002",
-        name: "Ananya Singh",
-        phone: "+91 98261 11002",
-        stage: "FUNDED",
-        signedAt: "2026-11-19 04:40 PM",
-        bank: { holder: "Ananya Singh", bankName: "ICICI Bank", acc: "004501556619", ifsc: "ICIC0002345", upi: "ananya@icici" },
-        inv: 120000,
-        interest: 6400,
-        bonus: 3500,
-        marginPct: 5.3,
-        refPct: 6,
-        referrals: [
-          { id: "VP-1005", name: "Riya Verma", bonus: 3500, status: "SUCCESS" }
-        ],
-        chats: [
-          { sender: "user", text: "Withdrawal status kya hai?", time: "10:15 PM" }
-        ]
-      },
-      {
-        id: "VP-1003",
-        name: "Vikram Joshi",
-        phone: "+91 98261 11003",
-        stage: "SIGNED_ONLY",
-        signedAt: "2026-12-16 02:10 PM",
-        bank: { holder: "Vikram Joshi", bankName: "SBI", acc: "339812008021", ifsc: "SBIN0003456", upi: "vikram@sbi" },
-        inv: 0,
-        interest: 0,
-        bonus: 0,
-        marginPct: 0,
-        refPct: 6,
-        referrals: [],
-        chats: [
-          { sender: "user", text: "Signup complete ho gaya, bank verify kab hoga?", time: "09:05 AM" }
-        ]
-      }
-    ],
-    addFundRequests: [
-      { reqId: "AF-901", customerId: "VP-1001", amount: 5000, mode: "UPI", utr: "635412587410", status: "PENDING", time: "Today 11:39 AM" },
-      { reqId: "AF-900", customerId: "VP-1002", amount: 25000, mode: "NetBanking", utr: "HDFC00012011", status: "SUCCESS", time: "Yesterday" }
-    ],
-    withdrawRequests: [
-      { reqId: "WD-701", customerId: "VP-1001", amount: 8000, mode: "Bank", utr: "-", status: "PENDING", time: "Today 10:10 AM" },
-      { reqId: "WD-700", customerId: "VP-1002", amount: 4000, mode: "UPI", utr: "UTR774122", status: "FAILED", time: "2 days ago" }
-    ],
+    activeCustomerId: "",
+    customers: [],
+    addFundRequests: [],
+    withdrawRequests: [],
+    supportThreads: {},
+    supportQueue: [],
     referralCampaign: {
       defaultPct: 6,
       photoUrl: "https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085",
@@ -108,10 +45,21 @@
           return init;
         }
         var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") parsed = clone(DEFAULT_STATE);
+        if (!Array.isArray(parsed.customers)) parsed.customers = [];
+        if (!Array.isArray(parsed.addFundRequests)) parsed.addFundRequests = [];
+        if (!Array.isArray(parsed.withdrawRequests)) parsed.withdrawRequests = [];
+        if (!parsed.supportThreads || typeof parsed.supportThreads !== "object") parsed.supportThreads = {};
         if (!parsed.razorpay) {
           parsed.razorpay = clone(DEFAULT_STATE.razorpay);
         } else if (!parsed.razorpay.minAmount) {
           parsed.razorpay.minAmount = 25000;
+        }
+        if (!parsed.referralCampaign) {
+          parsed.referralCampaign = clone(DEFAULT_STATE.referralCampaign);
+        }
+        if (!parsed.menuConfig) {
+          parsed.menuConfig = clone(DEFAULT_STATE.menuConfig);
         }
         return parsed;
       } catch (e) {
@@ -124,6 +72,11 @@
     reset: function () {
       var init = clone(DEFAULT_STATE);
       this.save(init);
+      try {
+        localStorage.removeItem("vp_active_customer_id");
+        sessionStorage.removeItem("vp_active_customer_id");
+        sessionStorage.removeItem("vp_signup_just_done");
+      } catch (e) {}
       return init;
     },
     fmtRs: function (n) {
@@ -131,26 +84,27 @@
       return "Rs. " + num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     },
     findCustomer: function (st, id) {
+      if (!st || !Array.isArray(st.customers) || !id) return null;
       for (var i = 0; i < st.customers.length; i++) {
-        if (st.customers[i].id === id) return st.customers[i];
+        if (st.customers[i] && st.customers[i].id === id) return st.customers[i];
       }
-      return st.customers[0] || null;
+      return null;
     },
     recalcCustomer: function (st, customerId) {
       var c = this.findCustomer(st, customerId);
       if (!c) return;
       var approvedAdd = 0;
-      st.addFundRequests.forEach(function (r) {
-        if (r.customerId === customerId && r.status === "SUCCESS") approvedAdd += Number(r.amount || 0);
+      (Array.isArray(st.addFundRequests) ? st.addFundRequests : []).forEach(function (r) {
+        if (r && r.customerId === customerId && r.status === "SUCCESS") approvedAdd += Number(r.amount || 0);
       });
       var totalRefBonus = 0;
       (c.referrals || []).forEach(function (rf) {
-        if (rf.status === "SUCCESS") totalRefBonus += Number(rf.bonus || 0);
+        if (rf && rf.status === "SUCCESS") totalRefBonus += Number(rf.bonus || 0);
       });
-      if (approvedAdd > 0 && c.inv === 0) c.inv = approvedAdd;
-      c.stage = c.inv > 0 || approvedAdd > 0 ? "FUNDED" : "SIGNED_ONLY";
-      c.bonus = totalRefBonus > 0 ? totalRefBonus : c.bonus;
-      c.marginPct = c.inv > 0 ? Number(((c.interest / c.inv) * 100).toFixed(2)) : 0;
+      if (approvedAdd > 0 && Number(c.inv || 0) === 0) c.inv = approvedAdd;
+      c.stage = (Number(c.inv || 0) > 0 || approvedAdd > 0) ? "FUNDED" : "SIGNED_ONLY";
+      if (totalRefBonus > 0) c.bonus = totalRefBonus;
+      c.marginPct = Number(c.inv || 0) > 0 ? Number(((Number(c.interest || 0) / Number(c.inv || 0)) * 100).toFixed(2)) : 0;
     }
   };
 })();
