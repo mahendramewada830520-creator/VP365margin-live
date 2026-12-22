@@ -292,28 +292,35 @@
   window.location.href = "dashboard.html?uid=" + encodeURIComponent(match.id);
 }
     async function handleSignUp(e) {
-  e.preventDefault();
+  if (e && e.preventDefault) e.preventDefault();
   try {
     var acceptEl = document.getElementById("acceptTerms");
     if (acceptEl && !acceptEl.checked) {
       setMsg("Accept Terms & Conditions first.", "err");
       return;
     }
-    if (!cfToken) {
+    if (typeof cfToken !== "undefined" && !cfToken) {
       setMsg("Complete Cloudflare verification first.", "err");
       return;
     }
 
-    var name = (document.getElementById("upName")?.value || "").trim();
-    var phone = (document.getElementById("upPhone")?.value || "").trim();
-    var otp = (document.getElementById("upOtp")?.value || "").trim();
-    var digits = phone.replace(/\D/g, "");
+    var nameEl = document.getElementById("upName");
+    var phoneEl = document.getElementById("upPhone");
+    var otpEl = document.getElementById("upOtp");
+    var refEl = document.getElementById("upRef") || document.getElementById("referralCode");
+
+    var name = nameEl ? String(nameEl.value || "").trim() : "";
+    var rawPhone = phoneEl ? String(phoneEl.value || "").trim() : "";
+    var digits = rawPhone.replace(/\D/g, "");
+    if (digits.length > 10) digits = digits.slice(-10);
+    var otp = otpEl ? String(otpEl.value || "").trim() : "";
+    var refCode = refEl ? String(refEl.value || "").trim() : "";
 
     if (!name || digits.length < 10) {
       setMsg("Enter full name and valid 10-digit mobile number.", "err");
       return;
     }
-    if (demoOtp && otp !== demoOtp) {
+    if (typeof demoOtp !== "undefined" && demoOtp && otp !== String(demoOtp)) {
       setMsg("Invalid OTP.", "err");
       return;
     }
@@ -323,6 +330,7 @@
       id: newId,
       name: name,
       phone: digits,
+      referralBy: refCode,
       stage: "SIGNED_ONLY",
       signedAt: new Date().toLocaleString("en-IN"),
       bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
@@ -334,31 +342,47 @@
       referrals: [],
       chats: []
     };
+
     var st = {};
-    try { st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}"); } catch (err) {}
+    try {
+      st = JSON.parse(localStorage.getItem("vp_admin_state_v1") || "{}");
+    } catch (err) {
+      st = {};
+    }
+    if (!st || typeof st !== "object") st = {};
     st.customers = Array.isArray(st.customers) ? st.customers : [];
     st.customers = st.customers.filter(function (c) {
-      return String(c.phone || "").replace(/\D/g, "") !== digits;
+      var cp = String((c && c.phone) || "").replace(/\D/g, "");
+      if (cp.length > 10) cp = cp.slice(-10);
+      return cp !== digits;
     });
     st.customers.unshift(newCustomer);
     st.activeCustomerId = newId;
+    st.currentUser = newCustomer;
+    st.isLoggedIn = true;
 
     localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
     localStorage.setItem("vp_active_customer_id", newId);
+    try { sessionStorage.setItem("vp_active_customer_id", newId); } catch (err) {}
 
-    if (window.VPSupabase && VPSupabase.isConfigured()) {
+    if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
       try {
-        await VPSupabase.upsertCustomer(newCustomer);
+        await Promise.race([
+          VPSupabase.upsertCustomer(newCustomer),
+          new Promise(function (resolve) { setTimeout(resolve, 1800); })
+        ]);
       } catch (sbErr) {
-        console.warn("Supabase signup sync failed:", sbErr);
+        console.warn("Supabase signup sync skipped:", sbErr);
       }
     }
 
-    window.location.href = "dashboard.html?uid=" + encodeURIComponent(newId);
+    var targetUrl = "dashboard.html?uid=" + encodeURIComponent(newId);
+    window.location.assign(targetUrl);
   } catch (err) {
-    setMsg("Sign up error: " + (err && err.message ? err.message : err), "err");
+    setMsg("Sign up failed: " + (err && err.message ? err.message : String(err)), "err");
   }
 }
+
   </script>
 </body>
 </html>
