@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Sign Up Terms</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { min-height: 100dvh; color: #111827; padding-bottom: 24px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+    .btn { padding: 8px 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; color: #111827; }
+    .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 12px; }
+    .card { background: rgba(255,255,255,0.85); border: 1.5px solid #fff; border-radius: 20px; padding: 14px; }
+    textarea { width: 100%; min-height: 62dvh; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid #cbd5e1; background: #fff; font-size: 13.5px; line-height: 1.6; color: #111827; resize: vertical; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 10px; flex-wrap: wrap; }
+    .meta { font-size: 12px; color: #475569; font-weight: 700; }
+    .status { font-size: 12.5px; font-weight: 800; margin-top: 8px; min-height: 18px; color: #047857; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="btn">&larr; Hub</a>
+    <strong style="font-size:15px;">Sign Up Terms &amp; Conditions</strong>
+  </header>
+
+  <div class="wrap">
+    <div class="card">
+      <div style="font-size:13px;color:#334155;font-weight:700;">
+        Yahan jo Terms &amp; Conditions save karoge, woh seedha Sign Up page ke modal mein live dikhegi.
+      </div>
+      <textarea id="signupTermsInp" placeholder="Yahan Sign Up Terms & Conditions paste/edit karo..."></textarea>
+      <div class="row">
+        <span class="meta" id="metaInfo">0 lines • 0 chars</span>
+        <button type="button" class="btn b-dark" id="saveBtn" onclick="saveSignupTerms()">Save &amp; Go Live</button>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="../supabase-client.js"></script>
+  <script>
+    var inp = document.getElementById("signupTermsInp");
+    var meta = document.getElementById("metaInfo");
+    var statusEl = document.getElementById("statusMsg");
+    var saveBtn = document.getElementById("saveBtn");
+
+    function updateMeta() {
+      var val = inp.value || "";
+      var lines = val ? val.split(/\r?\n/).length : 0;
+      meta.textContent = lines + " lines • " + val.length + " chars";
+    }
+
+    inp.addEventListener("input", updateMeta);
+
+    async function loadInitial() {
+      var st = (window.VPStore && VPStore.load()) || {};
+      var cfg = st.menuConfig || {};
+      inp.value = cfg.signupTerms || cfg.terms || "";
+      updateMeta();
+
+      if (window.VPSupabase && typeof VPSupabase.fetchMenuConfig === "function") {
+        try {
+          var remote = await VPSupabase.fetchMenuConfig();
+          if (remote && (remote.signupTerms || remote.terms)) {
+            inp.value = remote.signupTerms || remote.terms;
+            st.menuConfig = Object.assign({}, cfg, remote);
+            VPStore.save(st);
+            updateMeta();
+          }
+        } catch (_) {}
+      }
+    }
+
+    async function saveSignupTerms() {
+      saveBtn.disabled = true;
+      statusEl.style.color = "#334155";
+      statusEl.textContent = "Saving...";
+
+      var text = inp.value;
+      var st = (window.VPStore && VPStore.load()) || {};
+      st.menuConfig = Object.assign({}, st.menuConfig || {}, {
+        signupTerms: text,
+        signupTermsUpdatedAt: new Date().toISOString()
+      });
+      VPStore.save(st);
+
+      if (window.VPSupabase && typeof VPSupabase.saveMenuConfig === "function") {
+        try {
+          await VPSupabase.saveMenuConfig(st.menuConfig);
+          statusEl.style.color = "#047857";
+          statusEl.textContent = "Live saved to Supabase!";
+        } catch (err) {
+          statusEl.style.color = "#b91c1c";
+          statusEl.textContent = "Local save hua, Supabase error: " + (err && err.message ? err.message : err);
+        }
+      } else {
+        statusEl.style.color = "#047857";
+        statusEl.textContent = "Saved locally.";
+      }
+      saveBtn.disabled = false;
+    }
+
+    loadInitial();
+  </script>
+</body>
+</html>
