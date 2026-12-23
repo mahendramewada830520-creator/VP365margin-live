@@ -68,15 +68,14 @@
   <div class="wrap">
     <div class="grid" id="hubGrid"></div>
   </div>
-<script>
-  window.addEventListener("error", function (e) {
-    if (e && e.filename && e.filename.indexOf("store.js") !== -1) {
-      showHubError("store.js Error: " + (e.message || "Parse failed") + " (line " + e.lineno + ")");
-    }
-  }, true);
-</script>
-<script src="store.js"></script>
-   <script src="store.js"></script>
+  <script>
+    window.addEventListener("error", function (e) {
+      if (e && e.filename && e.filename.indexOf("store.js") !== -1) {
+        showHubError("store.js Error: " + (e.message || "Parse failed") + " (line " + e.lineno + ")");
+      }
+    }, true);
+  </script>
+  <script src="store.js"></script>
   <script>
     function escapeHtml(str) {
       return String(str || "")
@@ -170,6 +169,9 @@
       showHubError("Render Error: " + (err && err.message ? err.message : String(err)));
     }
 
-    window.addEventListener("storage", function (e) { if (e.key === VPStore.key) renderHub(); });
+        window.addEventListener("storage", function (e) {
+      var k = (window.VPStore && window.VPStore.key) || "vp_admin_state_v1";
+      if (e.key === k) renderHub();
+    });
     window.addEventListener("focus", renderHub);
   </script>
