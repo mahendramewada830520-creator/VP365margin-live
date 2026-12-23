@@ -105,7 +105,7 @@
     function renderHub() {
       var st = window.VPStore && typeof VPStore.load === "function" ? VPStore.load() : null;
       if (!st) {
-        showHubError("VPStore load nahi hua. store.js check karo.");
+        showHubError("VPStore=" + typeof window.VPStore + " | load=" + (window.VPStore && typeof window.VPStore.load)); 
         return;
       }
 
