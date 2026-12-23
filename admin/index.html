@@ -64,7 +64,12 @@
       <input id="admTotpCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit Authenticator Code" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;" />
       <button id="admVerifyTotpBtn" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#141926;color:#fff;font-weight:700;cursor:pointer;">Verify & Unlock</button>
     </div>
-
+<div id="admEnrollStep" style="display:none;">
+  <p style="margin:0 0 8px;font-size:12px;color:#374151;">Authenticator app (Google Authenticator / Authy) mein ye secret/key add karo:</p>
+  <div id="admEnrollSecret" style="padding:8px;background:#f1f5f9;border-radius:8px;font-size:11px;word-break:break-all;margin-bottom:8px;font-family:monospace;"></div>
+  <input id="admEnrollCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code daalo" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;box-sizing:border-box;" />
+  <button id="admConfirmEnrollBtn" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#141926;color:#fff;font-weight:700;cursor:pointer;">Enroll & Unlock</button>
+</div>
     <div id="admErr" style="margin-top:8px;font-size:12px;color:#b91c1c;min-height:16px;"></div>
   </div>
 </div>
@@ -211,7 +216,22 @@
     : null;
 
   var pendingFactorId = null;
+var pendingEnrollFactorId = null;
 
+async function startTotpEnroll() {
+  var enr = await sb.auth.mfa.enroll({ factorType: "totp", issuer: "VP365 Admin" });
+  if (enr.error) {
+    setErr(enr.error.message || "TOTP enroll failed.");
+    return;
+  }
+  pendingEnrollFactorId = enr.data.id;
+  var secretBox = document.getElementById("admEnrollSecret");
+  if (secretBox) {
+    secretBox.textContent = enr.data.totp.secret || enr.data.totp.uri || "";
+  }
+  showLock("enroll");
+  setErr("Secret key Authenticator mein add karke 6-digit code verify karo.");
+}
   function setErr(msg) { if (errEl) errEl.textContent = msg || ""; }
 
   function unlockHub() {
@@ -221,10 +241,12 @@
   }
 
   function showLock(step) {
-    if (lockEl) lockEl.style.display = "flex";
-    if (loginStep) loginStep.style.display = step === "totp" ? "none" : "block";
-    if (totpStep) totpStep.style.display = step === "totp" ? "block" : "none";
-  }
+  if (lockEl) lockEl.style.display = "flex";
+  if (loginStep) loginStep.style.display = step === "login" ? "block" : "none";
+  if (totpStep) totpStep.style.display = step === "totp" ? "block" : "none";
+  var enrollStep = document.getElementById("admEnrollStep");
+  if (enrollStep) enrollStep.style.display = step === "enroll" ? "block" : "none";
+}
 
   async function enforceAdminSession() {
     if (!sb) {
@@ -265,10 +287,8 @@
       showLock("totp");
       setErr("Authenticator 6-digit code enter karo.");
     } else {
-      await sb.auth.signOut();
-      showLock("login");
-      setErr("Is admin account par TOTP MFA enroll karna zaroori hai.");
-    }
+  await startTotpEnroll();
+}
   }
 
   var loginBtn = document.getElementById("admLoginBtn");
@@ -330,7 +350,35 @@
       await enforceAdminSession();
     });
   }
-
+var confirmEnrollBtn = document.getElementById("admConfirmEnrollBtn");
+if (confirmEnrollBtn) {
+  confirmEnrollBtn.addEventListener("click", async function () {
+    setErr("");
+    var code = (document.getElementById("admEnrollCode").value || "").trim();
+    if (!/^\d{6}$/.test(code) || !pendingEnrollFactorId) {
+      setErr("Valid 6-digit code daalo.");
+      return;
+    }
+    confirmEnrollBtn.disabled = true;
+    var ch = await sb.auth.mfa.challenge({ factorId: pendingEnrollFactorId });
+    if (ch.error) {
+      confirmEnrollBtn.disabled = false;
+      setErr(ch.error.message || "Challenge failed.");
+      return;
+    }
+    var ver = await sb.auth.mfa.verify({
+      factorId: pendingEnrollFactorId,
+      challengeId: ch.data.id,
+      code: code
+    });
+    confirmEnrollBtn.disabled = false;
+    if (ver.error) {
+      setErr(ver.error.message || "Invalid enrollment code.");
+      return;
+    }
+    await enforceAdminSession();
+  });
+}
   // Change Password helper (header/hub button se call kar sakte ho)
   window.vpChangeAdminPassword = async function (newPass) {
     if (!sb) return { error: { message: "Supabase not ready" } };
