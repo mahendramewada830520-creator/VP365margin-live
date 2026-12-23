@@ -322,5 +322,7 @@
     insertTransaction: insertTransaction,
     updateTransactionStatus: updateTransactionStatus,
     saveRazorpaySettings: saveRazorpaySettings
+          fetchMenuConfig: fetchMenuConfig,
+      saveMenuConfig: saveMenuConfig,
   };
 })();
