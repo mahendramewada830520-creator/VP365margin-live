@@ -49,6 +49,25 @@
   </style>
 </head>
 <body>
+  <div id="adminLockScreen" style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#0b1220;padding:16px;">
+  <div style="width:100%;max-width:360px;background:#fff;border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);">
+    <h3 style="margin:0 0 6px;font-size:18px;">Admin Security Lock</h3>
+    <p style="margin:0 0 14px;font-size:12px;color:#4b5563;">Sign in with admin account & verify TOTP.</p>
+
+    <div id="admLoginStep">
+      <input id="admEmail" type="email" placeholder="Admin Email" style="width:100%;padding:10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:10px;" />
+      <input id="admPass" type="password" placeholder="Password" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;" />
+      <button id="admLoginBtn" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#141926;color:#fff;font-weight:700;cursor:pointer;">Continue</button>
+    </div>
+
+    <div id="admTotpStep" style="display:none;">
+      <input id="admTotpCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit Authenticator Code" style="width:100%;padding:10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:10px;" />
+      <button id="admVerifyTotpBtn" type="button" style="width:100%;padding:10px;border:0;border-radius:10px;background:#141926;color:#fff;font-weight:700;cursor:pointer;">Verify & Unlock</button>
+    </div>
+
+    <div id="admErr" style="margin-top:8px;font-size:12px;color:#b91c1c;min-height:16px;"></div>
+  </div>
+</div>
   <header>
     <div class="hdr-l">
       <a href="../dashboard.html" id="userViewLink" class="btn">&larr; User View</a>
@@ -75,6 +94,9 @@
       }
     }, true);
   </script>
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="store.js"></script>
   <script src="store.js"></script>
   <script>
     function escapeHtml(str) {
@@ -175,3 +197,149 @@
     });
     window.addEventListener("focus", renderHub);
   </script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+  var SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+  var lockEl = document.getElementById("adminLockScreen");
+  var loginStep = document.getElementById("admLoginStep");
+  var totpStep = document.getElementById("admTotpStep");
+  var errEl = document.getElementById("admErr");
+  var sb = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+  var pendingFactorId = null;
+
+  function setErr(msg) { if (errEl) errEl.textContent = msg || ""; }
+
+  function unlockHub() {
+    if (lockEl) lockEl.style.display = "none";
+    setErr("");
+    if (typeof renderHub === "function") renderHub();
+  }
+
+  function showLock(step) {
+    if (lockEl) lockEl.style.display = "flex";
+    if (loginStep) loginStep.style.display = step === "totp" ? "none" : "block";
+    if (totpStep) totpStep.style.display = step === "totp" ? "block" : "none";
+  }
+
+  async function enforceAdminSession() {
+    if (!sb) {
+      showLock("login");
+      setErr("Supabase SDK load nahi hua.");
+      return;
+    }
+    var sessRes = await sb.auth.getSession();
+    var session = sessRes && sessRes.data && sessRes.data.session;
+    if (!session || !session.user) {
+      showLock("login");
+      return;
+    }
+
+    var role = (session.user.app_metadata && session.user.app_metadata.role) || "";
+    if (role !== "admin") {
+      await sb.auth.signOut();
+      showLock("login");
+      setErr("Access denied: admin role required.");
+      return;
+    }
+
+    var aalRes = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    var currentLevel = aalRes && aalRes.data && aalRes.data.currentLevel;
+    var nextLevel = aalRes && aalRes.data && aalRes.data.nextLevel;
+
+    if (currentLevel === "aal2") {
+      unlockHub();
+      return;
+    }
+
+    var factorsRes = await sb.auth.mfa.listFactors();
+    var totpFactors = (factorsRes && factorsRes.data && factorsRes.data.totp) || [];
+    var verified = totpFactors.filter(function (f) { return f.status === "verified"; });
+
+    if (verified.length > 0 || nextLevel === "aal2") {
+      pendingFactorId = verified[0] ? verified[0].id : null;
+      showLock("totp");
+      setErr("Authenticator 6-digit code enter karo.");
+    } else {
+      await sb.auth.signOut();
+      showLock("login");
+      setErr("Is admin account par TOTP MFA enroll karna zaroori hai.");
+    }
+  }
+
+  var loginBtn = document.getElementById("admLoginBtn");
+  if (loginBtn) {
+    loginBtn.addEventListener("click", async function () {
+      setErr("");
+      var email = (document.getElementById("admEmail").value || "").trim();
+      var password = document.getElementById("admPass").value || "";
+      if (!email || !password) {
+        setErr("Email aur password dono daalo.");
+        return;
+      }
+      loginBtn.disabled = true;
+      var res = await sb.auth.signInWithPassword({ email: email, password: password });
+      loginBtn.disabled = false;
+      if (res.error) {
+        setErr(res.error.message || "Login failed.");
+        return;
+      }
+      await enforceAdminSession();
+    });
+  }
+
+  var totpBtn = document.getElementById("admVerifyTotpBtn");
+  if (totpBtn) {
+    totpBtn.addEventListener("click", async function () {
+      setErr("");
+      var code = (document.getElementById("admTotpCode").value || "").trim();
+      if (!/^\d{6}$/.test(code)) {
+        setErr("Valid 6-digit code daalo.");
+        return;
+      }
+      if (!pendingFactorId) {
+        var factorsRes = await sb.auth.mfa.listFactors();
+        var verified = ((factorsRes.data && factorsRes.data.totp) || []).filter(function (f) { return f.status === "verified"; });
+        pendingFactorId = verified[0] && verified[0].id;
+      }
+      if (!pendingFactorId) {
+        setErr("Verified TOTP factor nahi mila.");
+        return;
+      }
+      totpBtn.disabled = true;
+      var ch = await sb.auth.mfa.challenge({ factorId: pendingFactorId });
+      if (ch.error) {
+        totpBtn.disabled = false;
+        setErr(ch.error.message || "Challenge failed.");
+        return;
+      }
+      var ver = await sb.auth.mfa.verify({
+        factorId: pendingFactorId,
+        challengeId: ch.data.id,
+        code: code
+      });
+      totpBtn.disabled = false;
+      if (ver.error) {
+        setErr(ver.error.message || "Invalid code.");
+        return;
+      }
+      await enforceAdminSession();
+    });
+  }
+
+  // Change Password helper (header/hub button se call kar sakte ho)
+  window.vpChangeAdminPassword = async function (newPass) {
+    if (!sb) return { error: { message: "Supabase not ready" } };
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{12,}$/.test(newPass)) {
+      return { error: { message: "Password 12+ chars with upper, lower, number & symbol hona chahiye." } };
+    }
+    return await sb.auth.updateUser({ password: newPass });
+  };
+
+  enforceAdminSession();
+})();
+</script>
