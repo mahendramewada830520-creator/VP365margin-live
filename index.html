@@ -151,6 +151,39 @@
     .otp-hint { font-size: 11px; color: #047857; font-weight: 700; margin-top: 4px; }
     .err-msg { font-size: 11.5px; color: #b91c1c; font-weight: 700; margin-top: 6px; }
 
+    .terms-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1f2937;
+      line-height: 1.35;
+    }
+    .terms-box input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      flex-shrink: 0;
+      accent-color: #141926;
+      cursor: pointer;
+    }
+    .terms-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: #7c5814;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
     .link-row { display: flex; justify-content: flex-end; margin-top: 6px; }
     .link-btn {
       background: none;
@@ -178,6 +211,61 @@
 
     .panel { display: none; }
     .panel.active { display: block; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 80dvh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 22px 54px rgba(17, 24, 39, 0.25);
+      overflow: hidden;
+    }
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 15px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .close-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 14px 15px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+    .modal-foot {
+      display: flex;
+      justify-content: flex-end;
+      padding: 11px 15px;
+      border-top: 1px solid #e5e7eb;
+      background: #f8fafc;
+    }
   </style>
 </head>
 <body>
@@ -243,6 +331,15 @@
         </div>
       </div>
 
+      <label class="terms-box">
+        <input type="checkbox" id="acceptTerms" />
+        <span>
+          I accept the
+          <button type="button" class="terms-link" onclick="openTerms()">Terms &amp; Conditions</button>
+          of VP365 Margin.
+        </span>
+      </label>
+
       <div class="err-msg" id="errUp"></div>
       <button type="button" class="submit-btn" onclick="handleSignUp()">Verify OTP &amp; Sign Up</button>
     </div>
@@ -276,11 +373,34 @@
     </div>
   </div>
 
+  <!-- TERMS & CONDITIONS MODAL (SIGN UP) -->
+  <div class="modal-bg" id="termsModal" onclick="if(event.target===this)closeTerms()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <strong style="font-size:14px;">Terms &amp; Conditions</strong>
+        <button type="button" class="close-btn" onclick="closeTerms()">Close</button>
+      </div>
+      <div class="modal-body" id="termsText"></div>
+      <div class="modal-foot">
+        <button type="button" class="otp-btn" onclick="acceptAndCloseTerms()">Accept &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
   <script src="supabase-config.js"></script>
   <script src="supabase-client.js"></script>
   <script>
     var STATE_KEY = "vp_admin_state_v1";
+    var DEFAULT_TERMS = "All margin allocations are subject to verification, risk disclosures, and platform settlement timelines.";
     var otpStore = { up: "", fp: "" };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function onlyDigits(val) {
       var d = String(val || "").replace(/\D/g, "");
@@ -302,6 +422,105 @@
     function saveState(st) {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(st)); } catch (e) {}
     }
+
+    function extractTerms(cfg) {
+      if (!cfg || typeof cfg !== "object") return "";
+      if (typeof cfg.signupTerms === "string" && cfg.signupTerms.trim()) return cfg.signupTerms;
+      if (typeof cfg.terms === "string" && cfg.terms.trim()) return cfg.terms;
+      return "";
+    }
+
+    function getTermsFromStore() {
+      var st = loadState();
+      var fromCfg = extractTerms(st.menuConfig);
+      if (fromCfg) return fromCfg;
+      if (typeof st.termsAndConditions === "string" && st.termsAndConditions.trim()) {
+        return st.termsAndConditions;
+      }
+      return DEFAULT_TERMS;
+    }
+
+    function renderTermsModalBody(text) {
+      var el = document.getElementById("termsText");
+      if (!el) return;
+      el.innerHTML = '<div style="white-space:pre-wrap;word-break:break-word;">' + escapeHtml(text || DEFAULT_TERMS) + '</div>';
+    }
+
+    async function refreshTermsLive(forceRender) {
+      var current = getTermsFromStore();
+      if (forceRender) renderTermsModalBody(current);
+
+      if (!window.VPSupabase || typeof VPSupabase.isConfigured !== "function" || !VPSupabase.isConfigured()) {
+        return current;
+      }
+
+      try {
+        var liveTerms = null;
+        if (typeof VPSupabase.fetchMenuConfig === "function") {
+          var cfg = await Promise.race([
+            VPSupabase.fetchMenuConfig(),
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
+          ]);
+          if (cfg) liveTerms = extractTerms(cfg);
+        }
+
+        if (!liveTerms && typeof VPSupabase.fetchLiveState === "function") {
+          var live = await Promise.race([
+            VPSupabase.fetchLiveState(),
+            new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
+          ]);
+          if (live && live.menuConfig) {
+            var fallbackTerms = extractTerms(live.menuConfig);
+            if (fallbackTerms) liveTerms = fallbackTerms;
+          }
+        }
+
+        if (typeof liveTerms === "string" && liveTerms.trim() && liveTerms !== current) {
+          var st = loadState();
+          st.menuConfig = Object.assign({}, st.menuConfig || {}, { terms: liveTerms, signupTerms: liveTerms });
+          saveState(st);
+          if (forceRender || document.getElementById("termsModal").style.display === "flex") {
+            renderTermsModalBody(liveTerms);
+          }
+          return liveTerms;
+        }
+      } catch (e) {}
+
+      return current;
+    }
+
+    function openTerms() {
+      renderTermsModalBody(getTermsFromStore());
+      document.getElementById("termsModal").style.display = "flex";
+      refreshTermsLive(true);
+    }
+
+    function closeTerms() {
+      document.getElementById("termsModal").style.display = "none";
+    }
+
+    function acceptAndCloseTerms() {
+      var cb = document.getElementById("acceptTerms");
+      if (cb) cb.checked = true;
+      closeTerms();
+    }
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === STATE_KEY && document.getElementById("termsModal").style.display === "flex") {
+        renderTermsModalBody(getTermsFromStore());
+      }
+    });
+
+    window.addEventListener("load", function () {
+      refreshTermsLive(false);
+    });
+
+    setInterval(function () {
+      var modal = document.getElementById("termsModal");
+      if (modal && modal.style.display === "flex") {
+        refreshTermsLive(true);
+      }
+    }, 4000);
 
     function setActiveSession(cust, st, isNewSignup) {
       st.activeCustomerId = cust.id;
@@ -352,139 +571,25 @@
       try {
         var live = await Promise.race([
           VPSupabase.fetchLiveState(),
-          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 1800); })
+          new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
         ]);
         if (live && Array.isArray(live.customers) && live.customers.length) {
           var map = {};
-          st.customers.forEach(function (c) { if (c && c.id) map[c.id] = c; });
+          st.customers.forEach(function (c) {
+            if (!c) return;
+            var key = String(c.id || onlyDigits(c.phone) || "");
+            if (key) map[key] = c;
+          });
           live.customers.forEach(function (lc) {
-            if (!lc || !lc.id) return;
-            map[lc.id] = Object.assign({}, map[lc.id] || {}, lc);
+            if (!lc) return;
+            var idKey = String(lc.id || "");
+            var phoneDigits = onlyDigits(lc.phone);
+            var existing = map[idKey] || (phoneDigits ? map[phoneDigits] : null) || null;
+            var merged = Object.assign({}, existing || {}, lc);
+            if (!merged.password && existing && existing.password) merged.password = existing.password;
+            if (idKey) map[idKey] = merged;
+            else if (phoneDigits) map[phoneDigits] = merged;
           });
           st.customers = Object.values(map);
-          saveState(st);
         }
-      } catch (e) {}
-      return st;
-    }
-
-    async function handleSignIn() {
-      var u = String(document.getElementById("inUser").value || "").trim();
-      var p = String(document.getElementById("inPass").value || "").trim();
-      var errEl = document.getElementById("errIn");
-      if (!u || !p) {
-        errEl.textContent = "Please enter Mobile Number / User ID and Password.";
-        return;
-      }
-      errEl.textContent = "";
-
-      var st = await tryFetchSupabaseState(loadState());
-      var digits = onlyDigits(u);
-      var uLower = u.toLowerCase();
-
-      var match = st.customers.find(function (c) {
-        if (!c) return false;
-        var idMatch = String(c.id || "").toLowerCase() === uLower;
-        var phoneMatch = digits.length >= 10 && onlyDigits(c.phone) === digits;
-        return idMatch || phoneMatch;
-      });
-
-      if (!match) {
-        errEl.textContent = "Account not found. Please Sign Up first or check User ID / Mobile.";
-        return;
-      }
-
-      if (match.password && String(match.password) !== p) {
-        errEl.textContent = "Incorrect password.";
-        return;
-      }
-
-      setActiveSession(match, st, false);
-    }
-
-    function handleSignUp() {
-      var name = String(document.getElementById("upName").value || "").trim();
-      var refCode = String(document.getElementById("upRef").value || "").trim();
-      var mob = onlyDigits(document.getElementById("upMobile").value);
-      var otp = String(document.getElementById("upOtp").value || "").trim();
-      var pass = String(document.getElementById("upPass").value || "").trim();
-      var errEl = document.getElementById("errUp");
-
-      if (!name || mob.length < 10 || !pass) {
-        errEl.textContent = "Please enter Name, 10-digit Mobile, and Password.";
-        return;
-      }
-      if (!otpStore.up || otp !== otpStore.up) {
-        errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
-        return;
-      }
-      errEl.textContent = "";
-
-      var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
-      var newCustomer = {
-        id: newId,
-        name: name,
-        phone: mob,
-        password: pass,
-        referralBy: refCode,
-        stage: "SIGNED_ONLY",
-        signedAt: new Date().toLocaleString("en-IN"),
-        bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
-        inv: 0,
-        interest: 0,
-        bonus: 0,
-        marginPct: 0,
-        refPct: 6,
-        referrals: [],
-        chats: []
-      };
-
-      var st = loadState();
-      st.customers = st.customers.filter(function (c) {
-        return c && onlyDigits(c.phone) !== mob;
-      });
-      st.customers.unshift(newCustomer);
-
-      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
-        try { VPSupabase.upsertCustomer(newCustomer); } catch (e) {}
-      }
-
-      setActiveSession(newCustomer, st, true);
-    }
-
-    async function handleReset() {
-      var mob = onlyDigits(document.getElementById("fpMobile").value);
-      var otp = String(document.getElementById("fpOtp").value || "").trim();
-      var pass = String(document.getElementById("fpPass").value || "").trim();
-      var errEl = document.getElementById("errFp");
-
-      if (mob.length < 10 || !pass) {
-        errEl.textContent = "Please enter Mobile Number and New Password.";
-        return;
-      }
-      if (!otpStore.fp || otp !== otpStore.fp) {
-        errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
-        return;
-      }
-      errEl.textContent = "";
-
-      var st = await tryFetchSupabaseState(loadState());
-      var match = st.customers.find(function (c) {
-        return c && onlyDigits(c.phone) === mob;
-      });
-
-      if (!match) {
-        errEl.textContent = "No account found with this mobile number.";
-        return;
-      }
-
-      match.password = pass;
-      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
-        try { VPSupabase.upsertCustomer(match); } catch (e) {}
-      }
-
-      setActiveSession(match, st, false);
-    }
-  </script>
-</body>
-</html>
+        if (live
