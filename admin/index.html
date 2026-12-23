@@ -68,7 +68,14 @@
   <div class="wrap">
     <div class="grid" id="hubGrid"></div>
   </div>
-
+<script>
+  window.addEventListener("error", function (e) {
+    if (e && e.filename && e.filename.indexOf("store.js") !== -1) {
+      showHubError("store.js Error: " + (e.message || "Parse failed") + " (line " + e.lineno + ")");
+    }
+  }, true);
+</script>
+<script src="store.js"></script>
    <script src="store.js"></script>
   <script>
     function escapeHtml(str) {
