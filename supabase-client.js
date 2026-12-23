@@ -294,7 +294,26 @@
       })
     });
   }
+    async function fetchMenuConfig() {
+      var rows = await request("vp_app_config?id=eq.global&select=menu_config");
+      return (rows && rows[0] && rows[0].menu_config) || null;
+    }
 
+    async function saveMenuConfig(menuConfig) {
+      var payload = [{
+        id: "global",
+        menu_config: menuConfig || {},
+        updated_at: new Date().toISOString()
+      }];
+      var rows = await request("vp_app_config?on_conflict=id", {
+        method: "POST",
+        headers: {
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+      return (rows && rows[0] && rows[0].menu_config) || menuConfig;
+    }
   window.VPSupabase = {
     isConfigured: isConfigured,
     fetchLiveState: fetchLiveState,
