@@ -214,17 +214,22 @@
       }
     }
 
+        function extractTerms(cfg) {
+      if (!cfg || typeof cfg !== "object") return "";
+      if (typeof cfg.signupTerms === "string" && cfg.signupTerms.trim()) return cfg.signupTerms;
+      if (typeof cfg.terms === "string" && cfg.terms.trim()) return cfg.terms;
+      return "";
+    }
+
     function getTermsFromStore() {
       var st = readLocalState();
-      if (st.menuConfig && typeof st.menuConfig.terms === "string" && st.menuConfig.terms.trim()) {
-        return st.menuConfig.terms;
-      }
+      var fromCfg = extractTerms(st.menuConfig);
+      if (fromCfg) return fromCfg;
       if (typeof st.termsAndConditions === "string" && st.termsAndConditions.trim()) {
         return st.termsAndConditions;
       }
       return DEFAULT_TERMS;
     }
-
     function renderTermsModalBody(text) {
       var el = document.getElementById("termsText");
       if (!el) return;
@@ -246,15 +251,17 @@
             VPSupabase.fetchMenuConfig(),
             new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
           ]);
-          if (cfg && typeof cfg.terms === "string") liveTerms = cfg.terms;
+          if (cfg) liveTerms = extractTerms(cfg);
         }
         if (liveTerms === null && typeof VPSupabase.fetchLiveState === "function") {
           var live = await Promise.race([
             VPSupabase.fetchLiveState(),
             new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
           ]);
-          if (live && live.menuConfig && typeof live.menuConfig.terms === "string") {
-            liveTerms = live.menuConfig.terms;
+          if (live && live.menuConfig) {
+  var fallbackTerms = extractTerms(live.menuConfig);
+  if (fallbackTerms) liveTerms = fallbackTerms;
+}
           }
         }
 
@@ -290,7 +297,11 @@
     window.addEventListener("load", function () {
       refreshTermsLive(false);
     });
-
+setInterval(function () {
+  if (document.getElementById("termsModal").style.display === "flex") {
+    refreshTermsLive(true);
+  }
+}, 4000);
     function sendDemoOtp() {
       var phone = document.getElementById("upPhone").value.trim();
       if (phone.length < 10) { setMsg("Enter valid 10-digit mobile number.", "err"); return; }
