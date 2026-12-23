@@ -1,14 +1,7 @@
-import { NextResponse } from "next/server";
-
-export const config = {
-  matcher: ["/admin/:path*", "/Admin/:path*", "/admin", "/Admin"],
-};
-
-export function middleware(req) {
-  // Yahan apna session/cookie check lagao; bina valid admin+MFA cookie ke 401/redirect bhejo
-  const hasAdminCookie = req.cookies.get("vp_admin_session")?.value;
-  if (!hasAdminCookie) {
-    return new NextResponse("Unauthorized", { status: 401 });
-  }
-  return NextResponse.next();
+{
+  "rewrites": [
+    { "source": "/", "destination": "/auth.html" },
+    { "source": "/Admin", "destination": "/admin/index.html" },
+    { "source": "/admin", "destination": "/admin/index.html" }
+  ]
 }
