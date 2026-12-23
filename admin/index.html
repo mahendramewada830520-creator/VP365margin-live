@@ -140,7 +140,14 @@
       renderHub();
     }
 
-    renderHub();
+    try {
+  renderHub();
+} catch (err) {
+  var grid = document.getElementById("hubGrid");
+  if (grid) {
+    grid.innerHTML = '<div style="padding:14px;background:#fee2e2;color:#991b1b;border-radius:12px;font-weight:700;">Render Error: ' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
+  }
+    }
     window.addEventListener("storage", function (e) { if (e.key === VPStore.key) renderHub(); });
     window.addEventListener("focus", renderHub);
   </script>
