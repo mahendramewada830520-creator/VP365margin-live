@@ -153,3 +153,7 @@
   </script>
 </body>
 </html>
+window.addEventListener("error", function (e) {
+  var g = document.getElementById("hubGrid");
+  if (g) g.innerHTML = '<div style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:10px;font-weight:700;">JS Error: ' + (e.message || e.type) + '</div>';
+});
