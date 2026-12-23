@@ -69,7 +69,7 @@
     <div class="grid" id="hubGrid"></div>
   </div>
 
-  <script src="store.js"></script>
+   <script src="store.js"></script>
   <script>
     function escapeHtml(str) {
       return String(str || "")
@@ -78,6 +78,17 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    function showHubError(msg) {
+      var grid = document.getElementById("hubGrid");
+      if (grid) {
+        grid.innerHTML = '<div style="padding:14px;background:#fee2e2;color:#991b1b;border-radius:12px;font-weight:700;">' + escapeHtml(msg) + '</div>';
+      }
+    }
+
+    window.addEventListener("error", function (e) {
+      showHubError("JS Error: " + (e && e.message ? e.message : "Script failed"));
+    });
 
     function getActiveUid(st) {
       try {
@@ -92,7 +103,12 @@
     }
 
     function renderHub() {
-      var st = VPStore.load();
+      var st = window.VPStore && typeof VPStore.load === "function" ? VPStore.load() : null;
+      if (!st) {
+        showHubError("VPStore load nahi hua. store.js check karo.");
+        return;
+      }
+
       var uid = getActiveUid(st);
       var userLink = document.getElementById("userViewLink");
       if (userLink && uid) {
@@ -108,22 +124,23 @@
       var rzpConnected = !!(st.razorpay && (st.razorpay.keyId || st.razorpay.paymentLink));
 
       var tiles = [
-        { href: "totals.html", title: "0. Totals Overview", sub: "Total add fund, withdrawal, referral bonus & net flow", badge: "Live Totals" },
-        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: (st.customers || []).length + " Users" },
-        { href: "add-fund.html", title: "2. Add Fund Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingAdd + " Pending" },
-        { href: "withdraw.html", title: "3. Withdraw Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: pendingWd + " Pending" },
-        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign", badge: totalRefs + " Refs (" + defaultPct + "%)" },
-        { href: "chat.html", title: "5. Live Chat List", sub: "Customer name + ID click karke live chat open", badge: totalMsgs + " Msgs" },
-        { href: "menu.html", title: "6. Three-Line Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: customCount + " Custom" },
-        { href: "razorpay.html", title: "7. Razorpay Gateway", sub: "Razorpay Key ID & direct Add Fund payment connect", badge: rzpConnected ? "Connected" : "Setup Key" }
-        { href: "terms.html", title: "8. Signup Terms", sub: "Sign Up page ke modal ki Terms & Conditions live edit/save karo", badge: "LIVE" },
+        { href: "totals.html", title: "0. Totals Overview", sub: "Total add fund, withdrawal, referral bonus & net flow", badge: "LIVE" },
+        { href: "customers.html", title: "1. Customers & Bank", sub: "Bank details, add/withdraw totals, margin & status", badge: String((st.customers || []).length) },
+        { href: "add-fund.html", title: "2. Add Fund Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: String(pendingAdd) },
+        { href: "withdraw.html", title: "3. Withdraw Requests", sub: "PENDING -> SUCCESS / FAILED + manual add", badge: String(pendingWd) },
+        { href: "refer-earn.html", title: "4. Refer & Earn + Photo", sub: "Per-customer referrals, status, % & campaign", badge: defaultPct + "% • " + totalRefs },
+        { href: "chat.html", title: "5. Live Chat List", sub: "Customer name + ID click karke live chat open", badge: String(totalMsgs) },
+        { href: "menu.html", title: "6. Three-Line Menu", sub: "Terms, Safety, Security, Privacy + custom lines", badge: String(customCount) },
+        { href: "razorpay.html", title: "7. Razorpay Gateway", sub: "Razorpay Key ID & direct Add Fund payment connect", badge: rzpConnected ? "CONNECTED" : "SETUP" },
+        { href: "terms.html", title: "8. Signup Terms", sub: "Sign Up page ke modal ki Terms & Conditions live edit/save karo", badge: "LIVE" }
       ];
+
       document.getElementById("hubGrid").innerHTML = tiles.map(function (t) {
         return '<a class="tile" href="' + escapeHtml(t.href) + '">' +
           '<strong>' + escapeHtml(t.title) + '</strong>' +
           '<span>' + escapeHtml(t.sub) + '</span>' +
           '<span class="pill">' + escapeHtml(t.badge) + '</span>' +
-        '</a>';
+          '</a>';
       }).join("");
     }
 
@@ -141,19 +158,11 @@
     }
 
     try {
-  renderHub();
-} catch (err) {
-  var grid = document.getElementById("hubGrid");
-  if (grid) {
-    grid.innerHTML = '<div style="padding:14px;background:#fee2e2;color:#991b1b;border-radius:12px;font-weight:700;">Render Error: ' + escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
-  }
+      renderHub();
+    } catch (err) {
+      showHubError("Render Error: " + (err && err.message ? err.message : String(err)));
     }
+
     window.addEventListener("storage", function (e) { if (e.key === VPStore.key) renderHub(); });
     window.addEventListener("focus", renderHub);
   </script>
-</body>
-</html>
-window.addEventListener("error", function (e) {
-  var g = document.getElementById("hubGrid");
-  if (g) g.innerHTML = '<div style="padding:12px;background:#fee2e2;color:#991b1b;border-radius:10px;font-weight:700;">JS Error: ' + (e.message || e.type) + '</div>';
-});
