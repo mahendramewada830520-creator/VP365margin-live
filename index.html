@@ -592,4 +592,143 @@
           });
           st.customers = Object.values(map);
         }
-        if (live
+                if (live && live.menuConfig) {
+          st.menuConfig = Object.assign({}, st.menuConfig || {}, live.menuConfig);
+        }
+        saveState(st);
+      } catch (e) {}
+      return st;
+    }
+
+    async function upsertCustomerSafe(cust) {
+      if (!window.VPSupabase || typeof VPSupabase.isConfigured !== "function" || !VPSupabase.isConfigured()) {
+        return;
+      }
+      if (typeof VPSupabase.upsertCustomer !== "function") return;
+      try {
+        await Promise.race([
+          Promise.resolve(VPSupabase.upsertCustomer(cust)),
+          new Promise(function (resolve) { setTimeout(resolve, 2000); })
+        ]);
+      } catch (e) {}
+    }
+
+    async function handleSignIn() {
+      var u = String(document.getElementById("inUser").value || "").trim();
+      var p = String(document.getElementById("inPass").value || "").trim();
+      var errEl = document.getElementById("errIn");
+      if (!u || !p) {
+        errEl.textContent = "Please enter Mobile Number / User ID and Password.";
+        return;
+      }
+      errEl.textContent = "";
+
+      var st = await tryFetchSupabaseState(loadState());
+      var digits = onlyDigits(u);
+      var uLower = u.toLowerCase();
+
+      var match = st.customers.find(function (c) {
+        if (!c) return false;
+        var idMatch = String(c.id || "").toLowerCase() === uLower;
+        var phoneMatch = digits.length >= 10 && onlyDigits(c.phone) === digits;
+        return idMatch || phoneMatch;
+      });
+
+      if (!match) {
+        errEl.textContent = "Account not found. Please Sign Up first or check User ID / Mobile.";
+        return;
+      }
+
+      if (match.password && String(match.password) !== p) {
+        errEl.textContent = "Incorrect password.";
+        return;
+      }
+
+      setActiveSession(match, st, false);
+    }
+
+    async function handleSignUp() {
+      var name = String(document.getElementById("upName").value || "").trim();
+      var refCode = String(document.getElementById("upRef").value || "").trim();
+      var mob = onlyDigits(document.getElementById("upMobile").value);
+      var otp = String(document.getElementById("upOtp").value || "").trim();
+      var pass = String(document.getElementById("upPass").value || "").trim();
+      var accepted = !!(document.getElementById("acceptTerms") && document.getElementById("acceptTerms").checked);
+      var errEl = document.getElementById("errUp");
+
+      if (!name || mob.length < 10 || !pass) {
+        errEl.textContent = "Please enter Name, 10-digit Mobile, and Password.";
+        return;
+      }
+      if (!otpStore.up || otp !== otpStore.up) {
+        errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
+        return;
+      }
+      if (!accepted) {
+        errEl.textContent = "Please accept the Terms & Conditions before signing up.";
+        return;
+      }
+      errEl.textContent = "";
+
+      var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
+      var newCustomer = {
+        id: newId,
+        name: name,
+        phone: mob,
+        password: pass,
+        referralBy: refCode,
+        stage: "SIGNED_ONLY",
+        signedAt: new Date().toLocaleString("en-IN"),
+        bank: { holder: name, bankName: "Pending Link", acc: "0000", ifsc: "IFSC0000", upi: "" },
+        inv: 0,
+        interest: 0,
+        bonus: 0,
+        marginPct: 0,
+        refPct: 6,
+        referrals: [],
+        chats: []
+      };
+
+      var st = loadState();
+      st.customers = st.customers.filter(function (c) {
+        return c && onlyDigits(c.phone) !== mob;
+      });
+      st.customers.unshift(newCustomer);
+
+      await upsertCustomerSafe(newCustomer);
+      setActiveSession(newCustomer, st, true);
+    }
+
+    async function handleReset() {
+      var mob = onlyDigits(document.getElementById("fpMobile").value);
+      var otp = String(document.getElementById("fpOtp").value || "").trim();
+      var pass = String(document.getElementById("fpPass").value || "").trim();
+      var errEl = document.getElementById("errFp");
+
+      if (mob.length < 10 || !pass) {
+        errEl.textContent = "Please enter Mobile Number and New Password.";
+        return;
+      }
+      if (!otpStore.fp || otp !== otpStore.fp) {
+        errEl.textContent = "Please click Send OTP and enter valid 6-digit OTP.";
+        return;
+      }
+      errEl.textContent = "";
+
+      var st = await tryFetchSupabaseState(loadState());
+      var match = st.customers.find(function (c) {
+        return c && onlyDigits(c.phone) === mob;
+      });
+
+      if (!match) {
+        errEl.textContent = "No account found with this mobile number.";
+        return;
+      }
+
+      match.password = pass;
+      await upsertCustomerSafe(match);
+      setActiveSession(match, st, false);
+    }
+  </script>
+</body>
+</html>
