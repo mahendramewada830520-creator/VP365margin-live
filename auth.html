@@ -181,7 +181,16 @@
   <script>
     var demoOtp = "";
     var DEFAULT_TERMS = "All margin allocations are subject to verification, risk disclosures, and platform settlement timelines.";
-
+if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
+  sessionStorage.setItem("vp_visit_logged", "1");
+  try {
+    if (typeof window.VPSupabase.logPageView === "function") {
+      window.VPSupabase.logPageView(location.pathname);
+    } else if (window.VPSupabase.client && typeof window.VPSupabase.client.from === "function") {
+      window.VPSupabase.client.from("page_views").insert({ path: location.pathname }).then(function () {});
+    }
+  } catch (e) {}
+}
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
