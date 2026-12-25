@@ -90,6 +90,25 @@
   </header>
 
   <div class="wrap">
+    <div id="customerMetrics" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px;">
+  <div class="card">
+    <div class="muted">Website Visitors</div>
+    <div id="kpiVisitors" style="font-size:24px;font-weight:700;">0</div>
+  </div>
+  <div class="card">
+    <div class="muted">Signed Up Customers</div>
+    <div id="kpiSignups" style="font-size:24px;font-weight:700;">0</div>
+  </div>
+  <div class="card">
+    <div class="muted">Total Customers</div>
+    <div id="kpiTotalCustomers" style="font-size:24px;font-weight:700;">0</div>
+  </div>
+</div>
+
+<button type="button" class="tab-btn" data-tab="customers">Number of Customers</button>
+<div id="tab-customers" class="tab-panel" style="display:none;">
+  <div id="customerListSummary" class="muted">Loading...</div>
+</div>
     <div class="grid" id="hubGrid"></div>
   </div>
   <script>
@@ -233,7 +252,38 @@ async function startTotpEnroll() {
   setErr("Secret key Authenticator mein add karke 6-digit code verify karo.");
 }
   function setErr(msg) { if (errEl) errEl.textContent = msg || ""; }
+async function loadCustomerMetrics() {
+  if (!sb) return;
 
+  // 1. Signed up users (profiles/customers table with exact count)
+  var signupsRes = await sb
+    .from("profiles")
+    .select("id", { count: "exact", head: true });
+
+  // 2. Website visits (agar page_views table banaya ho)
+  var visitsRes = await sb
+    .from("page_views")
+    .select("visitor_id", { count: "exact", head: true });
+
+  var signups = signupsRes && !signupsRes.error ? (signupsRes.count || 0) : 0;
+  var visitors = visitsRes && !visitsRes.error ? (visitsRes.count || 0) : 0;
+
+  // Total unique customers: agar visitor_id aur user_id alag hain toh profiles count ya max/combined rule rakho
+  var totalCustomers = Math.max(signups, visitors);
+
+  var elVisitors = document.getElementById("kpiVisitors");
+  var elSignups = document.getElementById("kpiSignups");
+  var elTotal = document.getElementById("kpiTotalCustomers");
+  var elSummary = document.getElementById("customerListSummary");
+
+  if (elVisitors) elVisitors.textContent = String(visitors);
+  if (elSignups) elSignups.textContent = String(signups);
+  if (elTotal) elTotal.textContent = String(totalCustomers);
+  if (elSummary) {
+    elSummary.textContent =
+      "Aaj/Total stats — Visitors: " + visitors + " | Signups: " + signups;
+  }
+}
   function unlockHub() {
     if (lockEl) lockEl.style.display = "none";
     setErr("");
