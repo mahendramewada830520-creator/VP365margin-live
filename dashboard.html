@@ -73,6 +73,10 @@
     #h3:checked ~ .wrap .v3-mask { display: block; }
     #h3:checked ~ .wrap .e3-hide { display: none; }
     #h3:checked ~ .wrap .e3-show { display: inline; }
+    #h4:checked ~ .wrap .v4-real { display: none; }
+#h4:checked ~ .wrap .v4-mask { display: block; }
+#h4:checked ~ .wrap .v4-hide { display: none; }
+#h4:checked ~ .wrap .v4-show { display: inline; }
     .bottom-bar { margin-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .st {
       flex: 1; min-width: 0; padding: 10px 12px; border-radius: 13px;
@@ -126,7 +130,7 @@
   <input type="checkbox" id="h1" class="ctrl" />
   <input type="checkbox" id="h2" class="ctrl" />
   <input type="checkbox" id="h3" class="ctrl" />
-
+<input type="checkbox" id="h4" class="ctrl" />
   <header>
     <a href="menu.html" id="menuLink" class="ham" aria-label="Menu"><span></span><span></span><span></span></a>
     <div class="bull-sm">
@@ -186,7 +190,20 @@
         </div>
         <label for="h3" class="btn"><span class="lbl-hide e3-hide">Hide</span><span class="lbl-show e3-show">Show</span></label>
       </div>
-
+<div class="mbox">
+  <div>
+    <span class="lbl">Available Fund to Withdraw</span>
+    <div class="val ok v4-real" id="valAvailWithdraw">Rs. 0.00</div>
+    <div class="val ok mask-val v4-mask">Rs. ••••••</div>
+    <div class="sub" style="margin-top:4px;">
+      Total Fund Withdraw: <strong id="valTotalWithdraw">Rs. 0.00</strong>
+    </div>
+  </div>
+  <label for="h4" class="btn">
+    <span class="lbl-hide v4-hide">Hide</span>
+    <span class="lbl-show v4-show">Show</span>
+  </label>
+</div>
       <div class="bottom-bar">
         <div class="st" id="dashStatus">Status: Loading...</div>
         <a href="chat.html" id="chatLink" class="chat-bubble-btn" aria-label="Chat" title="Support Chat">
@@ -354,6 +371,30 @@
         setText("valInv", fmtRs(inv));
         setText("valInt", fmtRs(interest));
         setText("valBon", fmtRs(bonus));
+        var withdrawList = Array.isArray(localSt.withdrawRequests)
+  ? localSt.withdrawRequests
+  : (Array.isArray(cust.withdrawRequests) ? cust.withdrawRequests : []);
+
+var totalWithdrawn = Number(
+  cust.totalWithdrawn !== undefined
+    ? cust.totalWithdrawn
+    : withdrawList
+        .filter(function (r) {
+          return r && (r.status === "SUCCESS" || r.status === "APPROVED" || r.status === "PAID");
+        })
+        .reduce(function (sum, r) {
+          return sum + Number(r.amount || 0);
+        }, 0)
+);
+
+var availWithdraw = Number(
+  cust.availableToWithdraw !== undefined
+    ? cust.availableToWithdraw
+    : (cust.availableWithdraw !== undefined ? cust.availableWithdraw : interest)
+);
+
+setText("valAvailWithdraw", fmtRs(availWithdraw));
+setText("valTotalWithdraw", fmtRs(totalWithdrawn));
         setText("dashStatus", "Status: " + statusText);
 
         document.documentElement.classList.remove("vp-loading");
