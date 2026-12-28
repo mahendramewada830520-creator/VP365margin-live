@@ -104,7 +104,24 @@
     <div id="kpiTotalCustomers" style="font-size:24px;font-weight:700;">0</div>
   </div>
 </div>
+<button type="button" class="tab-btn" data-tab="withdraw-funds" onclick="switchAdminTab('withdraw-funds')">
+  Withdraw Funds
+</button>
 
+<div id="tab-withdraw-funds" class="tab-panel" style="display:none;margin-top:12px;">
+  <div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;">
+    <div style="font-weight:700;font-size:14px;margin-bottom:10px;">Manage Customer Withdraw Funds</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <select id="admWfCustomer" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;grid-column:1 / -1;"></select>
+      <input id="admWfAvail" type="number" step="0.01" placeholder="Available Fund to Withdraw" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+      <input id="admWfTotal" type="number" step="0.01" placeholder="Total Fund Withdraw" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+      <button type="button" onclick="saveAdminWithdrawFunds()" style="grid-column:1 / -1;padding:10px;border:0;border-radius:10px;background:#141926;color:#f7df9c;font-weight:700;cursor:pointer;">
+        Save Withdraw Funds
+      </button>
+    </div>
+    <div id="admWfMsg" style="margin-top:8px;font-size:12px;font-weight:700;"></div>
+  </div>
+</div>
 <button type="button" class="tab-btn" data-tab="customers">Number of Customers</button>
 <div id="tab-customers" class="tab-panel" style="display:none;">
   <div id="customerListSummary" class="muted">Loading...</div>
