@@ -46,6 +46,35 @@
       display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px;
       font-size: 10.5px; font-weight: 800; background: #141926; color: #f7df9c;
     }
+    html, body, .wrap {
+  max-width: 100%;
+  overflow-x: clip;
+}
+#customerMetrics, #customerMetrics .card, .tab-panel, .tab-panel * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.tab-btn {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+#admWfMsg {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+@media (max-width: 560px) {
+  #customerMetrics {
+    grid-template-columns: 1fr !important;
+  }
+}
   </style>
 </head>
 <body>
