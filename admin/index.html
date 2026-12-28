@@ -237,6 +237,72 @@
       if (e.key === k) renderHub();
     });
     window.addEventListener("focus", renderHub);
+    function switchAdminTab(tabName) {
+  document.querySelectorAll(".tab-panel").forEach(function (el) {
+    el.style.display = "none";
+  });
+  var target = document.getElementById("tab-" + tabName);
+  if (target) target.style.display = "block";
+  if (tabName === "withdraw-funds") populateAdminWithdrawCustomers();
+}
+
+function populateAdminWithdrawCustomers() {
+  var sel = document.getElementById("admWfCustomer");
+  if (!sel || !window.VPStore || typeof VPStore.load !== "function") return;
+  var st = VPStore.load() || {};
+  var list = Array.isArray(st.customers) ? st.customers : [];
+  sel.innerHTML = list.map(function (c) {
+    return '<option value="' + escapeHtml(c.id || "") + '">' +
+      escapeHtml((c.name || "Member") + " (" + (c.id || "") + ")") +
+      "</option>";
+  }).join("");
+  fillAdminWithdrawInputs();
+}
+
+function fillAdminWithdrawInputs() {
+  var sel = document.getElementById("admWfCustomer");
+  if (!sel || !window.VPStore || typeof VPStore.load !== "function") return;
+  var st = VPStore.load() || {};
+  var cust = (st.customers || []).find(function (c) { return c.id === sel.value; });
+  var availEl = document.getElementById("admWfAvail");
+  var totalEl = document.getElementById("admWfTotal");
+  if (!cust) return;
+  if (availEl) availEl.value = cust.availableToWithdraw ?? cust.availableWithdraw ?? cust.interest ?? 0;
+  if (totalEl) totalEl.value = cust.totalWithdrawn ?? 0;
+}
+
+function saveAdminWithdrawFunds() {
+  var sel = document.getElementById("admWfCustomer");
+  var msg = document.getElementById("admWfMsg");
+  if (!sel || !window.VPStore || typeof VPStore.load !== "function") return;
+
+  var availVal = Number(document.getElementById("admWfAvail").value || 0);
+  var totalVal = Number(document.getElementById("admWfTotal").value || 0);
+  var st = VPStore.load() || {};
+  st.customers = Array.isArray(st.customers) ? st.customers : [];
+
+  st.customers = st.customers.map(function (c) {
+    if (c.id !== sel.value) return c;
+    return Object.assign({}, c, {
+      availableToWithdraw: availVal,
+      availableWithdraw: availVal,
+      totalWithdrawn: totalVal
+    });
+  });
+
+  if (typeof VPStore.save === "function") {
+    VPStore.save(st);
+  } else {
+    localStorage.setItem(VPStore.key || "vp_admin_state_v1", JSON.stringify(st));
+  }
+
+  if (typeof renderHub === "function") renderHub();
+  if (msg) msg.textContent = "Saved for " + sel.value + " (Available: Rs. " + availVal + ", Total Withdraw: Rs. " + totalVal + ")";
+}
+
+document.addEventListener("change", function (e) {
+  if (e.target && e.target.id === "admWfCustomer") fillAdminWithdrawInputs();
+});
   </script>
 <script>
 (function () {
