@@ -7,7 +7,7 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
     body { min-height: 100dvh; color: #111827; padding-bottom: 28px; background: linear-gradient(145deg, #dfe7f5, #eaf0fa 52%, #dce5f4); }
-    header { position: sticky; top: 0; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(242,245,252,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid #fff; padding: 10px 14px; display: flex; gap: 8px; align-items: center; }
     .btn { padding: 7px 11px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #111827; font-size: 12px; font-weight: 800; text-decoration: none; cursor: pointer; }
     .b-dark { background: #141926; color: #f7df9c; border-color: #d4af37; }
     .wrap { max-width: 780px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
@@ -18,9 +18,10 @@
     .SIGNED_ONLY { background: #fef3c7; color: #92400e; }
     .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
     @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
-    input, select { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; margin-top: 4px; }
+    input, select { width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 13px; margin-top: 4px; color: #111827; }
     .lbl { font-size: 10.5px; font-weight: 800; color: #4b5563; text-transform: uppercase; display: block; margin-top: 8px; }
     .meta { font-size: 11.5px; color: #374151; font-weight: 600; margin-top: 4px; }
+    .msg { margin-top: 8px; font-size: 12px; font-weight: 800; min-height: 16px; }
   </style>
 </head>
 <body>
@@ -37,7 +38,8 @@
         <div><span class="lbl">Bank Name</span><input id="nBank" placeholder="HDFC Bank" /></div>
         <div><span class="lbl">Account No.</span><input id="nAcc" placeholder="501000112233" /></div>
       </div>
-      <button class="btn b-dark" style="margin-top:10px;" onclick="addCustomer()">Add Customer</button>
+      <button type="button" class="btn b-dark" style="margin-top:10px;" onclick="addCustomer()">Add Customer</button>
+      <div id="addMsg" class="msg"></div>
     </div>
 
     <div class="card">
@@ -55,6 +57,7 @@
         <div><span class="lbl">Investment (Rs.)</span><input type="number" id="eInv" /></div>
         <div><span class="lbl">Interest (Rs.)</span><input type="number" id="eInt" /></div>
         <div><span class="lbl">Referral %</span><input type="number" id="eRefPct" /></div>
+        <div><span class="lbl">Instant Bonus (Rs.)</span><input type="number" step="0.01" id="eBonus" placeholder="0" /></div>
         <div><span class="lbl">Stage</span>
           <select id="eStage">
             <option value="FUNDED">FUNDED</option>
@@ -62,47 +65,89 @@
           </select>
         </div>
       </div>
-      <button class="btn b-dark" style="margin-top:10px;" onclick="saveCustomer()">Save Customer Changes</button>
+      <button type="button" class="btn b-dark" style="margin-top:10px;" onclick="saveCustomer()">Save Customer Changes</button>
+      <div id="editMsg" class="msg"></div>
     </div>
   </div>
   <script src="store.js"></script>
   <script>
-    var st = VPStore.load();
-    var selectedId = st.activeCustomerId || st.customers[0].id;
+    var st = VPStore.load() || {};
+    st.customers = Array.isArray(st.customers) ? st.customers : [];
+    st.addFundRequests = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
+    st.withdrawRequests = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
+    var selectedId = st.activeCustomerId || (st.customers[0] ? st.customers[0].id : "");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setMsg(id, txt, ok) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.style.color = ok ? "#047857" : "#b91c1c";
+      el.textContent = txt || "";
+    }
+
+    function getInstantBonus(c) {
+      if (!c) return 0;
+      var v = c.instantBonus !== undefined ? c.instantBonus : (c.instant_bonus !== undefined ? c.instant_bonus : c.bonus);
+      var n = Number(v || 0);
+      return Number.isFinite(n) ? n : 0;
+    }
 
     function totalsFor(cid) {
       var addP = 0, addS = 0, wdP = 0, wdS = 0;
-      st.addFundRequests.forEach(function (r) {
+      (st.addFundRequests || []).forEach(function (r) {
         if (r.customerId === cid) {
-          if (r.status === "PENDING") addP += r.amount;
-          if (r.status === "SUCCESS") addS += r.amount;
+          if (r.status === "PENDING") addP += Number(r.amount || 0);
+          if (r.status === "SUCCESS") addS += Number(r.amount || 0);
         }
       });
-      st.withdrawRequests.forEach(function (r) {
+      (st.withdrawRequests || []).forEach(function (r) {
         if (r.customerId === cid) {
-          if (r.status === "PENDING") wdP += r.amount;
-          if (r.status === "SUCCESS") wdS += r.amount;
+          if (r.status === "PENDING") wdP += Number(r.amount || 0);
+          if (r.status === "SUCCESS") wdS += Number(r.amount || 0);
         }
       });
       return { addP: addP, addS: addS, wdP: wdP, wdS: wdS };
     }
 
     function render() {
-      st = VPStore.load();
+      st = VPStore.load() || {};
+      st.customers = Array.isArray(st.customers) ? st.customers : [];
+      st.addFundRequests = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
+      st.withdrawRequests = Array.isArray(st.withdrawRequests) ? st.withdrawRequests : [];
+
+      if (!selectedId && st.customers[0]) selectedId = st.customers[0].id;
+
       var box = document.getElementById("custList");
+      if (!st.customers.length) {
+        box.innerHTML = '<div class="meta">Abhi koi customer nahi hai.</div>';
+        return;
+      }
+
       box.innerHTML = st.customers.map(function (c, i) {
         var t = totalsFor(c.id);
         var refOk = (c.referrals || []).filter(function (x) { return x.status === "SUCCESS"; }).length;
+        var bank = c.bank || {};
+        var stage = c.stage === "FUNDED" ? "FUNDED" : "SIGNED_ONLY";
+        var bonusVal = getInstantBonus(c);
+
         return '<div class="row-card">' +
           '<div>' +
-            '<strong>#' + (i + 1) + ' ' + c.name + ' (' + c.id + ')</strong> <span class="badge ' + c.stage + '">' + c.stage + '</span>' +
-            '<div class="meta">Bank: ' + c.bank.bankName + ' • ' + c.bank.acc + ' (' + c.bank.ifsc + ')</div>' +
-            '<div class="meta">Inv: ' + VPStore.fmtRs(c.inv) + ' | Interest: ' + VPStore.fmtRs(c.interest) + ' | Margin: ' + c.marginPct + '%</div>' +
-            '<div class="meta">Add: ' + VPStore.fmtRs(t.addS) + ' OK (' + VPStore.fmtRs(t.addP) + ' Pending) | Withdraw: ' + VPStore.fmtRs(t.wdS) + ' OK (' + VPStore.fmtRs(t.wdP) + ' Pending) | Refs: ' + refOk + '/' + (c.referrals || []).length + '</div>' +
+            '<strong>#' + (i + 1) + ' ' + escapeHtml(c.name) + ' (' + escapeHtml(c.id) + ')</strong> <span class="badge ' + stage + '">' + stage + '</span>' +
+            '<div class="meta">Bank: ' + escapeHtml(bank.bankName || "Bank") + ' • ' + escapeHtml(bank.acc || "0000") + ' (' + escapeHtml(bank.ifsc || "IFSC0000") + ')</div>' +
+            '<div class="meta">Inv: ' + escapeHtml(VPStore.fmtRs(c.inv || 0)) + ' | Interest: ' + escapeHtml(VPStore.fmtRs(c.interest || 0)) + ' | Instant Bonus: ' + escapeHtml(VPStore.fmtRs(bonusVal)) + ' | Margin: ' + escapeHtml(c.marginPct || 0) + '%</div>' +
+            '<div class="meta">Add: ' + escapeHtml(VPStore.fmtRs(t.addS)) + ' OK (' + escapeHtml(VPStore.fmtRs(t.addP)) + ' Pending) | Withdraw: ' + escapeHtml(VPStore.fmtRs(t.wdS)) + ' OK (' + escapeHtml(VPStore.fmtRs(t.wdP)) + ' Pending) | Refs: ' + refOk + '/' + (c.referrals || []).length + '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;align-items:center;">' +
-            '<button class="btn b-dark" onclick="pick(\'' + c.id + '\')">Manage</button>' +
-            '<a class="btn" href="chat.html?cid=' + c.id + '">Chat</a>' +
+            '<button type="button" class="btn b-dark" onclick="pick(\'' + escapeHtml(c.id) + '\')">Manage</button>' +
+            '<a class="btn" href="chat.html?cid=' + encodeURIComponent(c.id) + '">Chat</a>' +
           '</div>' +
         '</div>';
       }).join("");
@@ -113,45 +158,126 @@
       selectedId = id;
       st.activeCustomerId = id;
       VPStore.save(st);
+      setMsg("editMsg", "", true);
       fillEditor();
     }
 
     function fillEditor() {
-      var c = VPStore.findCustomer(st, selectedId);
+      var c = typeof VPStore.findCustomer === "function" ? VPStore.findCustomer(st, selectedId) : null;
       if (!c) return;
-      edTitle.textContent = "Edit: " + c.name + " (" + c.id + ")";
-      eHolder.value = c.bank.holder; eBank.value = c.bank.bankName; eAcc.value = c.bank.acc; eIfsc.value = c.bank.ifsc;
-      eInv.value = c.inv; eInt.value = c.interest; eRefPct.value = c.refPct; eStage.value = c.stage;
+      var bank = c.bank || {};
+      document.getElementById("edTitle").textContent = "Edit: " + c.name + " (" + c.id + ")";
+      document.getElementById("eHolder").value = bank.holder || c.name || "";
+      document.getElementById("eBank").value = bank.bankName || "";
+      document.getElementById("eAcc").value = bank.acc || "";
+      document.getElementById("eIfsc").value = bank.ifsc || "";
+      document.getElementById("eInv").value = Number(c.inv || 0);
+      document.getElementById("eInt").value = Number(c.interest || 0);
+      document.getElementById("eRefPct").value = Number(c.refPct !== undefined ? c.refPct : 6);
+      document.getElementById("eBonus").value = getInstantBonus(c);
+      document.getElementById("eStage").value = c.stage === "FUNDED" ? "FUNDED" : "SIGNED_ONLY";
     }
 
     function saveCustomer() {
-      var c = VPStore.findCustomer(st, selectedId);
-      if (!c) return;
-      c.bank.holder = eHolder.value.trim() || c.name;
-      c.bank.bankName = eBank.value.trim() || c.bank.bankName;
-      c.bank.acc = eAcc.value.trim() || c.bank.acc;
-      c.bank.ifsc = eIfsc.value.trim() || c.bank.ifsc;
-      c.inv = Number(eInv.value || 0);
-      c.interest = Number(eInt.value || 0);
-      c.refPct = Number(eRefPct.value || 6);
-      c.stage = eStage.value;
-      VPStore.recalcCustomer(st, c.id);
+      st = VPStore.load() || {};
+      var c = typeof VPStore.findCustomer === "function" ? VPStore.findCustomer(st, selectedId) : null;
+      if (!c) {
+        setMsg("editMsg", "Customer nahi mila.", false);
+        return;
+      }
+
+      c.bank = c.bank || {};
+      c.bank.holder = document.getElementById("eHolder").value.trim() || c.name;
+      c.bank.bankName = document.getElementById("eBank").value.trim() || c.bank.bankName || "Bank";
+      c.bank.acc = document.getElementById("eAcc").value.trim() || c.bank.acc || "0000";
+      c.bank.ifsc = document.getElementById("eIfsc").value.trim() || c.bank.ifsc || "IFSC0000";
+
+      var bonusVal = Number(document.getElementById("eBonus").value || 0);
+      if (!Number.isFinite(bonusVal)) bonusVal = 0;
+
+      c.inv = Number(document.getElementById("eInv").value || 0);
+      c.interest = Number(document.getElementById("eInt").value || 0);
+      c.refPct = Number(document.getElementById("eRefPct").value || 6);
+      c.instantBonus = bonusVal;
+      c.instant_bonus = bonusVal;
+      c.bonus = bonusVal;
+      c.stage = document.getElementById("eStage").value === "FUNDED" ? "FUNDED" : "SIGNED_ONLY";
+
+      if (typeof VPStore.recalcCustomer === "function") {
+        VPStore.recalcCustomer(st, c.id);
+      }
+
+      // Recalc ke baad bhi manual instant bonus preserve rahe
+      var updated = typeof VPStore.findCustomer === "function" ? VPStore.findCustomer(st, c.id) : c;
+      if (updated) {
+        updated.instantBonus = bonusVal;
+        updated.instant_bonus = bonusVal;
+        updated.bonus = bonusVal;
+      }
+
       VPStore.save(st);
+      setMsg("editMsg", "Saved for " + c.id + " (Instant Bonus: " + VPStore.fmtRs(bonusVal) + ").", true);
       render();
     }
 
     function addCustomer() {
-      var name = nName.value.trim(), id = nId.value.trim();
-      if (!name || !id) return;
+      var name = document.getElementById("nName").value.trim();
+      var id = document.getElementById("nId").value.trim();
+      if (!name || !id) {
+        setMsg("addMsg", "Name aur ID dono zaroori hain.", false);
+        return;
+      }
+
+      st = VPStore.load() || {};
+      st.customers = Array.isArray(st.customers) ? st.customers : [];
+      if (st.customers.some(function (x) { return x.id === id; })) {
+        setMsg("addMsg", "Ye ID already exist karti hai.", false);
+        return;
+      }
+
+      var defaultPct = (st.referralCampaign && st.referralCampaign.defaultPct) || 6;
       st.customers.push({
-        id: id, name: name, phone: "Pending", stage: "SIGNED_ONLY", signedAt: new Date().toLocaleString(),
-        bank: { holder: name, bankName: nBank.value.trim() || "Bank", acc: nAcc.value.trim() || "0000", ifsc: "IFSC0000", upi: "" },
-        inv: 0, interest: 0, bonus: 0, marginPct: 0, refPct: st.referralCampaign.defaultPct || 6, referrals: [], chats: []
+        id: id,
+        name: name,
+        phone: "Pending",
+        stage: "SIGNED_ONLY",
+        signedAt: new Date().toLocaleString(),
+        bank: {
+          holder: name,
+          bankName: document.getElementById("nBank").value.trim() || "Bank",
+          acc: document.getElementById("nAcc").value.trim() || "0000",
+          ifsc: "IFSC0000",
+          upi: ""
+        },
+        inv: 0,
+        interest: 0,
+        bonus: 0,
+        instantBonus: 0,
+        instant_bonus: 0,
+        marginPct: 0,
+        refPct: defaultPct,
+        referrals: [],
+        chats: []
       });
-      selectedId = id; st.activeCustomerId = id;
-      nName.value = ""; nId.value = ""; nBank.value = ""; nAcc.value = "";
-      VPStore.save(st); render();
+
+      selectedId = id;
+      st.activeCustomerId = id;
+      document.getElementById("nName").value = "";
+      document.getElementById("nId").value = "";
+      document.getElementById("nBank").value = "";
+      document.getElementById("nAcc").value = "";
+
+      VPStore.save(st);
+      setMsg("addMsg", "Customer " + id + " add ho gaya.", true);
+      render();
     }
+
+    window.addEventListener("storage", function (e) {
+      var k = (window.VPStore && VPStore.key) || "vp_admin_state_v1";
+      if (!e || e.key === k) render();
+    });
+    window.addEventListener("focus", render);
+
     render();
   </script>
 </body>
