@@ -40,14 +40,15 @@
     .amt-box span { font-size: 22px; font-weight: 900; color: #8a641c; }
     .amt-box input {
       width: 100%; border: none; outline: none; font-size: 22px; font-weight: 900; color: #111827;
+      background: transparent; cursor: default;
     }
     .presets {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
     }
     .chip {
-      padding: 10px 6px; border-radius: 13px; border: 1px solid #cbd5e1;
+      padding: 11px 8px; border-radius: 13px; border: 1px solid #cbd5e1;
       background: rgba(255, 255, 255, 0.9); color: #111827;
-      font-size: 12.5px; font-weight: 900; cursor: pointer; text-align: center;
+      font-size: 13px; font-weight: 900; cursor: pointer; text-align: center;
     }
     .chip.active { background: #141926; color: #f7df9c; border-color: #d4af37; }
     .note {
@@ -70,20 +71,19 @@
     <div class="top">
       <a href="dashboard.html" class="back">&larr; Dashboard</a>
       <strong style="font-size:15px;">Add Margin Fund</strong>
-      <span style="font-size:11px;font-weight:800;color:#8a641c;">Min ₹25k</span>
+      <span style="font-size:11px;font-weight:800;color:#8a641c;">3 Plans Only</span>
     </div>
 
     <div class="card">
-      <div class="lbl">Enter Amount (Minimum ₹25,000)</div>
+      <div class="lbl">Select Amount (Only ₹25,000, ₹50,000 or ₹1,00,000)</div>
       <div class="amt-box">
         <span>₹</span>
-        <input id="amtInput" type="number" min="25000" step="1" value="25000" oninput="validateAmount()" />
+        <input id="amtInput" type="number" value="25000" readonly aria-readonly="true" />
       </div>
 
       <div class="presets">
         <button type="button" class="chip active" data-val="25000" onclick="pickPreset(25000)">₹25,000</button>
         <button type="button" class="chip" data-val="50000" onclick="pickPreset(50000)">₹50,000</button>
-        <button type="button" class="chip" data-val="75000" onclick="pickPreset(75000)">₹75,000</button>
         <button type="button" class="chip" data-val="100000" onclick="pickPreset(100000)">₹1,00,000</button>
       </div>
 
@@ -98,7 +98,7 @@
 
   <script>
     var KEY = "vp_admin_state_v1";
-    var MIN_AMT = 25000;
+    var ALLOWED_AMOUNTS = [25000, 50000, 100000];
 
     function getState() {
       try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
@@ -108,35 +108,42 @@
       return "₹" + Number(n || 0).toLocaleString("en-IN");
     }
 
+    function normalizeAllowedAmount(val) {
+      var num = Math.floor(Number(val || 0));
+      return ALLOWED_AMOUNTS.indexOf(num) !== -1 ? num : 25000;
+    }
+
     function pickPreset(val) {
-      document.getElementById("amtInput").value = val;
+      var safeAmt = normalizeAllowedAmount(val);
+      document.getElementById("amtInput").value = safeAmt;
       validateAmount();
     }
 
     function validateAmount() {
-      var raw = Number(document.getElementById("amtInput").value || 0);
+      var inp = document.getElementById("amtInput");
+      var raw = Math.floor(Number(inp.value || 0));
       var btn = document.getElementById("payBtn");
       var msg = document.getElementById("msgBox");
+
+      var isAllowed = ALLOWED_AMOUNTS.indexOf(raw) !== -1;
+      if (!isAllowed) {
+        raw = 25000;
+        inp.value = raw;
+      }
 
       document.querySelectorAll(".chip").forEach(function (c) {
         c.classList.toggle("active", Number(c.getAttribute("data-val")) === raw);
       });
 
-      if (!raw || raw < MIN_AMT) {
-        btn.disabled = true;
-        btn.textContent = "Minimum ₹25,000 Required";
-        msg.className = "msg err";
-        msg.textContent = "₹25,000 se kam (jaise ₹24,999) add nahi kar sakte.";
-        return false;
-      }
-
       btn.disabled = false;
       btn.textContent = "Pay " + fmtRs(raw) + " via Razorpay";
-      msg.textContent = "";
+      msg.className = "msg";
+      msg.textContent = isAllowed ? "" : "Sirf ₹25,000, ₹50,000 ya ₹1,00,000 hi allowed hai.";
       return true;
     }
 
     function recordFundRequest(amount, paymentId, status) {
+      var safeAmount = normalizeAllowedAmount(amount);
       var st = getState();
       st.addFundRequests = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
       var cust = (st.customers || []).find(function (c) { return c.id === st.activeCustomerId; }) || (st.customers && st.customers[0]);
@@ -144,7 +151,7 @@
         id: "AF-" + Math.floor(10000 + Math.random() * 89999),
         customerId: cust ? cust.id : "VP-1001",
         customerName: cust ? cust.name : "User",
-        amount: amount,
+        amount: safeAmount,
         method: "Razorpay (" + (paymentId || "Gateway") + ")",
         status: status || "PENDING",
         createdAt: new Date().toLocaleString()
@@ -153,9 +160,9 @@
     }
 
     function startRazorpay() {
-      if (!validateAmount()) return;
-      var amount = Math.floor(Number(document.getElementById("amtInput").value));
-      if (amount < MIN_AMT) return;
+      validateAmount();
+      var amount = normalizeAllowedAmount(document.getElementById("amtInput").value);
+      if (ALLOWED_AMOUNTS.indexOf(amount) === -1) return;
 
       var st = getState();
       var rzp = st.razorpay || {};
