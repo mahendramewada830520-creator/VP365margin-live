@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Sign In / Sign Up</title>
+  <title>VP365 margin — Login / Sign Up</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
-      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 10px; color: #111827;
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 10px;
       background:
         radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.26), transparent 44%),
         radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.20), transparent 46%),
@@ -27,9 +27,8 @@
       overflow: hidden; background: #141926; box-shadow: 0 6px 16px rgba(17, 24, 39, 0.15);
     }
     .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand { font-size: 20px; font-weight: 900; margin-top: 6px; }
+    .brand { font-size: 20px; font-weight: 900; margin-top: 6px; color: #111827; }
     .brand span { font-size: 10.5px; letter-spacing: 1.8px; color: #8a641c; text-transform: uppercase; margin-left: 4px; }
-
     .tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px;
       border-radius: 14px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(255, 255, 255, 0.92);
@@ -40,9 +39,8 @@
       font-size: 13px; font-weight: 800; color: #111827; cursor: pointer;
     }
     .tab-btn.active { background: #141926; color: #f7df9c; }
-
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .lbl { display: block; font-size: 10px; font-weight: 800; color: #4b5563; text-transform: uppercase; margin-top: 8px; letter-spacing: 0.4px; }
+    .lbl { display: block; font-size: 10px; font-weight: 800; color: #4b5563; text-transform: uppercase; margin-top: 8px; }
     .inp {
       width: 100%; margin-top: 4px; padding: 10px 11px; border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.88);
@@ -54,10 +52,8 @@
       padding: 10px 12px; border-radius: 12px; border: 1px solid #d4af37;
       background: #141926; color: #f7df9c; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
     }
-
     .link-row { display: flex; justify-content: flex-end; margin-top: 6px; }
     .link-btn { background: none; border: none; color: #111827; font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
-
     .terms-box {
       display: flex; align-items: center; gap: 8px; margin-top: 9px;
       padding: 8px 10px; border-radius: 12px;
@@ -66,7 +62,6 @@
     }
     .terms-box input { width: 16px; height: 16px; accent-color: #141926; cursor: pointer; flex-shrink: 0; }
     .terms-link { color: #8a641c; font-weight: 900; text-decoration: underline; cursor: pointer; background: none; border: none; font-size: 11.5px; }
-
     .sub-btn {
       width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px;
       border: 1.5px solid #d4af37; background: #141926; color: #f7df9c;
@@ -75,7 +70,6 @@
     .msg { margin-top: 7px; font-size: 12px; font-weight: 800; text-align: center; min-height: 16px; }
     .err { color: #b91c1c; }
     .ok { color: #047857; }
-
     .modal-bg {
       position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.42);
       backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px;
@@ -86,9 +80,9 @@
       box-shadow: 0 22px 54px rgba(17, 24, 39, 0.25); overflow: hidden;
     }
     .modal-top { padding: 13px 16px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    .close-btn { padding: 6px 11px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .close-btn { padding: 6px 11px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-weight: 800; cursor: pointer; }
     .modal-body { padding: 15px 16px; overflow-y: auto; font-size: 13px; line-height: 1.65; color: #1f2937; }
-    .modal-foot { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; }
+    .modal-foot { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 8px; }
   </style>
 </head>
 <body>
@@ -101,7 +95,7 @@
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabIn" onclick="switchTab('in')">Sign In</button>
+      <button type="button" class="tab-btn active" id="tabIn" onclick="switchTab('in')">Login</button>
       <button type="button" class="tab-btn" id="tabUp" onclick="switchTab('up')">Sign Up</button>
     </div>
 
@@ -116,7 +110,7 @@
         <button type="button" class="link-btn" onclick="openTerms()">Terms &amp; Info</button>
       </div>
 
-      <button type="submit" class="sub-btn">Sign In to Dashboard</button>
+      <button type="submit" class="sub-btn">Login to Dashboard</button>
     </form>
 
     <form id="formUp" style="display:none;" onsubmit="handleSignUp(event)">
@@ -180,17 +174,20 @@
   <script src="supabase-client.js"></script>
   <script>
     var demoOtp = "";
-    var DEFAULT_TERMS = "All margin allocations are subject to verification, risk disclosures, and platform settlement timelines.";
-if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
-  sessionStorage.setItem("vp_visit_logged", "1");
-  try {
-    if (typeof window.VPSupabase.logPageView === "function") {
-      window.VPSupabase.logPageView(location.pathname);
-    } else if (window.VPSupabase.client && typeof window.VPSupabase.client.from === "function") {
-      window.VPSupabase.client.from("page_views").insert({ path: location.pathname }).then(function () {});
+    var otpSentAt = 0;
+    var DEFAULT_TERMS = "All margin allocations are subject to verification, risk disclosures, and platform terms.";
+
+    if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
+      sessionStorage.setItem("vp_visit_logged", "1");
+      try {
+        if (typeof window.VPSupabase.logPageView === "function") {
+          window.VPSupabase.logPageView(location.pathname);
+        } else if (window.VPSupabase.client && typeof window.VPSupabase.client.from === "function") {
+          window.VPSupabase.client.from("page_views").insert({ path: location.pathname }).then(function () {});
+        }
+      } catch (e) {}
     }
-  } catch (e) {}
-}
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -223,7 +220,7 @@ if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
       }
     }
 
-        function extractTerms(cfg) {
+    function extractTerms(cfg) {
       if (!cfg || typeof cfg !== "object") return "";
       if (typeof cfg.signupTerms === "string" && cfg.signupTerms.trim()) return cfg.signupTerms;
       if (typeof cfg.terms === "string" && cfg.terms.trim()) return cfg.terms;
@@ -239,6 +236,7 @@ if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
       }
       return DEFAULT_TERMS;
     }
+
     function renderTermsModalBody(text) {
       var el = document.getElementById("termsText");
       if (!el) return;
@@ -248,11 +246,9 @@ if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
     async function refreshTermsLive(forceRender) {
       var current = getTermsFromStore();
       if (forceRender) renderTermsModalBody(current);
-
       if (!window.VPSupabase || typeof VPSupabase.isConfigured !== "function" || !VPSupabase.isConfigured()) {
         return current;
       }
-
       try {
         var liveTerms = null;
         if (typeof VPSupabase.fetchMenuConfig === "function") {
@@ -268,12 +264,10 @@ if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
             new Promise(function (resolve) { setTimeout(function () { resolve(null); }, 2500); })
           ]);
           if (live && live.menuConfig) {
-  var fallbackTerms = extractTerms(live.menuConfig);
-  if (fallbackTerms) liveTerms = fallbackTerms;
-}
+            var fallbackTerms = extractTerms(live.menuConfig);
+            if (fallbackTerms) liveTerms = fallbackTerms;
           }
         }
-
         if (typeof liveTerms === "string" && liveTerms.trim() && liveTerms !== current) {
           var st = readLocalState();
           st.menuConfig = Object.assign({}, st.menuConfig || {}, { terms: liveTerms });
@@ -284,7 +278,6 @@ if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
           return liveTerms;
         }
       } catch (err) {}
-
       return current;
     }
 
@@ -302,27 +295,26 @@ if (window.VPSupabase && !sessionStorage.getItem("vp_visit_logged")) {
         renderTermsModalBody(getTermsFromStore());
       }
     });
+    window.addEventListener("load", function () { refreshTermsLive(false); });
+    setInterval(function () {
+      if (document.getElementById("termsModal").style.display === "flex") {
+        refreshTermsLive(true);
+      }
+    }, 4000);
 
-    window.addEventListener("load", function () {
-      refreshTermsLive(false);
-    });
-setInterval(function () {
-  if (document.getElementById("termsModal").style.display === "flex") {
-    refreshTermsLive(true);
-  }
-}, 4000);
     function sendDemoOtp() {
-      var phone = document.getElementById("upPhone").value.trim();
+      var phone = document.getElementById("upPhone").value.replace(/\D/g, "").slice(0, 10);
+      document.getElementById("upPhone").value = phone;
       if (phone.length < 10) { setMsg("Enter valid 10-digit mobile number.", "err"); return; }
       demoOtp = String(Math.floor(100000 + Math.random() * 900000));
+      otpSentAt = Date.now();
       setMsg("Demo OTP sent: " + demoOtp, "ok");
     }
 
     async function handleSignIn(e) {
       e.preventDefault();
-
       var idInput = (document.getElementById("inId") ? document.getElementById("inId").value : "").trim();
-      var passInput = (document.getElementById("inPass") ? document.getElementById("inPass").value : "").trim();
+      var passInput = (document.getElementById("inPass") ? document.getElementById("inPass").value : "");
       var digitsInput = idInput.replace(/\D/g, "");
 
       var st = readLocalState();
@@ -337,14 +329,14 @@ setInterval(function () {
           if (live && Array.isArray(live.customers) && live.customers.length) {
             var map = {};
             localCustomers.forEach(function (c) { if (c && c.id) map[c.id] = c; });
-            live.customers.forEach(function (lc) { if (lc && lc.id) map[lc.id] = Object.assign({}, map[lc.id] || {}, lc); });
+            live.customers.forEach(function (lc) { if (lc && lc.id) map[lc.id] = Object.assign({}, map[lc.id], lc); });
             st.customers = Object.values(map);
           }
-          if (live && live.menuConfig && typeof live.menuConfig.terms === "string" && live.menuConfig.terms.trim()) {
+          if (live && live.menuConfig) {
             st.menuConfig = Object.assign({}, st.menuConfig || {}, live.menuConfig);
           }
         } catch (err) {
-          console.warn("Supabase signin fetch failed:", err);
+          console.warn("Supabase login fetch failed:", err);
         }
       }
 
@@ -352,9 +344,10 @@ setInterval(function () {
       var match = customers.find(function (c) {
         var idMatch = String((c && c.id) || "").toLowerCase() === idInput.toLowerCase();
         var cDigits = String((c && c.phone) || "").replace(/\D/g, "");
-        var phoneMatch = digitsInput.length >= 6 && (cDigits === digitsInput || cDigits.endsWith(digitsInput.slice(-10)));
+        var phoneMatch = digitsInput.length >= 6 && (cDigits === digitsInput || cDigits.endsWith(digitsInput));
         return idMatch || phoneMatch;
       });
+
       if (!match) {
         setMsg("Account not found. Check User ID / Mobile or Sign Up.", "err");
         return;
@@ -369,8 +362,8 @@ setInterval(function () {
       st.isLoggedIn = true;
       localStorage.setItem("vp_admin_state_v1", JSON.stringify(st));
       localStorage.setItem("vp_active_customer_id", match.id);
-      try { sessionStorage.setItem("vp_active_customer_id", match.id); } catch (err) {}
-      try { sessionStorage.removeItem("vp_signup_just_done"); } catch (err) {}
+      try { sessionStorage.setItem("vp_active_customer_id", match.id); } catch (e) {}
+      try { sessionStorage.removeItem("vp_signup_just_done"); } catch (e) {}
 
       window.location.replace("dashboard.html?uid=" + encodeURIComponent(match.id));
     }
@@ -402,8 +395,8 @@ setInterval(function () {
           setMsg("Enter full name, valid 10-digit mobile number, and password.", "err");
           return;
         }
-        if (typeof demoOtp !== "undefined" && demoOtp && otp !== String(demoOtp)) {
-          setMsg("Invalid OTP.", "err");
+        if (!demoOtp || otp !== String(demoOtp) || (Date.now() - otpSentAt) > 5 * 60 * 1000) {
+          setMsg("Send OTP aur sahi 6-digit OTP enter karein.", "err");
           return;
         }
 
@@ -420,6 +413,8 @@ setInterval(function () {
           inv: 0,
           interest: 0,
           bonus: 0,
+          instantBonus: 0,
+          instant_bonus: 0,
           marginPct: 0,
           refPct: 6,
           referrals: [],
@@ -444,9 +439,11 @@ setInterval(function () {
         try { sessionStorage.setItem("vp_signup_just_done", newId); } catch (err) {}
 
         if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
-          try { VPSupabase.upsertCustomer(newCustomer); } catch (sbErr) {}
+          try { await VPSupabase.upsertCustomer(newCustomer); } catch (sbErr) {}
         }
-        window.location.replace("dashboard.html?uid=" + encodeURIComponent(newId));
+
+        // Page-2 (Bank & KYC) flow
+        window.location.replace("kyc.html?uid=" + encodeURIComponent(newId));
       } catch (err) {
         setMsg("Sign up failed: " + (err && err.message ? err.message : String(err)), "err");
       }
