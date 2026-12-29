@@ -377,23 +377,33 @@ async function loadCustomerMetrics() {
     .from("page_views")
     .select("visitor_id", { count: "exact", head: true });
 
-  var signups = signupsRes && !signupsRes.error ? (signupsRes.count || 0) : 0;
+    var signups = signupsRes && !signupsRes.error ? (signupsRes.count || 0) : 0;
   var visitors = visitsRes && !visitsRes.error ? (visitsRes.count || 0) : 0;
 
-  // Total unique customers: agar visitor_id aur user_id alag hain toh profiles count ya max/combined rule rakho
-  var totalCustomers = Math.max(signups, visitors);
+  var localCustomersCount = 0;
+  try {
+    if (window.VPStore && typeof VPStore.load === "function") {
+      var st = VPStore.load() || {};
+      localCustomersCount = Array.isArray(st.customers) ? st.customers.length : 0;
+    }
+  } catch (e) {}
+
+  var effectiveSignups = Math.max(signups, localCustomersCount);
+  var totalCustomers = Math.max(effectiveSignups, visitors);
 
   var elVisitors = document.getElementById("kpiVisitors");
   var elSignups = document.getElementById("kpiSignups");
   var elTotal = document.getElementById("kpiTotalCustomers");
   var elSummary = document.getElementById("customerListSummary");
 
-  if (elVisitors) elVisitors.textContent = String(visitors);
-  if (elSignups) elSignups.textContent = String(signups);
+    if (elVisitors) elVisitors.textContent = String(visitors);
+  if (elSignups) elSignups.textContent = String(effectiveSignups);
   if (elTotal) elTotal.textContent = String(totalCustomers);
   if (elSummary) {
     elSummary.textContent =
-      "Aaj/Total stats — Visitors: " + visitors + " | Signups: " + signups;
+      "Aaj/Total stats - Visitors: " + visitors +
+      " | Signups: " + effectiveSignups +
+      " (DB: " + signups + ", Local: " + localCustomersCount + ")";
   }
 }
   function unlockHub() {
