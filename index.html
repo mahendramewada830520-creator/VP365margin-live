@@ -283,7 +283,7 @@
     </div>
 
     <div class="auth-tabs">
-      <button type="button" class="tab-btn active" id="btnTabIn" onclick="switchPanel('in')">Sign In</button>
+      <button type="button" class="tab-btn active" id="btnTabIn" onclick="switchPanel('in')">Login</button>
       <button type="button" class="tab-btn" id="btnTabUp" onclick="switchPanel('up')">Sign Up</button>
     </div>
 
@@ -348,7 +348,7 @@
     <div class="panel" id="panelFp">
       <div class="link-row" style="justify-content:space-between;margin-top:0;margin-bottom:4px;">
         <strong style="font-size:12.5px;">Reset Password via OTP</strong>
-        <button type="button" class="link-btn" onclick="switchPanel('in')">Back to Sign In</button>
+        <button type="button" class="link-btn" onclick="switchPanel('in')">Back to Login</button>
       </div>
       <span class="lbl lbl-first">Registered Mobile Number</span>
       <div class="otp-row">
@@ -369,7 +369,7 @@
       </div>
 
       <div class="err-msg" id="errFp"></div>
-      <button type="button" class="submit-btn" onclick="handleReset()">Update Password &amp; Sign In</button>
+      <button type="button" class="submit-btn" onclick="handleReset()">Update Password &amp; Login</button>
     </div>
   </div>
 
@@ -613,7 +613,7 @@
       } catch (e) {}
     }
 
-    async function handleLOGIN() {
+    async function handleLogin() {
       var u = String(document.getElementById("inUser").value || "").trim();
       var p = String(document.getElementById("inPass").value || "").trim();
       var errEl = document.getElementById("errIn");
