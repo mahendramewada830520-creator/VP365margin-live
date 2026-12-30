@@ -99,7 +99,7 @@
       <button type="button" class="tab-btn" id="tabUp" onclick="switchTab('up')">Sign Up</button>
     </div>
 
-    <form id="formIn" onsubmit="handleSignIn(event)">
+    <form id="formIn" onsubmit="handleLogIn(event)">
       <label class="lbl" for="inId">Mobile Number / User ID</label>
       <input class="inp" id="inId" type="text" placeholder="Enter Mobile Number or User ID" required />
 
@@ -311,7 +311,7 @@
       setMsg("Demo OTP sent: " + demoOtp, "ok");
     }
 
-    async function handleSignIn(e) {
+    async function handleLogIn(e) {
       e.preventDefault();
       var idInput = (document.getElementById("inId") ? document.getElementById("inId").value : "").trim();
       var passInput = (document.getElementById("inPass") ? document.getElementById("inPass").value : "");
