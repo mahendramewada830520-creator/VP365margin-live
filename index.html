@@ -535,8 +535,16 @@ function setActiveSession(cust, st, isNewSignup) {
     else sessionStorage.removeItem("vp_signup_just_done");
   } catch (e) {}
 
-  var hasKyc = !!(cust && cust.kyc && (cust.kyc.status === "SUBMITTED" || cust.kyc.status === "VERIFIED" || cust.stage === "KYC_SUBMITTED" || cust.stage === "FUNDED"));
-  var target = (isNewSignup && !hasKyc) ? "kyc.html?uid=" : "dashboard.html?uid=";
+  var inv = Number((cust && (cust.inv || cust.investment)) || 0);
+  var stage = String((cust && cust.stage) || "").toUpperCase();
+  var payStatus = String((cust && cust.payment && cust.payment.status) || (cust && cust.paymentStatus) || "").toUpperCase();
+  var isFunded = stage === "FUNDED" || payStatus === "PAID" || payStatus === "SUCCESS" || inv >= 25000;
+  var hasKyc = !!(cust && ((cust.kyc && (cust.kyc.status === "SUBMITTED" || cust.kyc.status === "VERIFIED")) || stage === "KYC_SUBMITTED" || stage === "FUNDED"));
+
+  var target = "dashboard.html?uid=";
+  if (!isFunded) {
+    target = hasKyc ? "add-fund.html?uid=" : "kyc.html?uid=";
+  }
   window.location.replace(target + encodeURIComponent(cust.id));
 }
 
@@ -672,6 +680,15 @@ function setActiveSession(cust, st, isNewSignup) {
       }
       errEl.textContent = "";
 
+  var st = await tryFetchSupabaseState(loadState());
+  var existing = st.customers.find(function (c) {
+    return c && onlyDigits(c.phone) === mob;
+  });
+  if (existing) {
+    errEl.textContent = "User already existing. Please Login instead.";
+    return;
+  }
+      
       var newId = "VP-" + Math.floor(1010 + Math.random() * 8980);
       var newCustomer = {
         id: newId,
@@ -691,10 +708,6 @@ function setActiveSession(cust, st, isNewSignup) {
         chats: []
       };
 
-      var st = loadState();
-      st.customers = st.customers.filter(function (c) {
-        return c && onlyDigits(c.phone) !== mob;
-      });
       st.customers.unshift(newCustomer);
 
       await upsertCustomerSafe(newCustomer);
