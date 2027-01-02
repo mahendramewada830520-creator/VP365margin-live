@@ -22,9 +22,18 @@
       border: 1px solid rgba(255, 255, 255, 0.92);
     }
     .back {
-      text-decoration: none; color: #111827; font-size: 13px; font-weight: 800;
-      padding: 7px 12px; border-radius: 11px; background: #fff; border: 1px solid #cbd5e1;
-    }
+  display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; color: #f7df9c; font-size: 12px; font-weight: 800;
+  letter-spacing: 0.4px; padding: 8px 14px; border-radius: 999px;
+  background: linear-gradient(135deg, rgba(20, 25, 38, 0.96), rgba(38, 46, 68, 0.92));
+  border: 1.5px solid #d4af37;
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18), inset 0 1px 0 rgba(255, 241, 194, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.back:active {
+  transform: scale(0.96);
+  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.22);
+}
     .card {
       border-radius: 24px; padding: 18px 16px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56));
@@ -69,7 +78,7 @@
 <body>
   <div class="wrap">
     <div class="top">
-      <a href="dashboard.html" class="back">&larr; Dashboard</a>
+      <a href="kyc.html" id="backKycLink" class="back" onclick="goBackKyc(event)">← Back</a>
       <strong style="font-size:15px;">Add Margin Fund</strong>
       <span style="font-size:11px;font-weight:800;color:#8a641c;">3 Plans Only</span>
     </div>
@@ -99,7 +108,14 @@
   <script>
     var KEY = "vp_admin_state_v1";
     var ALLOWED_AMOUNTS = [25000, 50000, 100000];
-
+function goBackKyc(e) {
+  if (e) e.preventDefault();
+  var uid = new URLSearchParams(location.search).get("uid") ||
+    sessionStorage.getItem("vp_active_customer_id") ||
+    localStorage.getItem("vp_active_customer_id") || "";
+  var target = "kyc.html" + (uid ? "?uid=" + encodeURIComponent(uid) : "");
+  window.location.replace(target);
+}
     function getState() {
       try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
     }
@@ -225,7 +241,15 @@
       } else {
         box.textContent = "Gateway Not Configured: Admin Hub -> Razorpay Gateway me Key ID add karein.";
       }
-      validateAmount();
+        var backEl = document.getElementById("backKycLink");
+  if (backEl) {
+    var uid = new URLSearchParams(location.search).get("uid") ||
+      sessionStorage.getItem("vp_active_customer_id") ||
+      localStorage.getItem("vp_active_customer_id") || "";
+    backEl.href = "kyc.html" + (uid ? "?uid=" + encodeURIComponent(uid) : "");
+  }
+
+  validateAmount();
     })();
   </script>
 </body>
