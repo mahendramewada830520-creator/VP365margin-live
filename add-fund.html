@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>VP365 margin — Add Fund</title>
+  <title>VP365 Margin - Add Fund</title>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -16,24 +16,21 @@
     }
     .wrap { max-width: 480px; margin: 0 auto; display: grid; gap: 12px; }
     .top {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 14px; border-radius: 18px;
       background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.92);
     }
     .back {
-  display: inline-flex; align-items: center; gap: 6px;
-  text-decoration: none; color: #f7df9c; font-size: 12px; font-weight: 800;
-  letter-spacing: 0.4px; padding: 8px 14px; border-radius: 999px;
-  background: linear-gradient(135deg, rgba(20, 25, 38, 0.96), rgba(38, 46, 68, 0.92));
-  border: 1.5px solid #d4af37;
-  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18), inset 0 1px 0 rgba(255, 241, 194, 0.35);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-.back:active {
-  transform: scale(0.96);
-  box-shadow: 0 3px 10px rgba(17, 24, 39, 0.22);
-}
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; color: #f7df9c; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.4px; padding: 8px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(20, 25, 38, 0.96), rgba(38, 46, 68, 0.92));
+      border: 1.5px solid #d4af37;
+      box-shadow: 0 6px 18px rgba(17, 24, 39, 0.18), inset 0 1px 0 rgba(255, 241, 194, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .back:active { transform: scale(0.96); box-shadow: 0 3px 10px rgba(17, 24, 39, 0.22); }
     .card {
       border-radius: 24px; padding: 18px 16px;
       background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.56));
@@ -51,19 +48,13 @@
       width: 100%; border: none; outline: none; font-size: 22px; font-weight: 900; color: #111827;
       background: transparent; cursor: default;
     }
-    .presets {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
-    }
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .chip {
       padding: 11px 8px; border-radius: 13px; border: 1px solid #cbd5e1;
       background: rgba(255, 255, 255, 0.9); color: #111827;
       font-size: 13px; font-weight: 900; cursor: pointer; text-align: center;
     }
     .chip.active { background: #141926; color: #f7df9c; border-color: #d4af37; }
-    .note {
-      margin-top: 10px; font-size: 12px; font-weight: 700; color: #374151;
-      padding: 9px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.7);
-    }
     .pay-btn {
       width: 100%; margin-top: 14px; padding: 14px; border-radius: 16px;
       border: 1.5px solid #d4af37; background: #141926; color: #f7df9c;
@@ -73,6 +64,38 @@
     .msg { margin-top: 10px; font-size: 12.5px; font-weight: 800; text-align: center; min-height: 18px; }
     .err { color: #b91c1c; }
     .ok { color: #047857; }
+
+    .lux-history {
+      background: linear-gradient(145deg, rgba(18, 23, 36, 0.96), rgba(31, 39, 59, 0.92));
+      border: 1.5px solid rgba(212, 175, 55, 0.75);
+      color: #f8fafc;
+    }
+    .lux-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .lux-title-wrap { display: flex; align-items: center; gap: 10px; }
+    .lux-icon {
+      width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #d4af37, #f7df9c); color: #111827; font-weight: 900; font-size: 16px;
+    }
+    .lux-title { font-size: 14px; font-weight: 800; color: #f7df9c; }
+    .lux-sub { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+    .lux-pill {
+      font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+      border: 1px solid rgba(212, 175, 55, 0.55); color: #f7df9c; background: rgba(212, 175, 55, 0.12);
+    }
+    .lux-list { display: grid; gap: 8px; }
+    .tx-row {
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; justify-content: space-between; gap: 10px; align-items: flex-start;
+    }
+    .tx-amt { font-size: 14px; font-weight: 900; color: #ffffff; }
+    .tx-meta { font-size: 11px; color: #cbd5e1; margin-top: 3px; word-break: break-all; }
+    .tx-badge {
+      font-size: 10px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .st-pending { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .st-success { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .st-failed  { background: rgba(239, 68, 68, 0.2); color: #fecaca; border: 1px solid rgba(239, 68, 68, 0.5); }
   </style>
 </head>
 <body>
@@ -96,31 +119,51 @@
         <button type="button" class="chip" data-val="100000" onclick="pickPreset(100000)">₹1,00,000</button>
       </div>
 
-      <div class="note" id="rzpStatus">Connecting to Razorpay Gateway...</div>
-
-      <button type="button" class="pay-btn" id="payBtn" onclick="startRazorpay()">
-        Pay ₹25,000 via Razorpay
-      </button>
+      <button type="button" class="pay-btn" id="payBtn" onclick="startRazorpay()">Pay ₹25,000 via Razorpay</button>
       <div class="msg" id="msgBox"></div>
+    </div>
+
+    <div class="card lux-history" id="fundHistoryCard">
+      <div class="lux-head">
+        <div class="lux-title-wrap">
+          <span class="lux-icon" aria-hidden="true">₹</span>
+          <div>
+            <div class="lux-title">Payment History</div>
+            <div class="lux-sub">UTR / ID • Date &amp; Time • Admin Status</div>
+          </div>
+        </div>
+        <span class="lux-pill" id="historyCount">0 Records</span>
+      </div>
+      <div class="lux-list" id="fundHistoryList"></div>
     </div>
   </div>
 
   <script>
     var KEY = "vp_admin_state_v1";
     var ALLOWED_AMOUNTS = [25000, 50000, 100000];
-function goBackKyc(e) {
-  if (e) e.preventDefault();
-  var uid = new URLSearchParams(location.search).get("uid") ||
-    sessionStorage.getItem("vp_active_customer_id") ||
-    localStorage.getItem("vp_active_customer_id") || "";
-  var target = "kyc.html" + (uid ? "?uid=" + encodeURIComponent(uid) : "");
-  window.location.replace(target);
-}
+
+    function getStorageSafe(store, k) {
+      try { return store.getItem(k) || ""; } catch (e) { return ""; }
+    }
+
+    function getCurrentUid() {
+      var qUid = new URLSearchParams(location.search).get("uid");
+      var st = getState();
+      return qUid || getStorageSafe(sessionStorage, "vp_active_customer_id") ||
+        getStorageSafe(localStorage, "vp_active_customer_id") || st.activeCustomerId || "";
+    }
+
+    function goBackKyc(e) {
+      if (e) e.preventDefault();
+      var uid = getCurrentUid();
+      window.location.replace("kyc.html" + (uid ? "?uid=" + encodeURIComponent(uid) : ""));
+    }
+
     function getState() {
       try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; }
     }
 
-    function fmtRs(n) {
+    function fntRs(n) {
       return "₹" + Number(n || 0).toLocaleString("en-IN");
     }
 
@@ -137,119 +180,143 @@ function goBackKyc(e) {
 
     function validateAmount() {
       var inp = document.getElementById("amtInput");
-      var raw = Math.floor(Number(inp.value || 0));
+      var raw = normalizeAllowedAmount(inp.value);
+      inp.value = raw;
       var btn = document.getElementById("payBtn");
-      var msg = document.getElementById("msgBox");
-
-      var isAllowed = ALLOWED_AMOUNTS.indexOf(raw) !== -1;
-      if (!isAllowed) {
-        raw = 25000;
-        inp.value = raw;
-      }
-
       document.querySelectorAll(".chip").forEach(function (c) {
         c.classList.toggle("active", Number(c.getAttribute("data-val")) === raw);
       });
-
       btn.disabled = false;
-      btn.textContent = "Pay " + fmtRs(raw) + " via Razorpay";
-      msg.className = "msg";
-      msg.textContent = isAllowed ? "" : "Sirf ₹25,000, ₹50,000 ya ₹1,00,000 hi allowed hai.";
+      btn.textContent = "Pay " + fntRs(raw) + " via Razorpay";
       return true;
     }
 
     function recordFundRequest(amount, paymentId, status) {
       var safeAmount = normalizeAllowedAmount(amount);
       var st = getState();
+      var uid = getCurrentUid();
+      var cust = (st.customers || []).find(function (c) { return c && c.id === uid; }) || (st.customers || [])[0];
+      var normStatus = String(status || "PENDING").toUpperCase();
+      if (normStatus !== "SUCCESS" && normStatus !== "FAILED") normStatus = "PENDING";
+
       st.addFundRequests = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
-      var cust = (st.customers || []).find(function (c) { return c.id === st.activeCustomerId; }) || (st.customers && st.customers[0]);
-      st.addFundRequests.unshift({
+      var entry = {
         id: "AF-" + Math.floor(10000 + Math.random() * 89999),
-        customerId: cust ? cust.id : "VP-1001",
+        utr: paymentId || ("TXN-" + Date.now()),
+        customerId: cust ? cust.id : (uid || "VP-1001"),
         customerName: cust ? cust.name : "User",
         amount: safeAmount,
-        method: "Razorpay (" + (paymentId || "Gateway") + ")",
-        status: status || "PENDING",
-        createdAt: new Date().toLocaleString()
-      });
-      localStorage.setItem(KEY, JSON.stringify(st));
+        method: "Razorpay",
+        status: normStatus,
+        createdAt: new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
+      };
+
+      st.addFundRequests.unshift(entry);
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+
+      if (window.VPSupabase && typeof VPSupabase.upsertFundRequest === "function") {
+        Promise.resolve(VPSupabase.upsertFundRequest(entry)).catch(function () {});
+      }
+      renderFundHistory();
+    }
+
+    function renderFundHistory() {
+      var st = getState();
+      var uid = getCurrentUid();
+      var list = Array.isArray(st.addFundRequests) ? st.addFundRequests : [];
+      var mine = uid ? list.filter(function (r) { return r && r.customerId === uid; }) : list;
+
+      var box = document.getElementById("fundHistoryList");
+      var cnt = document.getElementById("historyCount");
+      if (cnt) cnt.textContent = mine.length + (mine.length === 1 ? " Record" : " Records");
+      if (!box) return;
+
+      if (!mine.length) {
+        box.innerHTML = '<div class="tx-meta">No payment records yet.</div>';
+        return;
+      }
+
+      box.innerHTML = mine.slice(0, 8).map(function (r) {
+        var s = String(r.status || "PENDING").toUpperCase();
+        var cls = s === "SUCCESS" ? "st-success" : (s === "FAILED" ? "st-failed" : "st-pending");
+        return (
+          '<div class="tx-row">' +
+            '<div>' +
+              '<div class="tx-amt">' + fntRs(r.amount) + '</div>' +
+              '<div class="tx-meta">UTR/ID: ' + String(r.utr || "-") + '</div>' +
+              '<div class="tx-meta">' + String(r.createdAt || "") + '</div>' +
+            '</div>' +
+            '<span class="tx-badge ' + cls + '">' + s + '</span>' +
+          '</div>'
+        );
+      }).join("");
     }
 
     function startRazorpay() {
       validateAmount();
       var amount = normalizeAllowedAmount(document.getElementById("amtInput").value);
-      if (ALLOWED_AMOUNTS.indexOf(amount) === -1) return;
-
       var st = getState();
       var rzp = st.razorpay || {};
       var msg = document.getElementById("msgBox");
+      msg.className = "msg";
+      msg.textContent = "";
 
       if (rzp.enabled === false) {
         msg.className = "msg err";
-        msg.textContent = "Razorpay gateway abhi Admin se disabled hai.";
+        msg.textContent = "Payment gateway is currently disabled.";
         return;
       }
 
-      // 1. Agar Razorpay Key ID set hai toh direct Razorpay Checkout popup khulega
+      var uid = getCurrentUid();
+      var cust = (st.customers || []).find(function (c) { return c && c.id === uid; }) || (st.customers || [])[0] || {};
+
       if (rzp.keyId && window.Razorpay) {
-        var cust = (st.customers || []).find(function (c) { return c.id === st.activeCustomerId; }) || {};
         var options = {
           key: rzp.keyId,
-          amount: amount * 100, // paise mein
+          amount: amount * 100,
           currency: "INR",
           name: rzp.merchantName || "VP365 Margin",
-          description: "Add Margin Fund (" + fmtRs(amount) + ")",
-          prefill: {
-            name: cust.name || "",
-            contact: cust.phone || ""
-          },
+          description: "Add Margin Fund (" + fntRs(amount) + ")",
+          prefill: { name: cust.name || "", contact: cust.phone || "" },
           theme: { color: "#141926" },
           handler: function (response) {
             recordFundRequest(amount, response.razorpay_payment_id, "PENDING");
             msg.className = "msg ok";
-            msg.textContent = "Payment Submitted! ID: " + response.razorpay_payment_id;
+            msg.textContent = "Sent to Admin for approval. ID: " + response.razorpay_payment_id;
           }
         };
         var rzpObj = new Razorpay(options);
         rzpObj.on("payment.failed", function (resp) {
+          var failedId = (resp && resp.error && resp.error.metadata && resp.error.metadata.payment_id) || ("FAIL-" + Date.now());
+          recordFundRequest(amount, failedId, "FAILED");
           msg.className = "msg err";
-          msg.textContent = "Payment Failed: " + (resp.error && resp.error.description ? resp.error.description : "Try again");
+          msg.textContent = "Payment failed. Recorded in history.";
         });
         rzpObj.open();
         return;
       }
 
-      // 2. Agar Payment Link set hai toh direct link pe redirect hoga
       if (rzp.paymentLink) {
-        recordFundRequest(amount, "PaymentLink", "PENDING");
+        recordFundRequest(amount, "LINK-" + Date.now(), "PENDING");
         window.location.href = rzp.paymentLink;
         return;
       }
 
       msg.className = "msg err";
-      msg.textContent = "Admin -> Razorpay Gateway mein pehle Razorpay Key ID add karein.";
+      msg.textContent = "Razorpay Key ID is not configured.";
     }
 
     (function initStatus() {
-      var st = getState();
-      var rzp = st.razorpay || {};
-      var box = document.getElementById("rzpStatus");
-      if (rzp.keyId) {
-        box.textContent = "Gateway: Razorpay Direct Checkout Connected (" + rzp.keyId.slice(0, 12) + "...)";
-      } else if (rzp.paymentLink) {
-        box.textContent = "Gateway: Razorpay Payment Link Connected";
-      } else {
-        box.textContent = "Gateway Not Configured: Admin Hub -> Razorpay Gateway me Key ID add karein.";
+      var backEl = document.getElementById("backKycLink");
+      if (backEl) {
+        var uid = getCurrentUid();
+        backEl.href = "kyc.html" + (uid ? "?uid=" + encodeURIComponent(uid) : "");
       }
-        var backEl = document.getElementById("backKycLink");
-  if (backEl) {
-    var uid = new URLSearchParams(location.search).get("uid") ||
-      sessionStorage.getItem("vp_active_customer_id") ||
-      localStorage.getItem("vp_active_customer_id") || "";
-    backEl.href = "kyc.html" + (uid ? "?uid=" + encodeURIComponent(uid) : "");
-  }
-
-  validateAmount();
+      validateAmount();
+      renderFundHistory();
+      window.addEventListener("storage", function (e) {
+        if (e && e.key === KEY) renderFundHistory();
+      });
     })();
   </script>
 </body>
