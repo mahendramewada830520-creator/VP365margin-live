@@ -522,21 +522,23 @@
       }
     }, 4000);
 
-    function setActiveSession(cust, st, isNewSignup) {
-      st.activeCustomerId = cust.id;
-      st.currentUser = cust;
-      st.isLoggedIn = true;
-      saveState(st);
+function setActiveSession(cust, st, isNewSignup) {
+  st.activeCustomerId = cust.id;
+  st.currentUser = cust;
+  st.isLoggedIn = true;
+  saveState(st);
 
-      try { localStorage.setItem("vp_active_customer_id", cust.id); } catch (e) {}
-      try { sessionStorage.setItem("vp_active_customer_id", cust.id); } catch (e) {}
-      try {
-        if (isNewSignup) sessionStorage.setItem("vp_signup_just_done", cust.id);
-        else sessionStorage.removeItem("vp_signup_just_done");
-      } catch (e) {}
+  try { localStorage.setItem("vp_active_customer_id", cust.id); } catch (e) {}
+  try { sessionStorage.setItem("vp_active_customer_id", cust.id); } catch (e) {}
+  try {
+    if (isNewSignup) sessionStorage.setItem("vp_signup_just_done", cust.id);
+    else sessionStorage.removeItem("vp_signup_just_done");
+  } catch (e) {}
 
-      window.location.replace("dashboard.html?uid=" + encodeURIComponent(cust.id));
-    }
+  var hasKyc = !!(cust && cust.kyc && (cust.kyc.status === "SUBMITTED" || cust.kyc.status === "VERIFIED" || cust.stage === "KYC_SUBMITTED" || cust.stage === "FUNDED"));
+  var target = (isNewSignup && !hasKyc) ? "kyc.html?uid=" : "dashboard.html?uid=";
+  window.location.replace(target + encodeURIComponent(cust.id));
+}
 
     function switchPanel(mode) {
       document.getElementById("panelIn").className = mode === "in" ? "panel active" : "panel";
