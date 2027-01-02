@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VP365 margin — Bank &amp; KYC</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 12px;
+      color: #111827;
+      background:
+        radial-gradient(circle at 18% 16%, rgba(212, 175, 55, 0.25), transparent 44%),
+        radial-gradient(circle at 84% 22%, rgba(99, 102, 241, 0.20), transparent 46%),
+        linear-gradient(145deg, #dfe7f5 0%, #eaf0fa 52%, #dce5f4 100%);
+    }
+    .card {
+      width: 100%; max-width: 450px; border-radius: 24px; padding: 18px 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.12);
+    }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 46px; height: 46px; border-radius: 50%; border: 2px solid #d4af37;
+      overflow: hidden; background: #141926; flex-shrink: 0;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .title { font-size: 16px; font-weight: 900; }
+    .sub { font-size: 11px; font-weight: 700; color: #4b5563; }
+    .badge {
+      padding: 5px 10px; border-radius: 999px; background: #141926; color: #f7df9c;
+      font-size: 10.5px; font-weight: 800; border: 1px solid #d4af37; white-space: nowrap;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
+    .lbl { display: block; font-size: 10px; font-weight: 800; color: #374151; text-transform: uppercase; margin-top: 10px; }
+    .grid2 .lbl { margin-top: 0; }
+    .inp {
+      width: 100%; margin-top: 4px; padding: 10px 11px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.95); background: rgba(255, 255, 255, 0.9);
+      font-size: 13.5px; color: #111827; outline: none;
+    }
+    .sec-title {
+      margin-top: 14px; font-size: 11px; font-weight: 900; letter-spacing: 0.6px;
+      color: #8a641c; text-transform: uppercase;
+    }
+    .chk-box {
+      display: flex; align-items: flex-start; gap: 8px; margin-top: 12px;
+      padding: 10px 11px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.75); border: 1px solid rgba(255, 255, 255, 0.95);
+      font-size: 11.5px; font-weight: 700; color: #1f2937; line-height: 1.4;
+    }
+    .chk-box input { width: 16px; height: 16px; accent-color: #141926; flex-shrink: 0; margin-top: 1px; }
+    .btn {
+      width: 100%; margin-top: 14px; padding: 12px; border-radius: 14px;
+      border: 1.5px solid #d4af37; background: #141926; color: #f7df9c;
+      font-size: 14px; font-weight: 900; cursor: pointer;
+    }
+    .msg { margin-top: 8px; font-size: 12px; font-weight: 800; text-align: center; min-height: 16px; }
+    .err { color: #b91c1c; }
+    .ok { color: #047857; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="brand">
+        <div class="logo">
+          <img src="https://res.cloudinary.com/hiphhmfg/image/upload/f_auto,q_auto/93085" alt="VP365 Logo" />
+        </div>
+        <div>
+          <div class="title">Bank &amp; KYC Details</div>
+          <div class="sub" id="userMeta">Step 2 of 4</div>
+        </div>
+      </div>
+      <div class="badge">KYC</div>
+    </div>
+
+    <form id="kycForm" onsubmit="saveKyc(event)">
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="accHolder">A/C Holder Name</label>
+          <input class="inp" id="accHolder" type="text" placeholder="Account Holder Name" required />
+        </div>
+        <div>
+          <label class="lbl" for="bankName">Bank Name</label>
+          <input class="inp" id="bankName" type="text" placeholder="e.g. HDFC Bank" required />
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:10px;">
+        <div>
+          <label class="lbl" for="accNo">A/C No</label>
+          <input class="inp" id="accNo" type="text" inputmode="numeric" placeholder="Account Number" required />
+        </div>
+        <div>
+          <label class="lbl" for="ifscCode">IFSC Code</label>
+          <input class="inp" id="ifscCode" type="text" maxlength="11" placeholder="e.g. HDFC0001234" required />
+        </div>
+      </div>
+
+      <div class="sec-title">Aadhaar Details</div>
+      <label class="lbl" for="aadhaarNo">Aadhaar No.</label>
+      <input class="inp" id="aadhaarNo" type="text" inputmode="numeric" maxlength="12" placeholder="12-digit Aadhaar Number" required />
+
+      <label class="chk-box">
+        <input type="checkbox" id="confirmBank" required />
+        <span>This bank account details are to be used for your withdrawal process.</span>
+      </label>
+
+      <button type="submit" class="btn">CONTINUE</button>
+      <div class="msg" id="msgBox"></div>
+    </form>
+  </div>
+
+  <script src="supabase-config.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    var STATE_KEY = "vp_admin_state_v1";
+
+    function setMsg(text, type) {
+      var el = document.getElementById("msgBox");
+      el.textContent = text || "";
+      el.className = "msg " + (type || "");
+    }
+
+    function loadState() {
+      try {
+        var st = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
+        st.customers = Array.isArray(st.customers) ? st.customers : [];
+        return st;
+      } catch (e) {
+        return { customers: [] };
+      }
+    }
+
+    function getUid() {
+      var q = new URLSearchParams(location.search).get("uid");
+      if (q) return q;
+      try {
+        return sessionStorage.getItem("vp_active_customer_id") || localStorage.getItem("vp_active_customer_id") || "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function validIfsc(v) {
+      return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(String(v || "").trim().toUpperCase());
+    }
+
+    function maskAadhaar(digits) {
+      var last4 = digits.slice(-4);
+      return "XXXX-XXXX-" + last4;
+    }
+
+    (function init() {
+      var uid = getUid();
+      var st = loadState();
+      var cust = st.customers.find(function (c) { return c && c.id === uid; }) || st.currentUser || null;
+      if (cust) {
+        document.getElementById("userMeta").textContent = (cust.name || "User") + " (" + cust.id + ")";
+        document.getElementById("accHolder").value = (cust.bank && cust.bank.holder) || cust.name || "";
+        if (cust.bank && cust.bank.bankName && cust.bank.bankName !== "Pending Link") {
+          document.getElementById("bankName").value = cust.bank.bankName;
+        }
+        if (cust.bank && cust.bank.acc && cust.bank.acc !== "0000") {
+          document.getElementById("accNo").value = cust.bank.acc;
+        }
+        if (cust.bank && cust.bank.ifsc && cust.bank.ifsc !== "IFSC0000") {
+          document.getElementById("ifscCode").value = cust.bank.ifsc;
+        }
+      }
+    })();
+
+    async function saveKyc(e) {
+      e.preventDefault();
+      var holder = document.getElementById("accHolder").value.trim();
+      var bankName = document.getElementById("bankName").value.trim();
+      var accNo = document.getElementById("accNo").value.replace(/\D/g, "");
+      var ifsc = document.getElementById("ifscCode").value.trim().toUpperCase();
+      var aadhaarDigits = document.getElementById("aadhaarNo").value.replace(/\D/g, "");
+      var confirmed = document.getElementById("confirmBank").checked;
+
+      if (!holder || !bankName) {
+        setMsg("Account holder aur bank name dono zaroori hain.", "err");
+        return;
+      }
+      if (accNo.length < 6) {
+        setMsg("Sahi bank account number daalo.", "err");
+        return;
+      }
+      if (!validIfsc(ifsc)) {
+        setMsg("Sahi 11-character IFSC code daalo (e.g. HDFC0001234).", "err");
+        return;
+      }
+      if (aadhaarDigits.length !== 12) {
+        setMsg("Sahi 12-digit Aadhaar number daalo.", "err");
+        return;
+      }
+      if (!confirmed) {
+        setMsg("Withdrawal bank confirmation checkbox tick karo.", "err");
+        return;
+      }
+
+      var uid = getUid();
+      var st = loadState();
+      var idx = st.customers.findIndex(function (c) { return c && c.id === uid; });
+      if (idx === -1 && uid) {
+        st.customers.unshift({ id: uid, name: holder, stage: "SIGNED_ONLY" });
+        idx = 0;
+      }
+
+      var cust = idx >= 0 ? st.customers[idx] : { id: uid || ("VP-" + Date.now()), name: holder };
+      cust.bank = Object.assign({}, cust.bank || {}, {
+        holder: holder,
+        bankName: bankName,
+        acc: accNo,
+        ifsc: ifsc
+      });
+      cust.kyc = {
+        status: "SUBMITTED",
+        aadhaarMasked: maskAadhaar(aadhaarDigits),
+        aadhaarLast4: aadhaarDigits.slice(-4),
+        submittedAt: new Date().toISOString()
+      };
+      if (cust.stage !== "FUNDED") cust.stage = "KYC_SUBMITTED";
+
+      if (idx >= 0) st.customers[idx] = cust;
+      st.activeCustomerId = cust.id;
+      st.currentUser = cust;
+
+      localStorage.setItem(STATE_KEY, JSON.stringify(st));
+      try {
+        localStorage.setItem("vp_active_customer_id", cust.id);
+        sessionStorage.setItem("vp_active_customer_id", cust.id);
+      } catch (err) {}
+
+      if (window.VPSupabase && typeof VPSupabase.isConfigured === "function" && VPSupabase.isConfigured()) {
+        try {
+          if (typeof VPSupabase.upsertCustomer === "function") {
+            await VPSupabase.upsertCustomer(cust);
+          } else if (VPSupabase.client && typeof VPSupabase.client.from === "function") {
+            await VPSupabase.client.from("profiles").upsert({
+              id: cust.id,
+              name: cust.name || holder,
+              stage: cust.stage,
+              bank: cust.bank,
+              updated_at: new Date().toISOString()
+            }, { onConflict: "id" });
+          }
+        } catch (sbErr) {}
+      }
+
+      setMsg("KYC saved. Moving to plan selection...", "ok");
+      window.location.replace("add-fund.html?uid=" + encodeURIComponent(cust.id));
+    }
+  </script>
+</body>
+</html>
